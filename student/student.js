@@ -1789,6 +1789,15 @@ function bindFc(d, user) {
 }
 
 // an HTML book lives in private storage, which serves it as plain text; it is opened from a local copy
+// the book opens inside this page: a phone (iPhone above all) shows a blank page when a new tab is sent to a copy made here
+function bookReader(url, title) {
+  const ov = document.createElement('div'); ov.className = 'bookov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', title || 'বই');
+  ov.innerHTML = `<div class="bookbar"><b>${esc(title || 'বই')}</b><span class="spacer"></span><button class="btn sm" type="button">✕ বন্ধ করুন</button></div><iframe src="${url}" title="${esc(title || 'বই')}" allow="autoplay; fullscreen"></iframe>`;
+  const prev = document.body.style.overflow; document.body.style.overflow = 'hidden'; document.body.appendChild(ov);
+  const close = () => { ov.remove(); document.body.style.overflow = prev; document.removeEventListener('keydown', onKey); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  ov.querySelector('button').onclick = close; document.addEventListener('keydown', onKey);
+}
 async function bookBlobUrl(u) { const r = await fetch(u); if (!r.ok) throw new Error('বইটি খোলা যায়নি (' + r.status + ')'); return URL.createObjectURL(new Blob([await r.text()], { type: 'text/html;charset=utf-8' })); }
 function matRow(m) {
   const kind = m.kind || 'file';
@@ -2016,7 +2025,9 @@ function renderHome(d, user) {
   $$('[data-rev]').forEach(b => b.onclick = () => showReview(b.dataset.rev));
   const byId = (id) => mats.find(m => String(m.id) === String(id));
   $$('[data-open]').forEach(b => b.onclick = async () => {
-    const m = byId(b.dataset.open); const w = window.open('', '_blank'); b.disabled = true;
+    const m = byId(b.dataset.open); b.disabled = true;
+    if (m.kind === 'book') { const t0 = b.textContent; b.textContent = 'খোলা হচ্ছে…'; try { const u = await API.fileUrl(m.file_path); if (!u) throw new Error('ফাইল পাওয়া যায়নি'); bookReader(await bookBlobUrl(u), m.title); } catch (e) { toast(errMsg(e), true); } b.textContent = t0; b.disabled = false; return; }
+    const w = window.open('', '_blank');
     try { const u = await API.fileUrl(m.file_path); if (!u) throw new Error('ফাইল পাওয়া যায়নি'); const go = m.kind === 'book' ? await bookBlobUrl(u) : u; if (w) w.location = go; else location.href = go; } catch (e) { if (w) w.close(); toast(errMsg(e), true); }
     b.disabled = false;
   });

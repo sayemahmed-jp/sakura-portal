@@ -883,3 +883,11 @@ select.vok{border-color:#2E7D4F;background:#EAF5EE;color:#1F5E3A}
   html[data-theme=dark] .shell .side .ngi a.on{background:#3A2426;color:#FF8A8F}
 }
 @media (max-width:860px) and (prefers-reduced-motion:reduce){html .shell .side{transition:none}.side.open~.scrim{animation:none}}
+
+/* a book read inside the page */
+.bookov{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column}
+.bookov .bookbar{display:flex;align-items:center;gap:10px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));border-bottom:1px solid var(--line,#e5e0d8);background:var(--card,#fff)}
+.bookov .bookbar b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bookov .bookbar .spacer{flex:1}
+.bookov iframe{flex:1;width:100%;border:0;background:#fff}
+@media print{body>*:not(.bookov){display:none!important}.bookov .bookbar{display:none}}

@@ -3194,8 +3194,18 @@ const ACCESS_WHY = { blocked: 'অফিস থেকে বন্ধ রাখ�
 const studentLevels = (s) => [...new Set([...(s.package || '').split('+'), s.current_level].filter(x => LEVELS.includes(x)))];
 // an HTML book is kept in private storage; storage serves it as plain text, so it is opened from a local copy
 async function bookBlobUrl(u) { const r = await fetch(u); if (!r.ok) throw new Error('বইটি খোলা যায়নি (' + r.status + ')'); return URL.createObjectURL(new Blob([await r.text()], { type: 'text/html;charset=utf-8' })); }
+// the book opens inside this page: a phone (iPhone above all) shows a blank page when a new tab is sent to a copy made here
+function bookReader(url, title) {
+  const ov = document.createElement('div'); ov.className = 'bookov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', title || 'বই');
+  ov.innerHTML = `<div class="bookbar"><b>${esc(title || 'বই')}</b><span class="spacer"></span><button class="btn sm" type="button">✕ বন্ধ করুন</button></div><iframe src="${url}" title="${esc(title || 'বই')}" allow="autoplay; fullscreen"></iframe>`;
+  const prev = document.body.style.overflow; document.body.style.overflow = 'hidden'; document.body.appendChild(ov);
+  const close = () => { ov.remove(); document.body.style.overflow = prev; document.removeEventListener('keydown', onKey); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  ov.querySelector('button').onclick = close; document.addEventListener('keydown', onKey);
+}
 async function openMaterial(m) {
   if (!m.file_path) { if (m.url) window.open(m.url, '_blank', 'noopener'); return; }
+  if (m.kind === 'book') { toast('বই খোলা হচ্ছে…'); try { const u = await API.fileUrlFrom(MAT_BUCKET, m.file_path); if (!u) throw new Error('ফাইল পাওয়া যায়নি'); bookReader(await bookBlobUrl(u), m.title); } catch (e) { toast(errMsg(e), true); } return; }
   const w = window.open('', '_blank');
   try { const u = await API.fileUrlFrom(MAT_BUCKET, m.file_path); if (!u) throw new Error('ফাইল পাওয়া যায়নি');
     const go = m.kind === 'book' ? await bookBlobUrl(u) : u; if (w) w.location = go; else location.href = go; } catch (e) { if (w) w.close(); toast(errMsg(e), true); }
