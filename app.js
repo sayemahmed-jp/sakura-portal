@@ -2745,7 +2745,7 @@ const MEISHI_CSS = `@page{size:91mm 55mm;margin:0}*{box-sizing:border-box;margin
 function meishiHtml(p, m) {
   const st = S.settings; const ph = (s) => esc(s);
   const office = String(st.phone || '').split(/[,/]/).map(x => x.trim()).filter(Boolean);
-  const intl = (n) => { const d = String(n).replace(/[^\d+]/g, ''); return d.startsWith('+') ? n : d.startsWith('0') ? '+880 ' + n.replace(/^0/, '') : n; };
+  const intl = (n) => { const d = String(n).replace(/[^\d+]/g, ''); if (d.startsWith('+')) return n; if (/^01\d{9}$/.test(d)) return '+880 ' + String(n).trim().replace(/^0/, ''); if (/^0[789]0\d{8}$/.test(d)) return '+81 ' + String(n).trim().replace(/^0/, ''); return n; };   // a Bangladeshi or Japanese mobile written the local way
   const site = 'sakura.institute'; const qr = qrSvg('https://' + site);
   const bn = `<div class="mc bn"><div class="km">${KAMON}</div><div class="org"><b>${esc(st.institute_bn || 'সাকুরা জাপানিজ ইনস্টিটিউট')}</b><small>জাপানি ভাষা শিক্ষা · জাপানে উচ্চশিক্ষা</small></div>
     <div class="who"><b>${esc(m.name_bn || p.name || '')}</b><span>${esc(m.title_bn)}</span></div>
@@ -4067,7 +4067,7 @@ async function fullBackup() {
 }
 
 // certs.js (loaded right after this file) builds on these
-Object.assign(window, { downloadStaffCard, downloadMeishi, meishiModal, S, API, Local, DEMO, sb, uuid, todayISO, num, esc, fmtD, attOf, sessionMap, studentResults, pctOf, passed, attemptRow, LEVELS, headHtml, printWindow, loadQR, qrSvg, openModal, closeModal, toast, errMsg, badge, isAdmin, isTeacher, byId, studentName, $, $$, mount, render, fmtDT, tk, formData, putLocal, waNum, confirmBox });
+Object.assign(window, { downloadStaffCard, downloadMeishi, meishiModal, meishiOf, S, API, Local, DEMO, sb, uuid, todayISO, num, esc, fmtD, attOf, sessionMap, studentResults, pctOf, passed, attemptRow, LEVELS, headHtml, printWindow, loadQR, qrSvg, openModal, closeModal, toast, errMsg, badge, isAdmin, isTeacher, byId, studentName, $, $$, mount, render, fmtDT, tk, formData, putLocal, waNum, confirmBox });
 
 boot().catch(e => { $('#app').innerHTML = `<div class="boot">${esc(errMsg(e))}</div>`; });
 })();
