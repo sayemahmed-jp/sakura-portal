@@ -2747,12 +2747,13 @@ function meishiHtml(p, m) {
   const office = String(st.phone || '').split(/[,/]/).map(x => x.trim()).filter(Boolean);
   const intl = (n) => { const d = String(n).replace(/[^\d+]/g, ''); if (d.startsWith('+')) return n; if (/^01\d{9}$/.test(d)) return '+880 ' + String(n).trim().replace(/^0/, ''); if (/^0[789]0\d{8}$/.test(d)) return '+81 ' + String(n).trim().replace(/^0/, ''); return n; };   // a Bangladeshi or Japanese mobile written the local way
   const site = 'sakura.institute'; const qr = qrSvg('https://' + site);
+  const jaFit = (t) => { const L = [...String(t || '')].length; return L <= 8 ? '' : L <= 11 ? 'font-size:13pt;letter-spacing:.6mm' : L <= 14 ? 'font-size:11pt;letter-spacing:.35mm' : 'font-size:9.5pt;letter-spacing:.2mm'; };   // a long name stays inside the card
   const bn = `<div class="mc bn"><div class="km">${KAMON}</div><div class="org"><b>${esc(st.institute_bn || 'সাকুরা জাপানিজ ইনস্টিটিউট')}</b><small>জাপানি ভাষা শিক্ষা · জাপানে উচ্চশিক্ষা</small></div>
     <div class="who"><b>${esc(m.name_bn || p.name || '')}</b><span>${esc(m.title_bn)}</span></div>
     <div class="ct">${m.phone ? `<div><i>মোবাইল</i>${ph(m.phone)}</div>` : ''}<div><i>অফিস</i>${office.map(ph).join(', ')}</div><div><i>WhatsApp</i>${ph(st.whatsapp || '')} (জাপান)</div><div><i>ইমেইল</i>${esc(m.email)}</div><div><i>ঠিকানা</i>${esc(MEISHI_ADDR_BN)}</div></div>
     <div class="qr">${qr}<small>${site}</small></div><div class="gold"></div></div>`;
   const ja = `<div class="mc ja"><div class="side"></div><div class="km">${KAMON}</div><div class="org"><b>${esc(st.institute_ja || 'さくら日本語学院')}</b><small>SAKURA JAPANESE INSTITUTE</small></div>
-    <div class="who"><div class="t">${esc(m.title_ja)}<small>${esc(m.title_en)}</small></div><b>${esc(m.name_ja || m.name_en)}</b><div class="r">${esc(m.name_en)}</div></div>
+    <div class="who"><div class="t">${esc(m.title_ja)}<small>${esc(m.title_en)}</small></div><b style="${jaFit(m.name_ja || m.name_en)}">${esc(m.name_ja || m.name_en)}</b><div class="r">${esc(m.name_en)}</div></div>
     <div class="ct"><div class="ad">${esc(MEISHI_ADDR_JA)}</div>${m.phone ? `<div><i>Mobile</i><span>${ph(intl(m.phone))}</span></div>` : ''}<div><i>TEL (BD)</i><span>${office.map(x => ph(intl(x))).join(' / ')}</span></div><div><i>WhatsApp (JP)</i><span>${ph(st.whatsapp || '')}</span></div><div><i>E-mail</i><span>${esc(m.email)}</span></div></div>
     <div class="qr">${qr}<small>${site}</small></div></div>`;
   return bn + ja;
