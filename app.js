@@ -569,6 +569,7 @@ function shell(active, inner) {
     <div class="who" id="who">
       <div class="wmenu" id="wmenu" hidden>
         <button type="button" id="mycard" class="wi">${wIcon('card')}<span>আমার আইডি কার্ড</span></button>
+        <button type="button" id="mymeishi" class="wi">${wIcon('card')}<span>আমার ভিজিটিং কার্ড (名刺)</span></button>
         ${isStandalone() ? '' : `<button type="button" id="inst" class="wi">${wIcon('phone')}<span>অ্যাপ হিসেবে ইনস্টল</span></button>`}
         ${DEMO ? '' : `<button type="button" id="chpw" class="wi">${wIcon('lock')}<span>পাসওয়ার্ড বদলান</span></button>`}
         <div class="wsep"></div>
@@ -647,7 +648,7 @@ function mount(active, inner, after) {
   if (wb) { const setW = (o) => { wm.hidden = !o; wb.setAttribute('aria-expanded', o); $('#who').classList.toggle('open', o); }; wb.onclick = (e) => { e.stopPropagation(); setW(wm.hidden); }; wm.onclick = (e) => { if (!e.target.closest('[data-theme-to],[data-lang]')) setW(false); }; document.addEventListener('click', (e) => { if (e.target.isConnected && !e.target.closest('#who')) setW(false); }); document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setW(false); }); }
   const ib = $('#inst'); if (ib) ib.onclick = installApp;
   const cp = $('#chpw'); if (cp) cp.onclick = changePasswordModal;
-  const mc = $('#mycard'); if (mc) mc.onclick = () => staffCardModal(S.profile, true);
+  const mc = $('#mycard'); if (mc) mc.onclick = () => staffCardModal(S.profile, true); const mm = $('#mymeishi'); if (mm) mm.onclick = () => meishiModal(S.profile, true);
   if (after) after();
 }
 function render() {
@@ -2664,9 +2665,9 @@ function staffCardModal(p, own) {
       <label class="f">যোগদান<input name="joined_on" type="date" value="${esc(c.joined_on || '')}" ${ro()}></label>
       <label class="f">কার্ডের মেয়াদ<input name="valid_until" type="date" value="${esc(c.valid_until || '')}" ${ro()}></label>
       ${adm ? '' : '<p class="full small muted" style="margin:0">পদবি, যোগদান আর মেয়াদ শুধু পরিচালক বদলাতে পারেন। আপনার কার্ড শুধু আপনি আর পরিচালক দেখতে পান।</p>'}
-      <div class="full row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="scc">বন্ধ</button><button type="button" class="btn ghost" id="scd">⬇ ডাউনলোড (PDF)</button><button type="button" class="btn ghost" id="scp">🖨 প্রিন্ট</button><button class="btn">সংরক্ষণ</button></div></form>`);
+      <div class="full row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="scc">বন্ধ</button><button type="button" class="btn ghost" id="scm">💼 ভিজিটিং কার্ড (名刺)</button><button type="button" class="btn ghost" id="scd">⬇ ডাউনলোড (PDF)</button><button type="button" class="btn ghost" id="scp">🖨 প্রিন্ট</button><button class="btn">সংরক্ষণ</button></div></form>`);
   if (c.photo_path) API.fileUrlFrom('staffphoto', c.photo_path).then(u => { const b = $('#scph'); if (b) b.innerHTML = `<img src="${esc(u)}" style="width:100%;height:100%;object-fit:cover">`; }).catch(() => {});
-  $('#scc').onclick = closeModal; $('#scp').onclick = () => printStaffCards([p]); $('#scd').onclick = (e) => downloadStaffCard(p, e.currentTarget);
+  $('#scc').onclick = closeModal; $('#scp').onclick = () => printStaffCards([p]); $('#scd').onclick = (e) => downloadStaffCard(p, e.currentTarget); $('#scm').onclick = () => meishiModal(p, own);
   (async () => { try { await loadQR(); const ph = c.photo_path ? await API.fileUrlFrom('staffphoto', c.photo_path).catch(() => '') : ''; const box = $('#scprev'); if (!box) return;
     const fr = document.createElement('iframe'); fr.title = 'কার্ডের নমুনা'; fr.style.cssText = 'width:100%;height:440px;border:0;display:block';
     fr.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Noto+Serif+Bengali:wght@700;800&family=Shippori+Mincho+B1:wght@700;800&display=swap"><style>${ID_CSS} body{background:transparent} .pair{flex-direction:column;gap:3mm;align-items:center} .card{border-style:solid;border-color:#D8CDB9;border-radius:2mm;box-shadow:0 4px 14px rgba(27,41,69,.18)} .print,.help{display:none}</style></head><body><div class="sheet" style="padding:6px 0">${staffCardHtml(p, ph)}</div></body></html>`;
@@ -2708,6 +2709,107 @@ async function downloadStaffCard(p, btn) {
     pdf.setProperties({ title: `${p.name || ''} · ID card ${c.staff_no || ''}` });
     pdf.save(`${c.staff_no || 'ID'}-${String(p.name || 'card').trim().replace(/[^\wঀ-৿]+/g, '-')}-ID-Card.pdf`);
     toast('কার্ড ডাউনলোড হয়েছে — আসল মাপ 85.6 × 54 মিমি');
+  } catch (e) { toast('ডাউনলোড হয়নি: ' + errMsg(e), true); }
+  finally { fr.remove(); if (btn) { btn.disabled = false; btn.textContent = t0; } }
+}
+// ------------------------------------------------------------------ business card (名刺): one side Bangla, the other Japanese, 91 × 55 mm (the Japanese size), for schools and partners in Japan
+const MEISHI_TITLE_JA = { admin: '学院長', deputy: '副学院長', manager: 'マネージャー', staff: '事務スタッフ', head_teacher: '主任講師', teacher: '日本語講師' };
+const MEISHI_TITLE_EN = { admin: 'Director', deputy: 'Deputy Director', manager: 'Manager', staff: 'Office Staff', head_teacher: 'Head Teacher', teacher: 'Japanese Language Teacher' };
+const MEISHI_ADDR_JA = 'バングラデシュ・ナラヤンガンジ カレッジロード アッラーマ・イクバル通り23/1 2階';
+const MEISHI_ADDR_BN = '২৩/১ আল্লামা ইকবাল রোড, ২য় তলা (গলাকাটা মসজিদের বিপরীতে), কলেজ রোড, নারায়ণগঞ্জ';
+function meishiOf(p) {
+  const c = cardOf(p) || {}; const m = c.meishi || {};
+  const titleCase = (s) => String(s || '').toLowerCase().replace(/\b\w/g, x => x.toUpperCase());
+  return { name_bn: m.name_bn || '', name_ja: m.name_ja || '', name_en: m.name_en || titleCase(p.name),
+    title_bn: m.title_bn || c.designation || ROLE_NAME[p.role] || '', title_ja: m.title_ja || MEISHI_TITLE_JA[p.role] || 'スタッフ', title_en: m.title_en || MEISHI_TITLE_EN[p.role] || 'Staff',
+    phone: m.phone || c.phone || '', email: m.email || S.settings.email || 'info@sakura.institute' };
+}
+const MEISHI_CSS = `@page{size:91mm 55mm;margin:0}*{box-sizing:border-box;margin:0;padding:0}body{background:#fff;font-family:'Hind Siliguri',sans-serif;color:#1B2945}
+.mc{width:91mm;height:55mm;position:relative;overflow:hidden;background:#FBF8F1;page-break-after:always;break-after:page}
+.mc .km{position:absolute;width:9mm;height:9mm;border-radius:50%;background:#fff;border:.35mm solid #B8913A;display:grid;place-items:center}
+.mc .km svg{width:80%;height:80%}
+.mc .gold{position:absolute;left:0;right:0;bottom:0;height:1.4mm;background:linear-gradient(90deg,#C8102E,#B8913A 55%,#E2C27A)}
+.bn .km{left:5mm;top:4.6mm}
+.bn .org{position:absolute;left:16mm;top:4.8mm;right:5mm}.bn .org b{display:block;font-family:'Noto Serif Bengali',serif;font-weight:800;font-size:9.6pt;line-height:1.15;color:#14213D}.bn .org small{display:block;font-size:5.6pt;color:#8A6D2E;letter-spacing:.15mm;margin-top:.4mm}
+.bn .who{position:absolute;left:5mm;top:18.6mm;right:24mm}.bn .who b{display:block;font-family:'Noto Serif Bengali',serif;font-weight:800;font-size:13.5pt;line-height:1.15}.bn .who span{display:inline-block;margin-top:.8mm;font-size:7pt;font-weight:600;color:#fff;background:#C8102E;border-radius:.8mm;padding:.2mm 1.8mm}
+.bn .ct{position:absolute;left:5mm;bottom:3.8mm;right:22mm;font-size:6.1pt;line-height:1.38;color:#2A3550}.bn .ct div{display:flex}.bn .ct i{font-style:normal;flex:none;width:12mm;color:#8A6D2E;font-weight:600}
+.mc .qr{position:absolute;right:4.6mm;bottom:4.4mm;width:15mm;text-align:center}.mc .qr svg{width:15mm;height:15mm;display:block}.mc .qr small{display:block;font-size:4.6pt;color:#8A6D2E;margin-top:.5mm;font-family:Arial,sans-serif}
+.ja{background:#fff}.ja .side{position:absolute;right:0;top:0;bottom:0;width:4mm;background:#14213D}.ja .side:after{content:"";position:absolute;left:0;right:0;top:9mm;height:9mm;background:#C8102E}
+.ja .km{left:5mm;top:4.6mm;width:8mm;height:8mm}
+.ja .org{position:absolute;left:14.6mm;top:4.7mm}.ja .org b{display:block;font-family:'Shippori Mincho B1',serif;font-weight:800;font-size:10pt;letter-spacing:.5mm;color:#14213D}.ja .org small{display:block;font-family:Arial,sans-serif;font-size:5.2pt;letter-spacing:.35mm;color:#8A6D2E;margin-top:.3mm}
+.ja .who{position:absolute;left:0;right:4mm;top:15.2mm;text-align:center}.ja .who .t{font-family:'Shippori Mincho B1',serif;font-weight:700;font-size:7pt;color:#C8102E;letter-spacing:.4mm}.ja .who .t small{font-family:Arial,sans-serif;font-weight:400;font-size:5.4pt;color:#6B7385;letter-spacing:.1mm;margin-left:1.2mm}
+.ja .who b{display:block;font-family:'Shippori Mincho B1',serif;font-weight:800;font-size:15pt;letter-spacing:.9mm;line-height:1.25;margin-top:.6mm}.ja .who .r{font-family:Arial,sans-serif;font-size:5.6pt;letter-spacing:.7mm;color:#6B7385;text-transform:uppercase}
+.ja .ct{position:absolute;left:5mm;bottom:3.6mm;right:22mm;font-family:'Shippori Mincho B1',serif;font-size:5.3pt;line-height:1.42;color:#2A3550}.ja .ct .ad{font-size:5pt;margin-bottom:.4mm}.ja .ct i{font-style:normal;font-family:Arial,sans-serif;font-size:5pt;color:#8A6D2E;display:inline-block;width:12.5mm}.ja .ct span{font-family:Arial,sans-serif}
+.ja .qr{right:7.6mm}
+.screen .mc{box-shadow:0 3px 12px rgba(27,41,69,.18);border-radius:1.5mm;margin:0 auto 4mm}`;
+function meishiHtml(p, m) {
+  const st = S.settings; const ph = (s) => esc(s);
+  const office = String(st.phone || '').split(/[,/]/).map(x => x.trim()).filter(Boolean);
+  const intl = (n) => { const d = String(n).replace(/[^\d+]/g, ''); return d.startsWith('+') ? n : d.startsWith('0') ? '+880 ' + n.replace(/^0/, '') : n; };
+  const site = 'sakura.institute'; const qr = qrSvg('https://' + site);
+  const bn = `<div class="mc bn"><div class="km">${KAMON}</div><div class="org"><b>${esc(st.institute_bn || 'সাকুরা জাপানিজ ইনস্টিটিউট')}</b><small>জাপানি ভাষা শিক্ষা · জাপানে উচ্চশিক্ষা</small></div>
+    <div class="who"><b>${esc(m.name_bn || p.name || '')}</b><span>${esc(m.title_bn)}</span></div>
+    <div class="ct">${m.phone ? `<div><i>মোবাইল</i>${ph(m.phone)}</div>` : ''}<div><i>অফিস</i>${office.map(ph).join(', ')}</div><div><i>WhatsApp</i>${ph(st.whatsapp || '')} (জাপান)</div><div><i>ইমেইল</i>${esc(m.email)}</div><div><i>ঠিকানা</i>${esc(MEISHI_ADDR_BN)}</div></div>
+    <div class="qr">${qr}<small>${site}</small></div><div class="gold"></div></div>`;
+  const ja = `<div class="mc ja"><div class="side"></div><div class="km">${KAMON}</div><div class="org"><b>${esc(st.institute_ja || 'さくら日本語学院')}</b><small>SAKURA JAPANESE INSTITUTE</small></div>
+    <div class="who"><div class="t">${esc(m.title_ja)}<small>${esc(m.title_en)}</small></div><b>${esc(m.name_ja || m.name_en)}</b><div class="r">${esc(m.name_en)}</div></div>
+    <div class="ct"><div class="ad">${esc(MEISHI_ADDR_JA)}</div>${m.phone ? `<div><i>Mobile</i><span>${ph(intl(m.phone))}</span></div>` : ''}<div><i>TEL (BD)</i><span>${office.map(x => ph(intl(x))).join(' / ')}</span></div><div><i>WhatsApp (JP)</i><span>${ph(st.whatsapp || '')}</span></div><div><i>E-mail</i><span>${esc(m.email)}</span></div></div>
+    <div class="qr">${qr}<small>${site}</small></div></div>`;
+  return bn + ja;
+}
+const MEISHI_FONTS = '<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@700;800&family=Shippori+Mincho+B1:wght@500;700;800&display=swap">';
+async function saveMeishi(p, m) {
+  if (DEMO) { S.staff_cards = S.staff_cards.map(x => x.profile_id === p.id ? { ...x, meishi: m } : x); return; }
+  if (isDirector()) { const { data, error } = await sb.from('staff_cards').update({ meishi: m, updated_at: new Date().toISOString() }).eq('profile_id', p.id).select().single(); if (error) throw error; S.staff_cards = S.staff_cards.map(x => x.profile_id === p.id ? data : x); }
+  else { const { error } = await sb.rpc('my_meishi_update', { p_meishi: m }); if (error) throw error; S.staff_cards = S.staff_cards.map(x => x.profile_id === p.id ? { ...x, meishi: m } : x); }
+}
+function meishiModal(p, own) {
+  if (!p) return; const c = cardOf(p); if (!c) return toast('কার্ড এখনো তৈরি হয়নি', true);
+  const m = meishiOf(p);
+  openModal(`<h2>💼 ${own ? 'আমার ভিজিটিং কার্ড' : esc(p.name || '') + '-এর ভিজিটিং কার্ড'} <span class="small muted">名刺</span></h2>
+    <p class="small muted" style="margin:-4px 0 10px">এক পাশে বাংলা, অন্য পাশে জাপানি — জাপানের স্কুল আর পার্টনারদের দেওয়ার জন্য। মাপ 91 × 55 মিমি (জাপানের নিয়মিত মাপ)।</p>
+    <div id="mprev" class="cardprev"><div class="small muted" style="padding:20px">কার্ড তৈরি হচ্ছে…</div></div>
+    <form id="mf" class="form">
+      <label class="f">বাংলায় নাম<input name="name_bn" value="${esc(m.name_bn)}" maxlength="50" placeholder="যেমন: আহমেদ সায়েম"></label>
+      <label class="f">জাপানি নাম (カタカナ)<input name="name_ja" value="${esc(m.name_ja)}" maxlength="40" placeholder="যেমন: サエム・アハメド" lang="ja"></label>
+      <label class="f">ইংরেজি নাম<input name="name_en" value="${esc(m.name_en)}" maxlength="50"></label>
+      <label class="f">বাংলায় পদবি<input name="title_bn" value="${esc(m.title_bn)}" maxlength="40"></label>
+      <label class="f">জাপানি পদবি<input name="title_ja" value="${esc(m.title_ja)}" maxlength="30" lang="ja"></label>
+      <label class="f">ইংরেজি পদবি<input name="title_en" value="${esc(m.title_en)}" maxlength="40"></label>
+      <label class="f">মোবাইল (না দিলে শুধু অফিসের নম্বর)<input name="phone" value="${esc(m.phone)}" inputmode="tel" maxlength="20"></label>
+      <label class="f">ইমেইল<input name="email" type="email" value="${esc(m.email)}" maxlength="60"></label>
+      <p class="full small muted" style="margin:0">অফিসের নম্বর, WhatsApp আর ঠিকানা সেটিংস থেকে নিজে থেকেই বসে। জাপানি নাম কাতাকানায় লিখুন — জাপানের স্কুল এভাবেই পড়ে।</p>
+      <div class="full row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="mcl">বন্ধ</button><button type="button" class="btn ghost" id="mdl">⬇ ডাউনলোড (PDF)</button><button class="btn">সংরক্ষণ</button></div></form>`);
+  const cur = () => { const f = $('#mf'); return f ? { ...m, ...Object.fromEntries(Object.entries(formData(f)).map(([k, v]) => [k, String(v).trim()])) } : m; };
+  let tmr = null;
+  const preview = async () => { try { await loadQR(); const box = $('#mprev'); if (!box) return;
+    let fr = box.querySelector('iframe'); if (!fr) { fr = document.createElement('iframe'); fr.title = 'কার্ডের নমুনা'; fr.style.cssText = 'width:100%;height:470px;border:0;display:block'; box.innerHTML = ''; box.appendChild(fr); }
+    fr.srcdoc = `<!doctype html><html><head><meta charset="utf-8">${MEISHI_FONTS}<style>${MEISHI_CSS} body{background:transparent;padding:6px 0}</style></head><body class="screen">${meishiHtml(p, cur())}</body></html>`;
+  } catch (e) { const box = $('#mprev'); if (box) box.innerHTML = `<div class="small" style="color:var(--red)">${esc(errMsg(e))}</div>`; } };
+  preview();
+  $('#mf').oninput = () => { clearTimeout(tmr); tmr = setTimeout(preview, 500); };
+  $('#mcl').onclick = closeModal;
+  $('#mdl').onclick = (e) => downloadMeishi(p, cur(), e.currentTarget);
+  $('#mf').onsubmit = async (e) => { e.preventDefault(); const v = cur(); if (v.email && !/^\S+@\S+\.\S+$/.test(v.email)) return toast('ইমেইল ঠিক করে লিখুন', true);
+    const keep = {}; ['name_bn', 'name_ja', 'name_en', 'title_bn', 'title_ja', 'title_en', 'phone', 'email'].forEach(k => { keep[k] = v[k] || ''; });
+    try { await saveMeishi(p, keep); toast('সংরক্ষণ হয়েছে'); } catch (err) { toast(errMsg(err), true); } };
+}
+async function downloadMeishi(p, m, btn) {
+  const t0 = btn ? btn.textContent : ''; if (btn) { btn.disabled = true; btn.textContent = 'তৈরি হচ্ছে…'; }
+  const fr = document.createElement('iframe');
+  try {
+    await Promise.all([loadQR(), cardLibs()]);
+    fr.setAttribute('aria-hidden', 'true'); fr.style.cssText = 'position:fixed;left:-10000px;top:0;width:800px;height:700px;border:0';
+    fr.srcdoc = `<!doctype html><html><head><meta charset="utf-8">${MEISHI_FONTS}<style>${MEISHI_CSS}</style></head><body>${meishiHtml(p, m)}</body></html>`;
+    document.body.appendChild(fr); await new Promise((res) => { fr.onload = res; });
+    const d = fr.contentDocument; if (d.fonts) { await d.fonts.ready; await new Promise(r => setTimeout(r, 300)); }
+    const shot = (sel) => window.htmlToImage.toPng(d.querySelector(sel), { pixelRatio: 7, cacheBust: true });
+    const a = await shot('.mc.bn'); const b = await shot('.mc.ja');
+    const pdf = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: [91, 55], compress: true });
+    pdf.addImage(a, 'PNG', 0, 0, 91, 55); pdf.addPage([91, 55], 'landscape'); pdf.addImage(b, 'PNG', 0, 0, 91, 55);
+    pdf.setProperties({ title: `${m.name_en || p.name || ''} · 名刺 / Business card` });
+    pdf.save(`${String(m.name_en || p.name || 'card').trim().replace(/[^\w]+/g, '-')}-Business-Card.pdf`);
+    toast('ভিজিটিং কার্ড ডাউনলোড হয়েছে — মাপ 91 × 55 মিমি');
   } catch (e) { toast('ডাউনলোড হয়নি: ' + errMsg(e), true); }
   finally { fr.remove(); if (btn) { btn.disabled = false; btn.textContent = t0; } }
 }
@@ -3965,7 +4067,7 @@ async function fullBackup() {
 }
 
 // certs.js (loaded right after this file) builds on these
-Object.assign(window, { downloadStaffCard, S, API, Local, DEMO, sb, uuid, todayISO, num, esc, fmtD, attOf, sessionMap, studentResults, pctOf, passed, attemptRow, LEVELS, headHtml, printWindow, loadQR, qrSvg, openModal, closeModal, toast, errMsg, badge, isAdmin, isTeacher, byId, studentName, $, $$, mount, render, fmtDT, tk, formData, putLocal, waNum, confirmBox });
+Object.assign(window, { downloadStaffCard, downloadMeishi, meishiModal, S, API, Local, DEMO, sb, uuid, todayISO, num, esc, fmtD, attOf, sessionMap, studentResults, pctOf, passed, attemptRow, LEVELS, headHtml, printWindow, loadQR, qrSvg, openModal, closeModal, toast, errMsg, badge, isAdmin, isTeacher, byId, studentName, $, $$, mount, render, fmtDT, tk, formData, putLocal, waNum, confirmBox });
 
 boot().catch(e => { $('#app').innerHTML = `<div class="boot">${esc(errMsg(e))}</div>`; });
 })();
