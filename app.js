@@ -2664,9 +2664,9 @@ function staffCardModal(p, own) {
       <label class="f">যোগদান<input name="joined_on" type="date" value="${esc(c.joined_on || '')}" ${ro()}></label>
       <label class="f">কার্ডের মেয়াদ<input name="valid_until" type="date" value="${esc(c.valid_until || '')}" ${ro()}></label>
       ${adm ? '' : '<p class="full small muted" style="margin:0">পদবি, যোগদান আর মেয়াদ শুধু পরিচালক বদলাতে পারেন। আপনার কার্ড শুধু আপনি আর পরিচালক দেখতে পান।</p>'}
-      <div class="full row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="scc">বন্ধ</button><button type="button" class="btn ghost" id="scp">🖨 প্রিন্ট</button><button class="btn">সংরক্ষণ</button></div></form>`);
+      <div class="full row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="scc">বন্ধ</button><button type="button" class="btn ghost" id="scd">⬇ ডাউনলোড (PDF)</button><button type="button" class="btn ghost" id="scp">🖨 প্রিন্ট</button><button class="btn">সংরক্ষণ</button></div></form>`);
   if (c.photo_path) API.fileUrlFrom('staffphoto', c.photo_path).then(u => { const b = $('#scph'); if (b) b.innerHTML = `<img src="${esc(u)}" style="width:100%;height:100%;object-fit:cover">`; }).catch(() => {});
-  $('#scc').onclick = closeModal; $('#scp').onclick = () => printStaffCards([p]);
+  $('#scc').onclick = closeModal; $('#scp').onclick = () => printStaffCards([p]); $('#scd').onclick = (e) => downloadStaffCard(p, e.currentTarget);
   (async () => { try { await loadQR(); const ph = c.photo_path ? await API.fileUrlFrom('staffphoto', c.photo_path).catch(() => '') : ''; const box = $('#scprev'); if (!box) return;
     const fr = document.createElement('iframe'); fr.title = 'কার্ডের নমুনা'; fr.style.cssText = 'width:100%;height:440px;border:0;display:block';
     fr.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Noto+Serif+Bengali:wght@700;800&family=Shippori+Mincho+B1:wght@700;800&display=swap"><style>${ID_CSS} body{background:transparent} .pair{flex-direction:column;gap:3mm;align-items:center} .card{border-style:solid;border-color:#D8CDB9;border-radius:2mm;box-shadow:0 4px 14px rgba(27,41,69,.18)} .print,.help{display:none}</style></head><body><div class="sheet" style="padding:6px 0">${staffCardHtml(p, ph)}</div></body></html>`;
@@ -2679,6 +2679,37 @@ function staffCardModal(p, own) {
       if (adm && nm && nm !== p.name) { if (!DEMO) { const { error } = await sb.from('profiles').update({ name: nm }).eq('id', p.id); if (error) throw error; }
         p.name = nm; S.profiles = (S.profiles || []).map(x => x.id === p.id ? { ...x, name: nm } : x); if (S.profile.id === p.id) S.profile.name = nm; }
       toast('সংরক্ষণ হয়েছে — কার্ডে দেখুন'); staffCardModal(p, own); } catch (err) { toast(errMsg(err), true); } };
+}
+// the ID card as a PDF at its real size (85.6 × 54 mm, front and back on two pages) — the print shop prints it as it is
+let _cardLibs = null;
+function cardLibs() {
+  if (_cardLibs) return _cardLibs;
+  const load = (src) => new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = () => rej(new Error('ইন্টারনেট সংযোগ দেখুন')); document.head.appendChild(sc); });
+  _cardLibs = Promise.all([window.htmlToImage ? 0 : load('https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js'), window.jspdf ? 0 : load('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js')]).catch(e => { _cardLibs = null; throw e; });
+  return _cardLibs;
+}
+async function downloadStaffCard(p, btn) {
+  const c = cardOf(p); if (!c) return; const t0 = btn ? btn.textContent : ''; if (btn) { btn.disabled = true; btn.textContent = 'তৈরি হচ্ছে…'; }
+  const fr = document.createElement('iframe');
+  try {
+    await Promise.all([loadQR(), cardLibs()]);
+    let photo = '';
+    if (c.photo_path) { try { const u = await API.fileUrlFrom('staffphoto', c.photo_path); const b = await (await fetch(u)).blob(); photo = await new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(b); }); } catch { photo = ''; } }
+    fr.setAttribute('aria-hidden', 'true'); fr.style.cssText = 'position:fixed;left:-10000px;top:0;width:900px;height:700px;border:0';
+    fr.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@700;800&family=Shippori+Mincho+B1:wght@500;700;800&display=swap"><style>${ID_CSS} body{background:#fff;margin:0} .sheet{width:auto;min-height:0;box-shadow:none;padding:0} .pair{gap:10mm;padding:0} .card{border:0;border-radius:0} .print,.help{display:none}</style></head><body><div class="sheet">${staffCardHtml(p, photo)}</div></body></html>`;
+    document.body.appendChild(fr);
+    await new Promise((res) => { fr.onload = res; });
+    const d = fr.contentDocument; if (d.fonts) { await d.fonts.ready; await new Promise(r => setTimeout(r, 300)); }
+    await Promise.all([...d.images].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
+    const side = (sel) => window.htmlToImage.toPng(d.querySelector(sel), { pixelRatio: 7, backgroundColor: '#FBF8F1', cacheBust: true });
+    const front = await side('.card.front'); const back = await side('.card.back');
+    const pdf = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: [85.6, 54], compress: true });
+    pdf.addImage(front, 'PNG', 0, 0, 85.6, 54); pdf.addPage([85.6, 54], 'landscape'); pdf.addImage(back, 'PNG', 0, 0, 85.6, 54);
+    pdf.setProperties({ title: `${p.name || ''} · ID card ${c.staff_no || ''}` });
+    pdf.save(`${c.staff_no || 'ID'}-${String(p.name || 'card').trim().replace(/[^\wঀ-৿]+/g, '-')}-ID-Card.pdf`);
+    toast('কার্ড ডাউনলোড হয়েছে — আসল মাপ 85.6 × 54 মিমি');
+  } catch (e) { toast('ডাউনলোড হয়নি: ' + errMsg(e), true); }
+  finally { fr.remove(); if (btn) { btn.disabled = false; btn.textContent = t0; } }
 }
 function staffCardHtml(p, photo) { const st = S.settings; const c = cardOf(p) || {}; const tag = /ব্যবস্থাপনা|managing|\bMD\b/i.test(c.designation || '') ? 'MANAGING DIRECTOR' : (ROLE_EN[p.role] || 'STAFF');
     return `<div class="pair"><div class="card front"><div class="band" style="${p.role === 'teacher' || p.role === 'head_teacher' ? 'background:#2E5D3C' : p.role === 'admin' || p.role === 'deputy' ? 'background:#5B1F1A' : ''}"><span class="km">${KAMON}</span><div class="nm"><b>${esc(st.institute_en)}</b><span>${esc(st.institute_ja)}</span></div><span class="tag">${tag} ID</span></div>
@@ -3934,7 +3965,7 @@ async function fullBackup() {
 }
 
 // certs.js (loaded right after this file) builds on these
-Object.assign(window, { S, API, Local, DEMO, sb, uuid, todayISO, num, esc, fmtD, attOf, sessionMap, studentResults, pctOf, passed, attemptRow, LEVELS, headHtml, printWindow, loadQR, qrSvg, openModal, closeModal, toast, errMsg, badge, isAdmin, isTeacher, byId, studentName, $, $$, mount, render, fmtDT, tk, formData, putLocal, waNum, confirmBox });
+Object.assign(window, { downloadStaffCard, S, API, Local, DEMO, sb, uuid, todayISO, num, esc, fmtD, attOf, sessionMap, studentResults, pctOf, passed, attemptRow, LEVELS, headHtml, printWindow, loadQR, qrSvg, openModal, closeModal, toast, errMsg, badge, isAdmin, isTeacher, byId, studentName, $, $$, mount, render, fmtDT, tk, formData, putLocal, waNum, confirmBox });
 
 boot().catch(e => { $('#app').innerHTML = `<div class="boot">${esc(errMsg(e))}</div>`; });
 })();
