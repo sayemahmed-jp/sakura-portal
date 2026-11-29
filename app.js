@@ -1884,7 +1884,7 @@ function audValue(k, v) {
   const sv = String(v); return sv.length > 60 ? sv.slice(0, 58) + '…' : sv;
 }
 function audSubject(e) {
-  const r = e.new_data || e.old_data || {}; const cur = S[e.table_name] && e.row_id ? byId(S[e.table_name], e.row_id) : null; const x = { ...(cur || {}), ...r };
+  const r = e.new_data || e.old_data || {}; const cur = Array.isArray(S[e.table_name]) && e.row_id ? byId(S[e.table_name], e.row_id) : null; const x = { ...(cur || {}), ...r };
   const st = byId(S.students, e.student_id || x.student_id);
   switch (e.table_name) {
     case 'students': return `${x.name_bn || x.name_en || ''} ${x.admission_no ? '· ' + x.admission_no : ''}`;
