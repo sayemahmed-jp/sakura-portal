@@ -134,7 +134,7 @@ const isDirector = () => S.profile && S.profile.role === 'admin';   // only the 
 // pages only the director (admin) may open — the database enforces the same rules (migration v13)
 const isTeacher = () => S.profile && (S.profile.role === 'teacher' || S.profile.role === 'head_teacher');   // the head teacher works like a teacher, with a little more
 const isHeadTeacher = () => S.profile && S.profile.role === 'head_teacher';
-const ROLE_NAME = { admin: 'পরিচালক', deputy: 'উপ-পরিচালক', staff: 'অফিস স্টাফ', head_teacher: 'প্রধান শিক্ষক', teacher: 'শিক্ষক' };
+const ROLE_NAME = { admin: 'পরিচালক', deputy: 'উপ-পরিচালক', manager: 'ম্যানেজার', staff: 'অফিস স্টাফ', head_teacher: 'প্রধান শিক্ষক', teacher: 'শিক্ষক' };
 // teachers see class work only — the database (migration v16) gives them nothing else
 const TEACHER_ROUTES = ['', 'scan', 'students', 'student', 'attendance', 'calendar', 'exams', 'exam', 'tnotes', 'materials', 'mocks', 'mock', 'notices', 'homework', 'questions'];
 const HEAD_TEACHER_ROUTES = TEACHER_ROUTES.concat(['feedback']);   // the head teacher also reads the students' class feedback
@@ -2635,7 +2635,7 @@ function qrSvg(text) { const q = window.qrcode(0, 'M'); q.addData(text); q.make(
 function cardValidTill(s) { const from = s.start_date || s.admission_date || todayISO(); return addMonthsISO(from, num(S.settings.id_valid_months) || 12); }
 
 // ------------------------------------------------------------------ staff and teacher ID cards (v39): the director sees all, everyone else only their own
-const ROLE_EN = { admin: 'DIRECTOR', deputy: 'DEPUTY DIRECTOR', staff: 'OFFICE STAFF', head_teacher: 'HEAD TEACHER', teacher: 'TEACHER' };
+const ROLE_EN = { admin: 'DIRECTOR', deputy: 'DEPUTY DIRECTOR', manager: 'MANAGER', staff: 'OFFICE STAFF', head_teacher: 'HEAD TEACHER', teacher: 'TEACHER' };
 const BLOOD = ['', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 function cardOf(p) {   // the person's card; in the demo it is made on the spot, like the database trigger does
   if (!p) return null; let c = (S.staff_cards || []).find(x => x.profile_id === p.id); if (c || !DEMO) return c || null;
@@ -3599,7 +3599,7 @@ async function viewPeople() {
     <div class="row"><button class="btn ghost" id="pcards">🪪 সবার আইডি কার্ড প্রিন্ট</button><button class="btn" id="padd">+ নতুন শিক্ষক / স্টাফ</button></div></div>
   <div class="grid g4" style="margin-bottom:16px">
     <div class="card stat"><div class="l">পরিচালক / উপ-পরিচালক</div><div class="v">${count('admin') + count('deputy')}</div></div>
-    <div class="card stat"><div class="l">অফিস স্টাফ</div><div class="v">${count('staff')}</div></div>
+    <div class="card stat"><div class="l">ম্যানেজার ও অফিস স্টাফ</div><div class="v">${count('manager') + count('staff')}</div>${count('manager') ? `<div class="s">ম্যানেজার ${count('manager')} জন</div>` : ''}</div>
     <div class="card stat"><div class="l">শিক্ষক</div><div class="v">${count('teacher') + count('head_teacher')}</div>${count('head_teacher') ? `<div class="s">প্রধান শিক্ষক ${count('head_teacher')} জন</div>` : ''}</div>
     <div class="card stat"><div class="l">আমন্ত্রণ বাকি</div><div class="v">${open.length}</div><div class="s">এখনো অ্যাকাউন্ট খোলেননি</div></div>
   </div>
