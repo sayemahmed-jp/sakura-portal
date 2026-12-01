@@ -151,4 +151,7 @@ begin
   end if;
 end $d$;
 
+-- today's staff and teachers all work in Narayanganj; the two directors stay over every branch
+update public.profiles set branch_id = 'NG' where role <> 'admin' and branch_id is null;
+
 select string_agg(id || '=' || name_bn, ', ') from public.branches;

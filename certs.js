@@ -40,7 +40,7 @@ function monthsOf(sid) {
   return Object.values(by).sort((a, b) => a.m.localeCompare(b.m));
 }
 function certAuto(kind, s, extra) {
-  const a = attOf(s.id); const st = S.settings;
+  const a = attOf(s.id); const st = stFor(s);
   if (kind === 'hours') return { hours: a.hours, pct: a.pct, came: a.came, total: a.total, from: a.first || '', to: a.last || '', levels: Object.fromEntries(LEVELS.filter(l => a.byLevel[l]).map(l => [l, a.byLevel[l]])) };
   if (kind === 'transcript') {
     const rows = studentResults(s.id).map(({ r, ex }) => ({ date: ex.exam_date || '', type: ex.type || '', title: ex.title || '', level: ex.level || '', absent: !!r.absent, marks: r.absent ? null : num(r.marks), max: num(ex.max_marks), pct: pctOf(r, ex), pass: !r.absent && passed(r, ex) }));
@@ -191,15 +191,15 @@ function certVerifyBlock(c, q) {
   真偽の確認 / Verify online: <b>sakura.institute/verify</b> — QRコードを読み取るか、番号とコードを入力してください。<br><span style="color:#6E665A">Scan the QR code, or enter the number and code, to confirm this certificate is genuine.</span></div></div>`;
 }
 function certFrame(s, c, q, { ja, en, rows, body = '', certify, note = '', framed = false, dense = false, sign = true }) {
-  const st = S.settings; const today = todayISO();
+  const st = stFor(s); const today = todayISO();
   const info = rows ? `<table style="font-family:'Shippori Mincho B1','Hind Siliguri',serif">${rows.map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join('')}</table>` : '';
-  return `<div class="sheet${dense ? ' dense' : ''}">${headHtml()}
+  return `<div class="sheet${dense ? ' dense' : ''}">${headHtml(st)}
   <div style="padding:${framed ? '28px 32px' : '26px 30px'};font-family:'Shippori Mincho B1',serif;${framed ? 'border:3px double #A3843A;margin:14px' : ''}">
   <div style="text-align:center;margin-bottom:${dense ? 16 : 22}px"><div style="font-size:${framed ? 28 : 26}px;font-weight:800;letter-spacing:6px">${ja}</div><div style="font-size:13px;letter-spacing:2px;color:#6E665A">${en}</div></div>
   ${info}${body}
   ${certify ? `<p style="margin-top:20px;font-size:14px">${certify[0]}<br><span style="font-size:12px;color:#6E665A">${certify[1]}</span></p>` : ''}
   ${sign ? `<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:28px;font-size:13.5px;line-height:1.8">
-  <div>発行日 / Date of Issue: ${jdate(today)} (${fmtD(today)})<br>${esc(st.institute_ja)} / ${esc(st.institute_en)}<br>所在地 / Address: ${esc(st.address || '')}</div>
+  <div>発行日 / Date of Issue: ${jdate(today)} (${fmtD(today)})<br>${esc(st.institute_ja)} / ${esc(st.institute_en)}<br>所在地 / Address: ${esc(st.address_en || st.address || '')}</div>
   <div style="text-align:center"><div style="width:74px;height:74px;border:1.5px dashed #C8372B;border-radius:50%;margin:0 auto 6px;color:#C8372B;display:grid;place-items:center;font-size:12px">印</div>学院長 ${esc(st.director_ja)}<br>Director ${esc(st.director_en)}</div></div>` : ''}
   ${certVerifyBlock(c, q)}${note ? `<p style="font-size:11px;color:#6E665A;margin-top:12px">${note}</p>` : ''}</div></div>`;
 }
@@ -211,7 +211,7 @@ const period = (a, b) => a || b ? `${jdate(a)} 〜 ${jdate(b)}<br><span style="f
 const pctTxt = (p) => p == null || p === '' ? '—' : esc(p) + '%';
 
 function certHtml(kind, s, d, c, q) {
-  const st = S.settings;
+  const st = stFor(s);
   if (kind === 'hours') {
     const lv = Object.entries(d.levels || {}).map(([l, h]) => `<tr><td>${esc(l)}</td><td>${esc(st.textbooks[l] || '')}</td><td style="text-align:right">${esc(h)} 時間</td></tr>`).join('');
     return certFrame(s, c, q, { ja: '日本語学習時間証明書', en: 'CERTIFICATE OF JAPANESE LANGUAGE STUDY HOURS',

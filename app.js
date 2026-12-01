@@ -129,12 +129,62 @@ const S = {
   students: [], payments: [], sessions: [], attendance: [], documents: [], profiles: [],
   loaded: false
 };
-const isAdmin = () => S.profile && (S.profile.role === 'admin' || S.profile.role === 'deputy');   // director or deputy: all of the institute's data
+const isAdmin = () => S.profile && ['admin', 'deputy', 'partner'].includes(S.profile.role);   // director, deputy or a branch partner: money included (a partner only for their branch)
 const isDirector = () => S.profile && S.profile.role === 'admin';   // only the director manages people and their ID cards
 // pages only the director (admin) may open — the database enforces the same rules (migration v13)
 const isTeacher = () => S.profile && (S.profile.role === 'teacher' || S.profile.role === 'head_teacher');   // the head teacher works like a teacher, with a little more
 const isHeadTeacher = () => S.profile && S.profile.role === 'head_teacher';
-const ROLE_NAME = { admin: 'পরিচালক', deputy: 'উপ-পরিচালক', manager: 'ম্যানেজার', staff: 'অফিস স্টাফ', head_teacher: 'প্রধান শিক্ষক', teacher: 'শিক্ষক' };
+// ------------------------------------------------------------------ branches (শাখা)
+// a person with a branch on their profile works in that branch only (the database walls it off, migration v50);
+// the directors have no branch and switch between "all branches" and one branch at the top of every page
+const BRANCH_ONE = ['students', 'sessions', 'expenses', 'cash_deposits', 'inquiries'];   // always in exactly one branch
+const BRANCH_ANY = ['notices', 'holidays', 'homework', 'exams', 'class_plans', 'teachers'];   // one branch, or empty = every branch
+const DEMO_BRANCHES = [{ id: 'NG', name_bn: 'নারায়ণগঞ্জ', name_en: 'Narayanganj', name_ja: 'ナラヤンガンジ', kind: 'own', active: true, sort: 1 }, { id: 'MG', name_bn: 'মুন্সীগঞ্জ', name_en: 'Munshiganj', name_ja: 'ムンシガンジ', kind: 'partner', active: true, sort: 2 }];
+const myBranch = () => (S.profile && S.profile.branch_id) || null;
+const isTop = () => isAdmin() && !myBranch();   // the institute's own directors: settings, the activity log, every branch
+const branches = () => (S.branches || []).filter(b => b.active !== false).sort((x, y) => (x.sort || 0) - (y.sort || 0) || String(x.id).localeCompare(y.id));
+const branchOf = (id) => (S.branches || []).find(b => b.id === id) || null;
+const branchName = (id) => { const b = branchOf(id); return b ? b.name_bn : (id || ''); };
+const multiBranch = () => branches().length > 1;
+function viewBranch() {
+  if (myBranch()) return myBranch();
+  let v = null; try { v = localStorage.getItem('sakura_branch'); } catch { v = null; }
+  return v && branches().some(b => b.id === v) ? v : 'all';
+}
+const workBranch = () => { const v = viewBranch(); return v === 'all' ? (branches()[0] || { id: 'NG' }).id : v; };   // where something new goes
+// the institute's details as one branch shows them: its own address, phone and email on receipts, cards and certificates
+function stFor(x) {
+  const id = typeof x === 'string' ? x : (x && x.branch_id) || null; const b = branchOf(id || myBranch() || (viewBranch() !== 'all' ? viewBranch() : null));
+  if (!b) return S.settings;
+  return { ...S.settings, phone: b.phone || S.settings.phone, email: b.email || S.settings.email, address: b.address_bn || S.settings.address, address_en: b.address_en || S.settings.address_en || '', address_ja: b.address_ja || '', branch_id: b.id, branch_bn: b.name_bn, branch_en: b.name_en, branch_ja: b.name_ja };
+}
+function withBranch(t, row) {
+  if (!row || typeof row !== 'object' || row.branch_id !== undefined) return row;
+  if (BRANCH_ONE.includes(t)) return { ...row, branch_id: workBranch() };
+  if (BRANCH_ANY.includes(t) && viewBranch() !== 'all') return { ...row, branch_id: viewBranch() };
+  return row;
+}
+// the directors looking at one branch see only that branch's people and records
+function applyBranchView() {
+  const raw = S._raw; if (!raw) return; const v = myBranch() ? 'all' : viewBranch();
+  Object.keys(raw).forEach(t => { S[t] = raw[t]; });
+  if (v === 'all') return;
+  const inB = (r) => (r.branch_id || 'NG') === v; const ids = new Set(raw.students.filter(inB).map(r => r.id));
+  Object.keys(raw).forEach(t => {
+    if (!Array.isArray(raw[t])) return;
+    if (BRANCH_ONE.includes(t)) S[t] = raw[t].filter(inB);
+    else if (BRANCH_ANY.includes(t)) S[t] = raw[t].filter(r => !r.branch_id || r.branch_id === v);
+    else if (t === 'profiles') S[t] = raw[t].filter(r => !r.branch_id || r.branch_id === v);
+    else if (raw[t].length && 'student_id' in raw[t][0]) S[t] = raw[t].filter(r => !r.student_id || ids.has(r.student_id));
+  });
+}
+function setViewBranch(v) { try { localStorage.setItem('sakura_branch', v); } catch { /* the choice is only a convenience */ } applyBranchView(); render(); }
+function branchSwitchHtml() {
+  if (myBranch()) return S.branches && S.branches.length > 1 ? `<span class="brtag" title="আপনার শাখা">${esc(branchName(myBranch()))} শাখা</span>` : '';
+  if (!multiBranch()) return ''; const v = viewBranch();
+  return `<label class="brsw"><span class="sr-only">শাখা</span><select id="brsw" aria-label="কোন শাখা দেখবেন"><option value="all"${v === 'all' ? ' selected' : ''}>সব শাখা</option>${branches().map(b => `<option value="${esc(b.id)}"${v === b.id ? ' selected' : ''}>${esc(b.name_bn)}</option>`).join('')}</select></label>`;
+}
+const ROLE_NAME = { admin: 'পরিচালক', deputy: 'উপ-পরিচালক', partner: 'শাখা পার্টনার', manager: 'ম্যানেজার', staff: 'অফিস স্টাফ', head_teacher: 'প্রধান শিক্ষক', teacher: 'শিক্ষক' };
 // teachers see class work only — the database (migration v16) gives them nothing else
 const TEACHER_ROUTES = ['', 'scan', 'students', 'student', 'attendance', 'calendar', 'exams', 'exam', 'tnotes', 'materials', 'mocks', 'mock', 'notices', 'homework', 'questions'];
 const HEAD_TEACHER_ROUTES = TEACHER_ROUTES.concat(['feedback']);   // the head teacher also reads the students' class feedback
@@ -307,6 +357,7 @@ const Remote = {
   async profiles() { const { data, error } = await sb.from('profiles').select('*').order('created_at'); if (error) throw error; return data; }
 };
 const API = DEMO ? Local : Remote;
+{ const ins = API.insert.bind(API), many = API.insertMany.bind(API); API.insert = (t, row) => ins(t, withBranch(t, row)); API.insertMany = (t, rows) => many(t, (rows || []).map(r => withBranch(t, r))); }   // new records go to the branch being worked on
 
 const staffSkip = (t) => (!isAdmin() && ['expenses', 'commissions', 'staff_invites'].includes(t)) || (isTeacher() && ['documents', 'inquiries', 'jp_schools', 'applications', 'office_questions', 'exam_regs', 'cash_deposits'].includes(t));
 // ---- keep every open screen up to date: coming back to the portal (or every few minutes) reloads the data,
@@ -326,9 +377,12 @@ async function loadAll() {
   for (const k of ['wa_due', 'wa_absent', 'wa_lead', 'wa_result', 'wa_japan', 'wa_doc', 'wa_parent']) if (!S.settings[k]) S.settings[k] = DEFAULT_SETTINGS[k];
   S.profiles = profiles;
   TABLES.forEach((t, i) => { S[t] = rest[i]; });
+  S.branches = DEMO ? DEMO_BRANCHES : await API.fetchAll('branches').catch(() => []);
+  if (!S.branches.length) S.branches = [DEMO_BRANCHES[0]];
+  S._raw = { profiles: S.profiles }; TABLES.forEach(t => { S._raw[t] = S[t]; }); applyBranchView();
   S.loaded = true;
 }
-function putLocal(t, row) { const i = S[t].findIndex(r => r.id === row.id); if (i >= 0) S[t][i] = row; else S[t].push(row); }
+function putLocal(t, row) { const put = (arr) => { const i = arr.findIndex(r => r.id === row.id); if (i >= 0) arr[i] = row; else arr.push(row); }; put(S[t]); if (S._raw && Array.isArray(S._raw[t]) && S._raw[t] !== S[t]) put(S._raw[t]); }
 
 // ------------------------------------------------------------------ derived numbers
 const sessionMap = () => new Map(S.sessions.map(s => [s.id, s]));
@@ -353,9 +407,10 @@ function attOf(sid, smap = sessionMap()) {
   }
   return { total: recs.length, came, hours, pct: recs.length ? Math.round(came * 100 / recs.length) : null, byLevel, first, last };
 }
-function nextAdmissionNo() {
-  const max = S.students.reduce((m, s) => Math.max(m, num((s.admission_no || '').replace(/\D/g, ''))), 0);
-  return 'SJI-' + pad(max + 1, 4);
+function nextAdmissionNo(b = workBranch()) {   // Narayanganj keeps SJI-0001…, another branch counts on its own: SJI-MG-0001…
+  const pre = b === 'NG' ? 'SJI-' : `SJI-${b}-`; const all = (S._raw && S._raw.students) || S.students;
+  const max = all.filter(s => (s.branch_id || 'NG') === b && String(s.admission_no || '').startsWith(pre) && /^\d+$/.test(String(s.admission_no).slice(pre.length))).reduce((m, s) => Math.max(m, num(String(s.admission_no).slice(pre.length))), 0);
+  return pre + pad(max + 1, 4);
 }
 function nextReceiptNo() {
   const max = S.payments.reduce((m, p) => Math.max(m, num((p.receipt_no || '').replace(/\D/g, ''))), 0);
@@ -550,7 +605,7 @@ const TOP_NAV = ['#/', '#/attendance', '#/students', '#/payments', '#/alerts', '
 const SIDE_ICON = { 'প্রতিদিনের কাজ': 'cal', 'ছাত্র ও ভর্তি': 'users', 'পড়াশোনা': 'book', 'টাকা-পয়সা': 'money', 'প্রশাসন': 'gear' };
 const navOpenGet = () => { try { return JSON.parse(localStorage.getItem('sakura_nav_open') || '{}'); } catch (_) { return {}; } };
 const navOpenSet = (o) => { try { localStorage.setItem('sakura_nav_open', JSON.stringify(o)); } catch (_) {} };
-const navAllowed = (h) => isTeacher() ? teacherRoutes().includes(h.slice(2)) : h === '#/people' ? isDirector() : (isAdmin() || !ADMIN_ROUTES.includes(h.slice(2)));
+const navAllowed = (h) => isTeacher() ? teacherRoutes().includes(h.slice(2)) : h === '#/people' ? isDirector() : (h === '#/settings' || h === '#/audit') ? isTop() : (isAdmin() || !ADMIN_ROUTES.includes(h.slice(2)));
 const WDAY_LONG = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
 function shell(active, inner) {
   const al = isTeacher() ? [] : computeAlerts(); const red = al.filter(a => a.level === 'red').length;
@@ -580,7 +635,7 @@ function shell(active, inner) {
       <button type="button" class="whob" id="whob" aria-expanded="false" aria-controls="wmenu"><span class="me">${esc((name.trim()[0] || '?').toUpperCase())}</span><span class="wt"><span class="nm">${esc(name)}</span><span class="rl">${ROLE_NAME[S.profile.role] || 'স্টাফ'}</span></span><span class="wchev" aria-hidden="true"></span></button>
     </div>
   </aside><div class="scrim" id="scrim"></div><main class="main"><nav class="topnav no-print" aria-label="প্রধান মেনু">${top}</nav>${DEMO ? '<div class="demo-bar">ডেমো মোড: তথ্য শুধু এই ব্রাউজারে আছে। আসল ব্যবহারের আগে Supabase যুক্ত করুন (README দেখুন)।</div>' : ''}
-    <div class="crumb no-print">${grp ? `<b>${grp[0]}</b>${page && active !== '#/' ? `<span class="sep">›</span><span>${page[1]}</span>` : ''}` : ''}<span class="dt">${WDAY_LONG[d.getDay()]}, ${fmtD(todayISO())}</span></div>${inner}</main></div>`;
+    <div class="crumb no-print">${grp ? `<b>${grp[0]}</b>${page && active !== '#/' ? `<span class="sep">›</span><span>${page[1]}</span>` : ''}` : ''}${branchSwitchHtml()}<span class="dt">${WDAY_LONG[d.getDay()]}, ${fmtD(todayISO())}</span></div>${inner}</main></div>`;
 }
 // settings page in the iPhone-Settings style: each section becomes its own rounded group with a small grey heading
 function groupForm(f) {
@@ -644,6 +699,7 @@ function mount(active, inner, after) {
     sd.addEventListener('touchstart', (e) => { if (!sd.classList.contains('open')) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; }, { passive: true });
     sd.addEventListener('touchmove', (e) => { if (x0 == null) return; dx = e.touches[0].clientX - x0; if (Math.abs(e.touches[0].clientY - y0) > Math.abs(dx)) { x0 = null; sd.style.transform = ''; return; } if (dx < 0) { sd.style.transition = 'none'; sd.style.transform = `translateX(${dx}px)`; } }, { passive: true });
     sd.addEventListener('touchend', () => { if (x0 == null) return; sd.style.transition = ''; sd.style.transform = ''; if (dx < -80) mxOpen(false); x0 = null; }); }
+  const bsw = $('#brsw'); if (bsw) bsw.onchange = () => setViewBranch(bsw.value); $$('[data-brgo]').forEach(b => b.onclick = () => setViewBranch(b.dataset.brgo));
   const wb = $('#whob'), wm = $('#wmenu');
   if (wb) { const setW = (o) => { wm.hidden = !o; wb.setAttribute('aria-expanded', o); $('#who').classList.toggle('open', o); }; wb.onclick = (e) => { e.stopPropagation(); setW(wm.hidden); }; wm.onclick = (e) => { if (!e.target.closest('[data-theme-to],[data-lang]')) setW(false); }; document.addEventListener('click', (e) => { if (e.target.isConnected && !e.target.closest('#who')) setW(false); }); document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setW(false); }); }
   const ib = $('#inst'); if (ib) ib.onclick = installApp;
@@ -659,6 +715,7 @@ function render() {
   window.scrollTo(0, 0);
   if (isTeacher() && !teacherRoutes().includes(p[0] || '')) return mount('#/', TEACHER_ONLY_MSG);
   if (ADMIN_ROUTES.includes(p[0]) && !isAdmin()) return mount('#/', ADMIN_ONLY_MSG);
+  if ((p[0] === 'settings' || p[0] === 'audit') && !isTop()) return mount('#/', ADMIN_ONLY_MSG);
   if (p[0] === 'students' && p[1] === 'new') return viewStudentForm(null, q.get('lead'));
   if (p[0] === 'students') return viewStudents(q);
   if (p[0] === 'student' && p[2] === 'edit') return viewStudentForm(p[1]);
@@ -793,6 +850,7 @@ function viewDashboard() {
   ${(() => { const al = computeAlerts(); const red = al.filter(a => a.level === 'red'); if (!al.length) return ''; return `<a class="alertbar ${red.length ? 'red' : ''}" href="#/alerts"><b>${red.length ? red.length + 'টি জরুরি সতর্কতা' : al.length + 'টি সতর্কতা'}</b><span>${esc(al.slice(0, 2).map(a => { const t = studentName(byId(S.students, a.sid)) + ': ' + a.what + ' — ' + a.issue; return t.length > 110 ? t.slice(0, 108) + '…' : t; }).join(' · '))}${al.length > 2 ? ` · আরও ${al.length - 2}টি` : ''}</span><span class="go">দেখুন →</span></a>`; })()}
   ${isAdmin() && (!S.settings.last_backup_at || daysBetween(S.settings.last_backup_at.slice(0, 10), today) >= 7) ? `<a class="alertbar" href="#/reports" style="margin-bottom:16px"><b>${S.settings.last_backup_at ? daysBetween(S.settings.last_backup_at.slice(0, 10), today) + ' দিন ব্যাকআপ নেওয়া হয়নি' : 'এখনো কোনো ব্যাকআপ নেওয়া হয়নি'}</b><span>রিপোর্ট পাতা থেকে "পুরো ব্যাকআপ নিন" চেপে ZIP ফাইলটা ল্যাপটপ বা Google Drive-এ রাখুন।</span><span class="go">ব্যাকআপ নিন →</span></a>` : ''}
   ${todayOff.off ? `<div class="alertbar" style="margin-bottom:16px"><b>আজ ক্লাস নেই</b><span>${esc(todayOff.why)}</span></div>` : ''}
+  ${branchCompareHtml()}
   ${missAtt.length ? `<a class="alertbar" href="#/attendance?d=${missAtt[0].date}&l=${missAtt[0].level}&b=${missAtt[0].batch}" style="margin-bottom:16px"><b>${missAtt.length}টি ক্লাসের হাজিরা নেওয়া হয়নি</b><span>${missAtt.slice(0, 3).map(x => `${fmtD(x.date)} ${x.level} ${BATCH[x.batch]}`).join(' · ')}${missAtt.length > 3 ? ' …' : ''} — ছুটি থাকলে ক্যালেন্ডারে ছুটি দিন</span><span class="go">হাজিরা নিন →</span></a>` : ''}
   <div class="grid g2 hero">${upNextCard()}${needsYouCard()}</div>
   <div class="grid g4 kpis">
@@ -854,7 +912,7 @@ function lineChart(rows) {
 }
 // ---- my staff ID card on the home page, like a card in a wallet app: tap to turn it over to the QR
 function addStaffWallet() {
-  const top = $('.main .top'); if (!top || $('#wcard')) return; const p = S.profile || {}; const c = cardOf(p) || {}; const st = S.settings || {};
+  const top = $('.main .top'); if (!top || $('#wcard')) return; const p = S.profile || {}; const c = cardOf(p) || {}; const st = stFor(p) || {};
   const tag = /ব্যবস্থাপনা|managing|\bMD\b/i.test(c.designation || '') ? 'MANAGING DIRECTOR' : (ROLE_EN[p.role] || 'STAFF');
   const el = document.createElement('div'); el.className = 'swal no-print';
   el.innerHTML = `<div class="wcard" id="wcard" role="button" tabindex="0" aria-label="আমার আইডি কার্ড — উল্টাতে চাপুন"><div class="wci">
@@ -893,7 +951,7 @@ function viewStudents(q) {
     <select name="st"><option value="current" ${f.st === 'current' ? 'selected' : ''}>চলমান + ট্রায়াল</option><option value="all" ${f.st === 'all' ? 'selected' : ''}>সবাই</option>${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${f.st === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
     <button class="btn ghost">খুঁজুন</button></form>
   <div class="tw">${list.length ? `<table class="stack"><tr><th>ভর্তি নং</th><th>নাম</th><th>লেভেল · ব্যাচ</th><th class="hide-m">ফোন</th><th>অবস্থা</th><th class="num">বকেয়া</th><th class="hide-m">উপস্থিতি</th></tr>
-    ${list.map(s => { const due = dueOf(s); const a = attOf(s.id, smap); return `<tr class="click" data-go="#/student/${s.id}"><td class="mt" data-l=""><span><b>${esc(s.name_bn || s.name_en || '')}</b><span class="small muted"> · ${esc(s.admission_no)}</span></span></td><td class="dm">${esc(s.admission_no)}</td><td class="dm"><b>${esc(s.name_bn || '')}</b><div class="small muted">${esc(s.name_en || '')}</div></td><td data-l="লেভেল · ব্যাচ">${esc(s.current_level)} · ${esc(BATCH[s.batch] || '')}</td><td class="hide-m">${esc(s.phone)}</td><td data-l="অবস্থা">${badge(s.status, STATUS[s.status] || s.status)}</td><td class="num" data-l="বকেয়া">${due ? `<span style="color:var(--red);font-weight:600">${tk(due)}</span>` : badge('paid', 'পরিশোধিত')}</td><td data-l="উপস্থিতি">${bar(a.pct)}</td></tr>`; }).join('')}</table>` : '<div class="empty">কোনো ছাত্র পাওয়া যায়নি</div>'}</div>`,
+    ${list.map(s => { const due = dueOf(s); const a = attOf(s.id, smap); return `<tr class="click" data-go="#/student/${s.id}"><td class="mt" data-l=""><span><b>${esc(s.name_bn || s.name_en || '')}</b><span class="small muted"> · ${esc(s.admission_no)}</span>${!myBranch() && multiBranch() && viewBranch() === 'all' ? `<span class="brchip">${esc(branchName(s.branch_id || 'NG'))}</span>` : ''}</span></td><td class="dm">${esc(s.admission_no)}</td><td class="dm"><b>${esc(s.name_bn || '')}</b><div class="small muted">${esc(s.name_en || '')}</div></td><td data-l="লেভেল · ব্যাচ">${esc(s.current_level)} · ${esc(BATCH[s.batch] || '')}</td><td class="hide-m">${esc(s.phone)}</td><td data-l="অবস্থা">${badge(s.status, STATUS[s.status] || s.status)}</td><td class="num" data-l="বকেয়া">${due ? `<span style="color:var(--red);font-weight:600">${tk(due)}</span>` : badge('paid', 'পরিশোধিত')}</td><td data-l="উপস্থিতি">${bar(a.pct)}</td></tr>`; }).join('')}</table>` : '<div class="empty">কোনো ছাত্র পাওয়া যায়নি</div>'}</div>`,
   () => {
     $('#flt').onsubmit = (e) => { e.preventDefault(); const d = formData(e.target); const p = new URLSearchParams(Object.entries(d).filter(([, v]) => v)); location.hash = '#/students?' + p; };
     $$('#flt select').forEach(sel => sel.onchange = () => $('#flt').requestSubmit());
@@ -917,6 +975,7 @@ function viewStudentForm(id, leadId) {
   <div class="top"><div><h1>${s ? 'তথ্য সম্পাদনা' : 'নতুন ছাত্র ভর্তি'}</h1><p>${esc(v.admission_no)}${lead ? ' · আগ্রহী তালিকা থেকে: ' + esc(lead.name) : ''}</p></div></div>
   <form class="card form" id="sf">
     <h3>ভর্তি</h3>
+    ${!myBranch() && multiBranch() ? `<label class="f">শাখা<select name="branch_id" id="sbr">${branches().map(b => `<option value="${esc(b.id)}" ${(v.branch_id || workBranch()) === b.id ? 'selected' : ''}>${esc(b.name_bn)}</option>`).join('')}</select></label>` : ''}
     ${inp('admission_no', 'ভর্তি নম্বর', 'text', 'required')}${inp('admission_date', 'ভর্তির তারিখ', 'date')}
     <h3>ছাত্র/ছাত্রীর তথ্য</h3>
     ${inp('name_bn', 'পূর্ণ নাম (বাংলা)', 'text', 'required')}${inp('name_en', 'পূর্ণ নাম (ইংরেজি, পাসপোর্ট অনুযায়ী)', 'text', 'required')}
@@ -942,6 +1001,7 @@ function viewStudentForm(id, leadId) {
     <div class="full row" style="justify-content:flex-end"><a class="btn ghost" href="${s ? '#/student/' + s.id : '#/students'}">বাতিল</a><button class="btn" type="submit">${s ? 'সংরক্ষণ' : 'ভর্তি করুন'}</button></div>
   </form>`, () => {
     const f = $('#sf');
+    if (f.branch_id && !s) f.branch_id.onchange = () => { f.admission_no.value = nextAdmissionNo(f.branch_id.value); };
     f.package.onchange = () => { f.total_fee.value = S.settings.fees[f.package.value] || 0; const first = f.package.value.split('+')[0]; if (LEVELS.includes(first) && !s) f.current_level.value = first; };
     f.onsubmit = async (e) => {
       e.preventDefault(); const d = formData(f); d.total_fee = d.total_fee || 0; d.discount = d.discount || 0; d.processing_fee = d.processing_fee || 0;
@@ -2062,7 +2122,7 @@ function viewJapanForm(id) {
 }
 
 async function printJpDoc(kind, s, a) {
-  const j = s.japan_info || {}; const sp = j.sponsor || {}; const st = S.settings; const today = todayISO();
+  const j = s.japan_info || {}; const sp = j.sponsor || {}; const st = stFor(s); const today = todayISO();
   const sc = a ? byId(S.jp_schools, a.school_id) : null; const school = sc ? schoolName(sc) : '';
   const att = attOf(s.id); const intake = a && a.intake ? `${a.intake.slice(0, 4)}年${num(a.intake.slice(5))}月` : '';
   let photo = ''; const ph = S.documents.find(d => d.student_id === s.id && d.doc_type === 'photo' && d.file_path); if (ph) try { photo = await API.fileUrl(ph.file_path); } catch { /* no photo */ }
@@ -2450,6 +2510,60 @@ function viewReports() {
 }
 
 // ------------------------------------------------------------------ settings
+// the directors' home page with every branch side by side: students, this month's money in, money still due
+function branchCompareHtml() {
+  if (!isTop() || !multiBranch() || viewBranch() !== 'all') return '';
+  const m = todayISO().slice(0, 7);
+  const rows = branches().map(b => { const st = S.students.filter(x => (x.branch_id || 'NG') === b.id && x.status !== 'dropped'); const ids = new Set(st.map(x => x.id));
+    const inc = S.payments.filter(p => ids.has(p.student_id) && (p.paid_on || '').startsWith(m)).reduce((a, p) => a + num(p.amount), 0);
+    return { b, n: st.length, inc, due: st.reduce((a, x) => a + dueOf(x), 0) }; });
+  return `<div class="card" style="margin-bottom:16px"><div class="row" style="margin-bottom:6px"><h2 style="margin:0">শাখা অনুযায়ী</h2><span class="spacer"></span><span class="small muted">উপরে "সব শাখা" বদলে যেকোনো একটা শাখা আলাদা দেখুন</span></div>
+    <div class="tw"><table class="stack"><tr><th>শাখা</th><th>ছাত্র</th><th>এ মাসে জমা</th><th>বাকি</th><th></th></tr>
+    ${rows.map(r => `<tr><td data-l="শাখা"><b>${esc(r.b.name_bn)}</b> <span class="small muted">${esc(BRANCH_KIND[r.b.kind] || '')}</span></td><td data-l="ছাত্র">${r.n}</td><td data-l="এ মাসে জমা">${tk(r.inc)}</td><td data-l="বাকি">${tk(r.due)}</td><td><button type="button" class="btn sm ghost" data-brgo="${esc(r.b.id)}">দেখুন</button></td></tr>`).join('')}</table></div></div>`;
+}
+// ------------------------------------------------------------------ branches in the settings: the director opens a new one with a name and a code
+const BRANCH_KIND = { own: 'নিজের শাখা', partner: 'যৌথ অংশীদারিত্ব', franchise: 'ফ্র্যাঞ্চাইজি' };
+function branchCardHtml() {
+  if (!isDirector()) return '';
+  const all = (S.branches || []).slice().sort((x, y) => (x.sort || 0) - (y.sort || 0)); const raw = (S._raw && S._raw.students) || S.students;
+  return `<div class="card" style="margin-top:16px" id="brcard"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">শাখা</h2><span class="spacer"></span><button type="button" class="btn sm" id="bradd">+ নতুন শাখা</button></div>
+    <div class="tw"><table class="stack"><tr><th>শাখা</th><th>কোড</th><th>ধরন</th><th>ফোন</th><th>ছাত্র</th><th></th></tr>
+    ${all.map(b => `<tr><td data-l="শাখা"><b>${esc(b.name_bn)}</b> <span class="small muted">${esc(b.name_en || '')}</span>${b.active === false ? ' <span class="small" style="color:var(--red)">(বন্ধ)</span>' : ''}</td><td data-l="কোড"><code>${esc(b.id)}</code></td><td data-l="ধরন">${esc(BRANCH_KIND[b.kind] || b.kind || '')}</td><td data-l="ফোন">${esc(b.phone || '—')}</td><td data-l="ছাত্র">${raw.filter(x => (x.branch_id || 'NG') === b.id).length}</td><td><button type="button" class="btn sm ghost" data-bred="${esc(b.id)}">বদলান</button></td></tr>`).join('')}</table></div>
+    <p class="small muted" style="margin:10px 0 0">প্রতিটা শাখার ছাত্র, ক্লাস, হাজিরা আর টাকা আলাদা থাকে। শাখার স্টাফ শুধু নিজের শাখা দেখেন — "স্টাফ ও শিক্ষক" পাতায় প্রত্যেকের শাখা ঠিক করে দিন। রশিদ, আইডি কার্ড আর সার্টিফিকেটে সেই শাখার ঠিকানা ও ফোন বসে। নতুন শাখার ভর্তি নম্বর হয় SJI-কোড-0001।</p></div>`;
+}
+function bindBranchCard() {
+  const add = $('#bradd'); if (add) add.onclick = () => branchModal(null);
+  $$('[data-bred]').forEach(b => b.onclick = () => branchModal(branchOf(b.dataset.bred)));
+}
+function branchModal(b) {
+  const v = b || { kind: 'partner', active: true, sort: (S.branches || []).length + 1, email: S.settings.email || '' };
+  const inp = (k, label, extra = '') => `<label class="f ${extra.includes('full') ? 'full' : ''}">${label}<input name="${k}" value="${esc(v[k] ?? '')}" ${extra.replace('full', '')}></label>`;
+  openModal(`<h2>${b ? esc(b.name_bn) + ' শাখা' : 'নতুন শাখা'}</h2>
+  <form id="brf" class="form">
+    ${inp('name_bn', 'নাম (বাংলা)', 'required maxlength="40" placeholder="যেমন: মুন্সীগঞ্জ"')}${inp('name_en', 'নাম (ইংরেজি)', 'maxlength="40" placeholder="Munshiganj"')}
+    ${b ? `<label class="f">কোড<input value="${esc(b.id)}" disabled></label>` : inp('id', 'কোড (২–৪টা ইংরেজি বড় হাতের অক্ষর)', 'required maxlength="4" pattern="[A-Za-z]{2,4}" placeholder="যেমন: DH" style="text-transform:uppercase"')}
+    ${inp('name_ja', 'নাম (জাপানি)', 'maxlength="40" lang="ja" placeholder="ムンシガンジ"')}
+    <label class="f">ধরন<select name="kind">${Object.entries(BRANCH_KIND).map(([k, l]) => `<option value="${k}" ${v.kind === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    ${inp('phone', 'ফোন (কমা দিয়ে একাধিক)', 'maxlength="60"')}${inp('email', 'ইমেইল', 'type="email" maxlength="80"')}
+    ${inp('address_bn', 'ঠিকানা (বাংলা) — রশিদ ও কার্ডে যাবে', 'full maxlength="200"')}${inp('address_en', 'ঠিকানা (ইংরেজি) — সার্টিফিকেটে যাবে', 'full maxlength="200"')}
+    ${inp('address_ja', 'ঠিকানা (জাপানি) — ভিজিটিং কার্ডে যাবে', 'full maxlength="200" lang="ja"')}${inp('map_url', 'Google Maps লিংক', 'full maxlength="300" type="url"')}
+    <label class="f"><span>চালু আছে</span><select name="active"><option value="1" ${v.active !== false ? 'selected' : ''}>হ্যাঁ</option><option value="0" ${v.active === false ? 'selected' : ''}>না, বন্ধ</option></select></label>
+    <div class="full row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="brc">বাতিল</button><button class="btn">সংরক্ষণ</button></div>
+  </form>`);
+  $('#brc').onclick = closeModal;
+  $('#brf').onsubmit = async (e) => {
+    e.preventDefault(); const d = formData(e.target); d.active = String(d.active) !== '0';
+    ['name_bn', 'name_en', 'name_ja', 'phone', 'email', 'address_bn', 'address_en', 'address_ja', 'map_url'].forEach(k => { d[k] = String(d[k] || '').trim(); });
+    if (!b) { d.id = String(d.id || '').trim().toUpperCase(); if (!/^[A-Z]{2,4}$/.test(d.id)) return toast('কোড হবে ২–৪টা ইংরেজি অক্ষর, যেমন DH', true); if (branchOf(d.id)) return toast('এই কোডের শাখা আগে থেকেই আছে', true); d.sort = v.sort; }
+    try {
+      let row;
+      if (DEMO) { row = { ...(b || {}), ...d }; S.branches = b ? S.branches.map(x => x.id === b.id ? row : x) : [...S.branches, row]; }
+      else if (b) { const { data, error } = await sb.from('branches').update(d).eq('id', b.id).select().single(); if (error) throw error; row = data; S.branches = S.branches.map(x => x.id === row.id ? row : x); }
+      else { const { data, error } = await sb.from('branches').insert(d).select().single(); if (error) throw error; row = data; S.branches = [...S.branches, row]; }
+      closeModal(); toast(`${row.name_bn} শাখা সংরক্ষণ হয়েছে`); render();
+    } catch (err) { toast(errMsg(err), true); }
+  };
+}
 function viewSettings() {
   const st = S.settings; const ro = isAdmin() ? '' : 'disabled';
   mount('#/settings', `
@@ -2502,9 +2616,11 @@ function viewSettings() {
     ${LEVELS.map(l => `<label class="f">${l}<input name="tb_${l}" value="${esc(st.textbooks[l])}" ${ro}></label>`).join('')}
     ${isAdmin() ? '<div class="full row" style="justify-content:flex-end"><button class="btn">সংরক্ষণ</button></div>' : ''}
   </form>
+  ${branchCardHtml()}
   <div class="card" style="margin-top:16px"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">স্টাফ ও শিক্ষক</h2><span class="spacer"></span><a class="btn sm ghost" href="#/people">যোগ করুন / বদলান</a></div><div class="tw"><table><tr><th>নাম</th><th>ভূমিকা</th></tr>${S.profiles.map(p => `<tr><td>${esc(p.name || '—')}</td><td>${ROLE_NAME[p.role] || p.role}</td></tr>`).join('')}</table></div>
   <p class="small muted">নতুন স্টাফ যোগ করতে README-এর "স্টাফ যোগ করা" অংশ দেখুন। স্টাফরা ছাত্র ভর্তি, টাকা জমা আর হাজিরা নিতে পারবেন; মোছা আর টাকার রেকর্ড বদলানো শুধু অ্যাডমিনের কাজ।</p></div>
   ${DEMO ? `<div class="card" style="margin-top:16px"><h2>ডেমো</h2><p class="small muted">পরীক্ষা করার জন্য কয়েকজন কাল্পনিক ছাত্র আর হাজিরা যোগ করুন, অথবা সব ডেমো তথ্য মুছে দিন।</p><div class="row"><button class="btn ghost" id="seed">ডেমো তথ্য যোগ করুন</button><button class="btn ghost" id="wipe" style="color:var(--red)">সব ডেমো তথ্য মুছুন</button></div></div>` : ''}`, () => {
+    bindBranchCard();
     $('#stf').onsubmit = async (e) => {
       e.preventDefault(); const d = formData(e.target);
       const data = { ...S.settings, cash_limit: Math.max(1000, num(d.cash_limit) || 50000), refund_policy: String(d.refund_policy || '').trim() || DEFAULT_SETTINGS.refund_policy, staff_discount: !!e.target.staff_discount && e.target.staff_discount.checked, address: d.address, phone: d.phone, whatsapp: d.whatsapp, email: d.email, director_en: d.director_en, director_ja: d.director_ja, jlpt_date: d.jlpt_date || '', nat_date: d.nat_date || '', ref_reward: (d.ref_reward || '').trim(), pay_bkash: (d.pay_bkash || '').trim(), pay_nagad: (d.pay_nagad || '').trim(), pay_bank: (d.pay_bank || '').trim(), time_morning: (d.time_morning || '').trim(), time_evening: (d.time_evening || '').trim(), online_link: /^https:\/\//.test((d.online_link || '').trim()) ? d.online_link.trim() : '', hours_per_class: d.hours_per_class || 2, fees: Object.fromEntries(PACKAGES.map(p => [p, d['fee_' + p] || 0])), textbooks: Object.fromEntries(LEVELS.map(l => [l, d['tb_' + l]])), wa_due: d.wa_due || DEFAULT_SETTINGS.wa_due, wa_absent: d.wa_absent || DEFAULT_SETTINGS.wa_absent, wa_lead: d.wa_lead || DEFAULT_SETTINGS.wa_lead, wa_result: d.wa_result || DEFAULT_SETTINGS.wa_result, wa_japan: d.wa_japan || DEFAULT_SETTINGS.wa_japan, wa_doc: d.wa_doc || DEFAULT_SETTINGS.wa_doc, wa_parent: d.wa_parent && d.wa_parent.includes('{link}') ? d.wa_parent : DEFAULT_SETTINGS.wa_parent, alert_passport_months: d.alert_passport_months || 6, alert_fresh_days: d.alert_fresh_days || 90, alert_deadline_days: d.alert_deadline_days || 14, id_valid_months: d.id_valid_months || 12, class_days: $$('[data-cd]').filter(x => x.checked).map(x => num(x.dataset.cd)) };
@@ -2600,8 +2716,7 @@ function sheetFit(w) {
   w.addEventListener('beforeprint', page); w.addEventListener('afterprint', fit);
   try { w.matchMedia('print').addEventListener('change', (m) => (m.matches ? page() : fit())); } catch { /* old browsers: beforeprint is enough */ }
 }
-function headHtml() {
-  const st = S.settings;
+function headHtml(st = stFor(null)) {
   return `<div class="hd"><span class="km">${KAMON}</span><div><div class="t1">${esc(st.institute_en)}</div><div style="font:700 14px 'Noto Serif Bengali'">${esc(st.institute_bn)}</div><div class="t2">${esc(st.institute_ja)}</div></div>
   <div class="ct">${esc(st.phone)} · WhatsApp ${esc(st.whatsapp)}<br>${esc(st.email)}<br>${esc(st.address || '')}</div></div>`;
 }
@@ -2609,7 +2724,7 @@ function printReceipt(p) {
   if (!p) return; const s = byId(S.students, p.student_id) || {};
   const proc = p.purpose === 'processing';
   const paidTotal = proc ? procPaidOf(s.id) : paidOf(s.id); const due = s.id ? (proc ? procDueOf(s) : dueOf(s)) : 0; const feeTotal = proc ? num(s.processing_fee) : netFee(s);
-  const copy = (label) => `<div style="border:1.5px solid #A3843A;margin-bottom:14px;page-break-inside:avoid">${headHtml()}
+  const copy = (label) => `<div style="border:1.5px solid #A3843A;margin-bottom:14px;page-break-inside:avoid">${headHtml(stFor(s))}
   <div style="padding:14px 18px"><div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px"><div><div style="font:700 11px 'Shippori Mincho B1';letter-spacing:3px;color:#A3843A">MONEY RECEIPT</div><div style="font:800 20px 'Noto Serif Bengali'">ফি-র রশিদ</div></div>
   <div style="text-align:right;font-size:13px"><span style="background:#C8372B;color:#fff;padding:2px 10px;border-radius:4px;font-weight:700">${label}</span><br>রশিদ নং: <b>${esc(p.receipt_no)}</b> · তারিখ: <b>${fmtD(p.paid_on)}</b></div></div>
   <table><tr><th>ছাত্র/ছাত্রীর নাম</th><td>${esc(s.name_bn || '')} ${s.name_en ? '(' + esc(s.name_en) + ')' : ''}</td></tr><tr><th>ভর্তি নম্বর</th><td>${esc(s.admission_no || '')}</td></tr>
@@ -2636,7 +2751,7 @@ function qrSvg(text) { const q = window.qrcode(0, 'M'); q.addData(text); q.make(
 function cardValidTill(s) { const from = s.start_date || s.admission_date || todayISO(); return addMonthsISO(from, num(S.settings.id_valid_months) || 12); }
 
 // ------------------------------------------------------------------ staff and teacher ID cards (v39): the director sees all, everyone else only their own
-const ROLE_EN = { admin: 'DIRECTOR', deputy: 'DEPUTY DIRECTOR', manager: 'MANAGER', staff: 'OFFICE STAFF', head_teacher: 'HEAD TEACHER', teacher: 'TEACHER' };
+const ROLE_EN = { admin: 'DIRECTOR', deputy: 'DEPUTY DIRECTOR', partner: 'BRANCH PARTNER', manager: 'MANAGER', staff: 'OFFICE STAFF', head_teacher: 'HEAD TEACHER', teacher: 'TEACHER' };
 const BLOOD = ['', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 function cardOf(p) {   // the person's card; in the demo it is made on the spot, like the database trigger does
   if (!p) return null; let c = (S.staff_cards || []).find(x => x.profile_id === p.id); if (c || !DEMO) return c || null;
@@ -2743,18 +2858,19 @@ const MEISHI_CSS = `@page{size:91mm 55mm;margin:0}*{box-sizing:border-box;margin
 .ja .qr{right:7.6mm}
 .screen .mc{box-shadow:0 3px 12px rgba(27,41,69,.18);border-radius:1.5mm;margin:0 auto 4mm}`;
 function meishiHtml(p, m) {
-  const st = S.settings; const ph = (s) => esc(s);
+  const st = stFor(p); const ph = (s) => esc(s);
   const office = String(st.phone || '').split(/[,/]/).map(x => x.trim()).filter(Boolean);
   const intl = (n) => { const d = String(n).replace(/[^\d+]/g, ''); if (d.startsWith('+')) return n; if (/^01\d{9}$/.test(d)) return '+880 ' + String(n).trim().replace(/^0/, ''); if (/^0[789]0\d{8}$/.test(d)) return '+81 ' + String(n).trim().replace(/^0/, ''); return n; };   // a Bangladeshi or Japanese mobile written the local way
   const site = 'sakura.institute'; const qr = qrSvg('https://' + site);
+  const other = st.branch_id && st.branch_id !== 'NG'; const addrBn = other ? (st.address || '') : (st.address || MEISHI_ADDR_BN); const addrJa = other ? (st.address_ja || '') : (st.address_ja || MEISHI_ADDR_JA);
   const jaFit = (t) => { const L = [...String(t || '')].length; return L <= 8 ? '' : L <= 11 ? 'font-size:13pt;letter-spacing:.6mm' : L <= 14 ? 'font-size:11pt;letter-spacing:.35mm' : 'font-size:9.5pt;letter-spacing:.2mm'; };   // a long name stays inside the card
   const bn = `<div class="mc bn"><div class="km">${KAMON}</div><div class="org"><b>${esc(st.institute_bn || 'সাকুরা জাপানিজ ইনস্টিটিউট')}</b><small>জাপানি ভাষা শিক্ষা · জাপানে উচ্চশিক্ষা</small></div>
     <div class="who"><b>${esc(m.name_bn || p.name || '')}</b><span>${esc(m.title_bn)}</span></div>
-    <div class="ct">${m.phone ? `<div><i>মোবাইল</i>${ph(m.phone)}</div>` : ''}<div><i>অফিস</i>${office.map(ph).join(', ')}</div><div><i>WhatsApp</i>${ph(st.whatsapp || '')} (জাপান)</div><div><i>ইমেইল</i>${esc(m.email)}</div><div><i>ঠিকানা</i>${esc(MEISHI_ADDR_BN)}</div></div>
+    <div class="ct">${m.phone ? `<div><i>মোবাইল</i>${ph(m.phone)}</div>` : ''}<div><i>অফিস</i>${office.map(ph).join(', ')}</div><div><i>WhatsApp</i>${ph(st.whatsapp || '')} (জাপান)</div><div><i>ইমেইল</i>${esc(m.email)}</div>${addrBn ? `<div><i>ঠিকানা</i>${esc(addrBn)}</div>` : ''}</div>
     <div class="qr">${qr}<small>${site}</small></div><div class="gold"></div></div>`;
   const ja = `<div class="mc ja"><div class="side"></div><div class="km">${KAMON}</div><div class="org"><b>${esc(st.institute_ja || 'さくら日本語学院')}</b><small>SAKURA JAPANESE INSTITUTE</small></div>
     <div class="who"><div class="t">${esc(m.title_ja)}<small>${esc(m.title_en)}</small></div><b style="${jaFit(m.name_ja || m.name_en)}">${esc(m.name_ja || m.name_en)}</b><div class="r">${esc(m.name_en)}</div></div>
-    <div class="ct"><div class="ad">${esc(MEISHI_ADDR_JA)}</div>${m.phone ? `<div><i>Mobile</i><span>${ph(intl(m.phone))}</span></div>` : ''}<div><i>TEL (BD)</i><span>${office.map(x => ph(intl(x))).join(' / ')}</span></div><div><i>WhatsApp (JP)</i><span>${ph(st.whatsapp || '')}</span></div><div><i>E-mail</i><span>${esc(m.email)}</span></div></div>
+    <div class="ct">${addrJa ? `<div class="ad">${esc(addrJa)}</div>` : ''}${m.phone ? `<div><i>Mobile</i><span>${ph(intl(m.phone))}</span></div>` : ''}<div><i>TEL (BD)</i><span>${office.map(x => ph(intl(x))).join(' / ')}</span></div><div><i>WhatsApp (JP)</i><span>${ph(st.whatsapp || '')}</span></div><div><i>E-mail</i><span>${esc(m.email)}</span></div></div>
     <div class="qr">${qr}<small>${site}</small></div></div>`;
   return bn + ja;
 }
@@ -2814,7 +2930,7 @@ async function downloadMeishi(p, m, btn) {
   } catch (e) { toast('ডাউনলোড হয়নি: ' + errMsg(e), true); }
   finally { fr.remove(); if (btn) { btn.disabled = false; btn.textContent = t0; } }
 }
-function staffCardHtml(p, photo) { const st = S.settings; const c = cardOf(p) || {}; const tag = /ব্যবস্থাপনা|managing|\bMD\b/i.test(c.designation || '') ? 'MANAGING DIRECTOR' : (ROLE_EN[p.role] || 'STAFF');
+function staffCardHtml(p, photo) { const st = stFor(p); const c = cardOf(p) || {}; const tag = /ব্যবস্থাপনা|managing|\bMD\b/i.test(c.designation || '') ? 'MANAGING DIRECTOR' : (ROLE_EN[p.role] || 'STAFF');
     return `<div class="pair"><div class="card front"><div class="band" style="${p.role === 'teacher' || p.role === 'head_teacher' ? 'background:#2E5D3C' : p.role === 'admin' || p.role === 'deputy' ? 'background:#5B1F1A' : ''}"><span class="km">${KAMON}</span><div class="nm"><b>${esc(st.institute_en)}</b><span>${esc(st.institute_ja)}</span></div><span class="tag">${tag} ID</span></div>
       <div class="body"><div class="ph">${photo ? `<img src="${esc(photo)}" alt="">` : `<span>${esc(((p.name || '?').trim()[0] || '?').toUpperCase())}</span>`}</div>
       <div class="info"><div class="en">${esc(p.name || '')}</div><div class="bn">${esc(c.designation || '')}</div>
@@ -2870,7 +2986,7 @@ async function printIdCards(list) {
   const photos = {};
   await Promise.all(list.map(async s => { const d = S.documents.find(x => x.student_id === s.id && x.doc_type === 'photo' && x.file_path); if (d) try { photos[s.id] = await API.fileUrl(d.file_path); } catch { /* no photo */ } }));
   const st = S.settings;
-  const card = (s) => `<div class="pair">
+  const card = (s, st = stFor(s)) => `<div class="pair">
     <div class="card front"><div class="band"><span class="km">${KAMON}</span><div class="nm"><b>${esc(st.institute_en)}</b><span>${esc(st.institute_ja)}</span></div><span class="tag">STUDENT ID</span></div>
       <div class="body"><div class="ph">${photos[s.id] ? `<img src="${esc(photos[s.id])}" alt="">` : `<span>${esc(initials(s))}</span>`}</div>
       <div class="info"><div class="en">${esc(s.name_en || s.name_bn)}</div><div class="bn">${esc(s.name_bn || '')}</div>
@@ -2888,7 +3004,7 @@ async function printIdCards(list) {
   <style>${ID_CSS}</style></head>
   <body><button class="print" onclick="window.print()">প্রিন্ট / Print</button>
   <p class="help">প্রতি সারিতে বাঁ দিকে সামনের অংশ, ডান দিকে পেছনের অংশ। দাগ বরাবর কেটে মাঝখানে ভাঁজ করে ল্যামিনেট করুন। প্রিন্টের সময় Scale "100%" / "Actual size" রাখুন।</p>
-  <div class="sheet">${list.map(card).join('')}</div></body></html>`);
+  <div class="sheet">${list.map(x => card(x)).join('')}</div></body></html>`);
   w.document.close();
   const imgs = [...w.document.images]; await Promise.all(imgs.map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
   setTimeout(() => { try { w.focus(); w.print(); } catch (e) { /* user can press the button */ } }, 900);
@@ -2950,7 +3066,7 @@ addEventListener('hashchange', () => { if (!location.hash.startsWith('#/scan')) 
 
 // ------------------------------------------------------------------ the student's complete file, to print or save as PDF
 async function printDossier(s) {
-  const st = S.settings; const a = attOf(s.id); const res = studentResults(s.id); const docs = new Map(S.documents.filter(d => d.student_id === s.id).map(d => [d.doc_type, d]));
+  const st = stFor(s); const a = attOf(s.id); const res = studentResults(s.id); const docs = new Map(S.documents.filter(d => d.student_id === s.id).map(d => [d.doc_type, d]));
   const apps = S.applications.filter(x => x.student_id === s.id); const pays = S.payments.filter(p => p.student_id === s.id).sort((x, y) => String(x.paid_on).localeCompare(String(y.paid_on)));
   const win = window.open('', '_blank'); if (!win) return toast('প্রিন্ট উইন্ডো খোলা যায়নি — পপ-আপ চালু করুন', true);
   win.document.write('<p style="font-family:sans-serif;padding:20px">ফাইল তৈরি হচ্ছে…</p>'); toast('ফাইল তৈরি হচ্ছে…');
@@ -2959,7 +3075,7 @@ async function printDossier(s) {
   const row = (k, v) => `<tr><th>${k}</th><td>${v == null || v === '' ? '—' : v}</td></tr>`;
   const sec = (t) => `<h3 style="font:700 15px 'Noto Serif Bengali';color:#1B2945;margin:18px 0 6px;border-bottom:2px solid #A3843A;padding-bottom:3px">${t}</h3>`;
   const sch = (id) => byId(S.jp_schools, id) || {};
-  printWindow('Student file ' + s.admission_no, `${headHtml()}
+  printWindow('Student file ' + s.admission_no, `${headHtml(stFor(s))}
   <div style="padding:18px 22px">
   <div style="display:flex;gap:16px;align-items:flex-start">
     <div style="width:30mm;height:38mm;border:1px solid #D8CDB9;display:grid;place-items:center;overflow:hidden;flex:none;background:#F6F0E4">${photo ? `<img src="${esc(photo)}" style="width:100%;height:100%;object-fit:cover">` : '<span style="font-size:11px;color:#8A8170">ছবি নেই</span>'}</div>
@@ -3724,6 +3840,8 @@ async function viewPeople() {
   let people;
   try { if (DEMO) people = S.profiles.map(p => ({ ...p, email: p.id === 'demo' ? 'demo' : (p.email || '') })); else { const { data, error } = await sb.rpc('admin_people'); if (error) throw error; people = data || []; } }
   catch (e) { return mount('#/people', `<div class="empty">${esc(errMsg(e))}</div>`); }
+  people = people.map(p => ({ ...p, branch_id: p.branch_id !== undefined ? p.branch_id : ((S._raw ? S._raw.profiles : S.profiles).find(x => x.id === p.id) || {}).branch_id || null }));
+  if (!myBranch() && viewBranch() !== 'all') people = people.filter(p => !p.branch_id || p.branch_id === viewBranch());
   const me = S.profile.id; const now = new Date().toISOString();
   const inv = (S.staff_invites || []).slice().sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
   const open = inv.filter(i => !i.used_at && i.expires_at > now); const closed = inv.filter(i => i.used_at || i.expires_at <= now).slice(0, 10);
@@ -3737,14 +3855,15 @@ async function viewPeople() {
     <div class="card stat"><div class="l">শিক্ষক</div><div class="v">${count('teacher') + count('head_teacher')}</div>${count('head_teacher') ? `<div class="s">প্রধান শিক্ষক ${count('head_teacher')} জন</div>` : ''}</div>
     <div class="card stat"><div class="l">আমন্ত্রণ বাকি</div><div class="v">${open.length}</div><div class="s">এখনো অ্যাকাউন্ট খোলেননি</div></div>
   </div>
-  <div class="card"><h2>যাদের লগইন আছে</h2><div class="tw"><table class="stack"><tr><th>নাম</th><th>আইডি</th><th>ইমেইল</th><th>ভূমিকা</th><th>শেষ লগইন</th><th></th></tr>
+  <div class="card"><h2>যাদের লগইন আছে</h2><div class="tw"><table class="stack"><tr><th>নাম</th><th>আইডি</th><th>ইমেইল</th><th>ভূমিকা</th>${multiBranch() ? '<th>শাখা</th>' : ''}<th>শেষ লগইন</th><th></th></tr>
     ${people.map(p => `<tr><td data-l="নাম"><b>${esc(p.name || '—')}</b>${p.id === me ? ' <span class="small muted">(আপনি)</span>' : ''}</td><td data-l="আইডি"><button class="btn sm ghost" data-card="${esc(p.id)}">🪪 ${esc((cardOf(p) || {}).staff_no || 'কার্ড')}</button></td><td data-l="ইমেইল" style="overflow-wrap:anywhere">${esc(p.email || '—')}</td>
       <td data-l="ভূমিকা"><select data-role="${esc(p.id)}" ${p.id === me ? 'disabled title="নিজের ভূমিকা বদলানো যায় না"' : ''}>${Object.entries(ROLE_NAME).map(([k, v]) => `<option value="${k}" ${p.role === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
+      ${multiBranch() ? `<td data-l="শাখা"><select data-br="${esc(p.id)}" ${p.id === me ? 'disabled title="নিজের শাখা বদলানো যায় না"' : ''}><option value="">সব শাখা</option>${branches().map(b => `<option value="${esc(b.id)}" ${p.branch_id === b.id ? 'selected' : ''}>${esc(b.name_bn)}</option>`).join('')}</select></td>` : ''}
       <td data-l="শেষ লগইন">${p.last_sign_in_at ? fmtDT(p.last_sign_in_at) : '—'}</td>
       <td>${p.id === me ? '' : `<button class="btn sm ghost" data-rm="${esc(p.id)}" style="color:var(--red)">লগইন বন্ধ করুন</button>`}</td></tr>`).join('')}</table></div>
     <p class="small muted" style="margin:10px 0 0">লগইন বন্ধ করলে সে আর পোর্টালে ঢুকতে পারবে না; তার আগের কাজের রেকর্ড (হাজিরা, নম্বর, টাকা জমা) থেকে যাবে। ভূমিকা বদলালে পরের বার পাতা খুললেই নতুন ভূমিকা কাজ করবে।</p></div>
   <div class="card" style="margin-top:16px"><h2>আমন্ত্রণ</h2>${open.length ? `<div class="tw"><table class="stack"><tr><th>নাম</th><th>ইমেইল</th><th>ভূমিকা</th><th>কোড</th><th>মেয়াদ</th><th></th></tr>
-    ${open.map(i => `<tr><td data-l="নাম"><b>${esc(i.name)}</b></td><td data-l="ইমেইল" style="overflow-wrap:anywhere">${esc(i.email)}</td><td data-l="ভূমিকা">${esc(ROLE_NAME[i.role])}</td><td data-l="কোড"><code style="font-size:15px;letter-spacing:.08em">${esc(i.code)}</code></td><td data-l="মেয়াদ">${fmtD(i.expires_at.slice(0, 10))}</td>
+    ${open.map(i => `<tr><td data-l="নাম"><b>${esc(i.name)}</b></td><td data-l="ইমেইল" style="overflow-wrap:anywhere">${esc(i.email)}</td><td data-l="ভূমিকা">${esc(ROLE_NAME[i.role])}${i.branch_id && multiBranch() ? ` <span class="small muted">· ${esc(branchName(i.branch_id))}</span>` : ''}</td><td data-l="কোড"><code style="font-size:15px;letter-spacing:.08em">${esc(i.code)}</code></td><td data-l="মেয়াদ">${fmtD(i.expires_at.slice(0, 10))}</td>
       <td><div class="row" style="gap:6px;flex-wrap:wrap"><a class="btn sm wa" href="https://wa.me/?text=${encodeURIComponent(inviteMsg(i))}" target="_blank" rel="noopener">${WA_SVG} পাঠান</a><button class="btn sm ghost" data-icp="${esc(i.id)}">কপি</button><button class="btn sm ghost" data-ix="${esc(i.id)}" style="color:var(--red)">বাতিল</button></div></td></tr>`).join('')}</table></div>`
     : '<div class="empty">কোনো আমন্ত্রণ বাকি নেই। "+ নতুন শিক্ষক / স্টাফ" চেপে কাউকে যোগ করুন।</div>'}
     ${closed.length ? `<details style="margin-top:10px"><summary class="small muted">পুরোনো আমন্ত্রণ (${closed.length})</summary><div class="tw"><table>${closed.map(i => `<tr><td>${esc(i.name)}</td><td>${esc(i.email)}</td><td>${esc(ROLE_NAME[i.role])}</td><td class="small muted">${i.used_at ? 'অ্যাকাউন্ট খুলেছেন ' + fmtD(i.used_at.slice(0, 10)) : 'মেয়াদ শেষ'}</td></tr>`).join('')}</table></div></details>` : ''}</div>
@@ -3756,6 +3875,11 @@ async function viewPeople() {
     $('#padd').onclick = () => inviteModal();
     $('#pcards').onclick = () => printStaffCards(people.map(p => byId(S.profiles, p.id) || p));
     $$('[data-card]').forEach(b => b.onclick = () => staffCardModal(people.find(x => x.id === b.dataset.card), false));
+    $$('[data-br]').forEach(sel => sel.onchange = async () => {
+      const p = people.find(x => x.id === sel.dataset.br); const br = sel.value || null;
+      if (!br && p.role !== 'admin' && !(await confirmBox(`${p.name} সব শাখার ছাত্র, টাকা আর তথ্য দেখতে পাবে। ঠিক আছে?`, 'হ্যাঁ'))) { sel.value = p.branch_id || ''; return; }
+      try { const row = await API.update('profiles', p.id, { branch_id: br }); putLocal('profiles', row); toast(`${p.name}: ${br ? branchName(br) + ' শাখা' : 'সব শাখা'}`); viewPeople(); } catch (e) { sel.value = p.branch_id || ''; toast(errMsg(e), true); }
+    });
     $$('[data-role]').forEach(sel => sel.onchange = async () => {
       const p = people.find(x => x.id === sel.dataset.role); const role = sel.value;
       if (role === 'admin' && !(await confirmBox(`${p.name}-কে পরিচালক করলে সে সব কিছু দেখতে ও বদলাতে পারবে — টাকা, বেতন, ব্যাকআপ, অন্যদের লগইন।`, 'হ্যাঁ, পরিচালক করুন'))) { sel.value = p.role; return; }
@@ -3778,13 +3902,15 @@ function inviteModal() {
   <form id="ivf" class="form">
     <label class="f full">নাম<input name="name" required maxlength="60" placeholder="যেমন: রহিমা আক্তার"></label>
     <label class="f full">ইমেইল (যেটা দিয়ে লগইন করবে)<input name="email" type="email" required maxlength="120" autocomplete="off"></label>
-    <label class="f full">ভূমিকা<select name="role"><option value="teacher">শিক্ষক — হাজিরা, পরীক্ষা, উপকরণ, মক টেস্ট</option><option value="head_teacher">প্রধান শিক্ষক — শিক্ষকের সব কাজ, সাথে ছাত্রদের ক্লাসের মতামত দেখা</option><option value="staff">অফিস স্টাফ — ভর্তি, টাকা জমা, কাগজ, জাপান আবেদনও</option><option value="deputy">উপ-পরিচালক — সব তথ্য ও কাজ, শুধু স্টাফ যোগ / ভূমিকা বদলানো বাদে</option><option value="admin">পরিচালক — সব কিছু</option></select></label>
+    <label class="f full">ভূমিকা<select name="role"><option value="teacher">শিক্ষক — হাজিরা, পরীক্ষা, উপকরণ, মক টেস্ট</option><option value="head_teacher">প্রধান শিক্ষক — শিক্ষকের সব কাজ, সাথে ছাত্রদের ক্লাসের মতামত দেখা</option><option value="manager">ম্যানেজার — অফিস স্টাফের সব কাজ</option><option value="staff">অফিস স্টাফ — ভর্তি, টাকা জমা, কাগজ, জাপান আবেদনও</option><option value="partner">শাখা পার্টনার — নিজের শাখার সব কিছু, টাকার হিসাবসহ</option><option value="deputy">উপ-পরিচালক — সব তথ্য ও কাজ, শুধু স্টাফ যোগ / ভূমিকা বদলানো বাদে</option><option value="admin">পরিচালক — সব কিছু</option></select></label>
+    ${multiBranch() ? `<label class="f full">শাখা<select name="branch_id"><option value="">সব শাখা (শুধু পরিচালকদের জন্য)</option>${branches().map(b => `<option value="${esc(b.id)}" ${workBranch() === b.id ? 'selected' : ''}>${esc(b.name_bn)}</option>`).join('')}</select></label>` : ''}
     <div class="full row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="ivc">বাতিল</button><button class="btn" type="submit">কোড তৈরি করুন</button></div>
   </form>`);
   const f = $('#ivf'); $('#ivc').onclick = closeModal;
   f.onsubmit = async (e) => {
     e.preventDefault(); const btn = f.querySelector('button[type=submit]'); btn.disabled = true;
     const d = { name: f.name.value.trim(), email: f.email.value.trim().toLowerCase(), role: f.role.value, code: newInviteCode(), expires_at: new Date(Date.now() + 14 * 864e5).toISOString() };
+    if (f.branch_id) { d.branch_id = f.branch_id.value || null; if (!d.branch_id && d.role !== 'admin' && d.role !== 'deputy' && !(await confirmBox('শাখা বাছাই করা হয়নি — সে সব শাখার তথ্য দেখতে পাবে। ঠিক আছে?', 'হ্যাঁ'))) { btn.disabled = false; return; } } else if (myBranch()) d.branch_id = myBranch();
     try {
       const row = await API.insert('staff_invites', d); putLocal('staff_invites', row);
       openModal(`<h2>${esc(row.name)}-এর আমন্ত্রণ তৈরি হয়েছে</h2><p>আমন্ত্রণ কোড:</p><p style="font:700 28px ui-monospace,monospace;letter-spacing:.12em;margin:4px 0 12px">${esc(row.code)}</p>
@@ -3877,7 +4003,7 @@ function mockPerTestHtml(rows) {
 }
 function printMockSheet(s) {
   const rows = attemptsOf(s.id).map(attemptRow).reverse(); const m = mockSummary([...rows].reverse());
-  printWindow('Mark sheet ' + (s.name_en || s.name_bn || ''), `<div style="border:1.5px solid #A3843A">${headHtml()}
+  printWindow('Mark sheet ' + (s.name_en || s.name_bn || ''), `<div style="border:1.5px solid #A3843A">${headHtml(stFor(s))}
   <div style="padding:16px 20px"><div style="text-align:center;margin-bottom:12px"><div style="font:700 11px 'Shippori Mincho B1';letter-spacing:4px;color:#A3843A">MOCK TEST MARK SHEET · 模擬試験成績表</div><div style="font:800 20px 'Noto Serif Bengali';color:#1B2945">অনলাইন মক টেস্টের মার্কশিট</div></div>
   <table style="margin-bottom:12px"><tr><th>ছাত্রের নাম</th><td>${esc(s.name_bn || '')} ${s.name_en ? '(' + esc(s.name_en) + ')' : ''}</td></tr><tr><th>ভর্তি নম্বর · লেভেল · ব্যাচ</th><td>${esc(s.admission_no)} · ${esc(s.current_level)} · ${esc(BATCH[s.batch] || '')}</td></tr>
   <tr><th>সারাংশ</th><td>মোট ${m.n}টি চেষ্টা (${m.tests}টি টেস্ট) · গড় ${m.avg ?? '—'}% · সেরা ${m.best ?? '—'}% · পাস ${m.passed} বার${m.left ? ` · পাতা ছেড়ে গেছে ${m.left} বার` : ''}</td></tr></table>
@@ -4068,7 +4194,7 @@ async function fullBackup() {
 }
 
 // certs.js (loaded right after this file) builds on these
-Object.assign(window, { downloadStaffCard, downloadMeishi, meishiModal, meishiOf, S, API, Local, DEMO, sb, uuid, todayISO, num, esc, fmtD, attOf, sessionMap, studentResults, pctOf, passed, attemptRow, LEVELS, headHtml, printWindow, loadQR, qrSvg, openModal, closeModal, toast, errMsg, badge, isAdmin, isTeacher, byId, studentName, $, $$, mount, render, fmtDT, tk, formData, putLocal, waNum, confirmBox });
+Object.assign(window, { downloadStaffCard, downloadMeishi, meishiModal, meishiOf, nextAdmissionNo, setViewBranch, stFor, S, API, Local, DEMO, sb, uuid, todayISO, num, esc, fmtD, attOf, sessionMap, studentResults, pctOf, passed, attemptRow, LEVELS, headHtml, printWindow, loadQR, qrSvg, openModal, closeModal, toast, errMsg, badge, isAdmin, isTeacher, byId, studentName, $, $$, mount, render, fmtDT, tk, formData, putLocal, waNum, confirmBox });
 
 boot().catch(e => { $('#app').innerHTML = `<div class="boot">${esc(errMsg(e))}</div>`; });
 })();
