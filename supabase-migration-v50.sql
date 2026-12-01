@@ -36,6 +36,17 @@ on conflict (id) do nothing;
 alter table public.profiles add column if not exists branch_id text references public.branches(id);
 alter table public.staff_invites add column if not exists branch_id text references public.branches(id);
 
+-- branch on the data: one branch each (everything there today is Narayanganj)
+do $d$ declare t text; begin
+  foreach t in array array['students', 'sessions', 'expenses', 'cash_deposits', 'inquiries', 'notices', 'holidays', 'homework', 'exams', 'class_plans', 'teachers'] loop
+    execute format('alter table public.%I add column if not exists branch_id text references public.branches(id)', t);
+  end loop;
+  foreach t in array array['students', 'sessions', 'expenses', 'cash_deposits', 'inquiries'] loop
+    execute format('update public.%I set branch_id = ''NG'' where branch_id is null', t);
+  end loop;
+  update public.teachers set branch_id = 'NG' where branch_id is null;
+end $d$;
+
 create or replace function public.my_branch() returns text language sql stable security definer set search_path to 'public' as $f$
   select branch_id from public.profiles where id = auth.uid() $f$;
 create or replace function public.branch_ok(b text) returns boolean language sql stable security definer set search_path to 'public' as $f$
@@ -47,21 +58,17 @@ create or replace function public.default_branch() returns text language sql sta
                   (select branch_id from public.students where auth_user_id = auth.uid() limit 1), 'NG') $f$;
 grant execute on function public.my_branch(), public.branch_ok(text), public.student_branch_ok(uuid), public.default_branch() to authenticated, anon;
 
--- branch on the data: one branch each (everything there today is Narayanganj)
+-- new records land in the branch of whoever makes them; one-branch tables never stay empty
 do $d$ declare t text; begin
   foreach t in array array['students', 'sessions', 'expenses', 'cash_deposits', 'inquiries'] loop
-    execute format('alter table public.%I add column if not exists branch_id text references public.branches(id)', t);
-    execute format('update public.%I set branch_id = ''NG'' where branch_id is null', t);
     execute format('alter table public.%I alter column branch_id set default public.default_branch()', t);
     execute format('alter table public.%I alter column branch_id set not null', t);
     execute format('create index if not exists %I on public.%I (branch_id)', t || '_branch_idx', t);
   end loop;
-  -- one branch or all of them (empty = all); what is there today stays for everyone, teacher records go to Narayanganj
+  -- one branch or all of them (empty = all); what is there today stays for everyone
   foreach t in array array['notices', 'holidays', 'homework', 'exams', 'class_plans', 'teachers'] loop
-    execute format('alter table public.%I add column if not exists branch_id text references public.branches(id)', t);
     execute format('alter table public.%I alter column branch_id set default public.my_branch()', t);
   end loop;
-  update public.teachers set branch_id = 'NG' where branch_id is null;
 end $d$;
 
 -- the wall between branches: a restrictive policy sits on top of every existing rule
