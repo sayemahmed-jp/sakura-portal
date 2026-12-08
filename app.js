@@ -1,4 +1,4 @@
-/* Sakura Japanese Institute · Student & accounts portal
+/* Sakura Institute · Student & accounts portal
    Plain JavaScript, no build step. Works in DEMO mode (browser storage)
    or with Supabase (see config.js and supabase-schema.sql). */
 (() => {
@@ -15,8 +15,8 @@ const BUCKET = 'documents';
 const LEVELS = ['N5', 'N4', 'N3'];
 const PACKAGES = ['N5', 'N4', 'N3', 'N5+N4', 'N5+N4+N3'];
 const DEFAULT_SETTINGS = { refund_policy: 'ভর্তির ৩ দিনের মধ্যে জানালে সম্পূর্ণ ফি ফেরত; এরপর ফি ফেরতযোগ্য নয়।', cash_limit: 50000,
-  institute_bn: 'সাকুরা জাপানিজ ইনস্টিটিউট',
-  institute_en: 'Sakura Japanese Institute',
+  institute_bn: 'সাকুরা ইনস্টিটিউট',
+  institute_en: 'Sakura Institute',
   institute_ja: 'さくら日本語学院',
   address: '',
   phone: '01642-173100, 01406-691621',
@@ -93,7 +93,7 @@ function verifyCardHtml(s) {
   <button class="btn">সংরক্ষণ</button></div></form></div>`;
 }
 function verifyProblemsText(s) { const c = verifyOf(s).checks || {}; const L = VERIFY_CHECKS.filter(([k]) => (c[k] || {}).s === 'bad').map(([k, l], i) => `${i + 1}. ${l}${c[k].n ? ' — ' + c[k].n : ''}`);
-  const v = verifyOf(s); return `আসসালামু আলাইকুম। ${S.settings.institute_bn || 'সাকুরা জাপানিজ ইনস্টিটিউট'} থেকে বলছি। ${studentName(s)}-এর জাপানে আবেদনের কাগজ মিলিয়ে দেখতে গিয়ে নিচের বিষয়গুলো ঠিক করা দরকার:\n\n${L.join('\n')}${v.fix_by ? `\n\nঅনুগ্রহ করে ${fmtD(v.fix_by)}-এর মধ্যে ঠিক করে অফিসে কাগজ নিয়ে আসুন।` : '\n\nঠিক করে অফিসে কাগজ নিয়ে এলে আমরা আবার মিলিয়ে দেখব।'} ধন্যবাদ।`; }
+  const v = verifyOf(s); return `আসসালামু আলাইকুম। ${S.settings.institute_bn || 'সাকুরা ইনস্টিটিউট'} থেকে বলছি। ${studentName(s)}-এর জাপানে আবেদনের কাগজ মিলিয়ে দেখতে গিয়ে নিচের বিষয়গুলো ঠিক করা দরকার:\n\n${L.join('\n')}${v.fix_by ? `\n\nঅনুগ্রহ করে ${fmtD(v.fix_by)}-এর মধ্যে ঠিক করে অফিসে কাগজ নিয়ে আসুন।` : '\n\nঠিক করে অফিসে কাগজ নিয়ে এলে আমরা আবার মিলিয়ে দেখব।'} ধন্যবাদ।`; }
 function printVerify(s) { const { v } = verifySummary(s); const c = v.checks || {};
   const w = window.open('', '_blank'); if (!w) return toast('পপ-আপ চালু করুন', true);
   w.document.write(`<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>প্রাথমিক যাচাই — ${esc(studentName(s))}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap"><style>body{font:13px/1.5 'Hind Siliguri',sans-serif;margin:24px;color:#1F2433}h1{font-size:20px;margin:0}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{border:1px solid #bbb;padding:6px;text-align:left;vertical-align:top}th{background:#1F2433;color:#fff}.bad{color:#B8262B;font-weight:700}.ok{color:#2E7D4F}.m{color:#555}</style></head><body>
@@ -665,7 +665,7 @@ function mxHead(active, al, red, name, svg) {
     const cnt = h === '#/alerts' ? al.length : h === '#/pending' && Array.isArray(S.office_questions) ? S.office_questions.filter(x => !x.told_at && (isAdmin() ? !x.answered_at : !!x.answered_at)).length : 0;
     return `<a href="${h}" class="mxtile ${active === h ? 'on' : ''}"><span class="ti" style="background:${bg};color:${fg}">${svg(n[2])}</span><span class="tl">${n[1]}</span>${cnt ? `<span class="tb ${h === '#/alerts' && !red ? 'amb' : ''}">${cnt}</span>` : ''}</a>`; }).join('');
   return `<div class="mx"><div class="mxh"><h2>মেনু</h2><button type="button" class="mxx" id="mxclose" aria-label="মেনু বন্ধ করুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <button type="button" class="mxme" id="mxme"><span class="me">${esc((name.trim()[0] || '?').toUpperCase())}</span><span class="mt"><b>${esc(name)}</b><small>${ROLE_NAME[S.profile.role] || 'স্টাফ'} · ${esc(S.settings.institute_bn || 'সাকুরা জাপানিজ ইনস্টিটিউট')}</small></span><span class="kamon">${KAMON}</span></button>
+    <button type="button" class="mxme" id="mxme"><span class="me">${esc((name.trim()[0] || '?').toUpperCase())}</span><span class="mt"><b>${esc(name)}</b><small>${ROLE_NAME[S.profile.role] || 'স্টাফ'} · ${esc(S.settings.institute_bn || 'সাকুরা ইনস্টিটিউট')}</small></span><span class="kamon">${KAMON}</span></button>
     ${tiles ? `<div class="mxl">আপনার শর্টকাট</div><div class="mxtiles">${tiles}</div>` : ''}<div class="mxl">সব মেনু</div></div>`;
 }
 // open / close a menu section with a smooth height animation instead of a jump
@@ -916,7 +916,7 @@ function addStaffWallet() {
   const tag = /ব্যবস্থাপনা|managing|\bMD\b/i.test(c.designation || '') ? 'MANAGING DIRECTOR' : (ROLE_EN[p.role] || 'STAFF');
   const el = document.createElement('div'); el.className = 'swal no-print';
   el.innerHTML = `<div class="wcard" id="wcard" role="button" tabindex="0" aria-label="আমার আইডি কার্ড — উল্টাতে চাপুন"><div class="wci">
-    <div class="wf wfront"><div class="wtop"><span class="kamon">${KAMON}</span><div class="wbrand"><b>${esc(st.institute_bn || 'সাকুরা জাপানিজ ইনস্টিটিউট')}</b><small>さくら日本語学院 · STAFF ID</small></div></div>
+    <div class="wf wfront"><div class="wtop"><span class="kamon">${KAMON}</span><div class="wbrand"><b>${esc(st.institute_bn || 'সাকুরা ইনস্টিটিউট')}</b><small>さくら日本語学院 · STAFF ID</small></div></div>
       <div class="wmid"><div class="wph" id="wph"><span>${esc(((p.name || '?').trim()[0] || '?').toUpperCase())}</span></div>
         <div class="wtx"><b>${esc(p.name || '')}</b><small>${esc(c.designation || ROLE_NAME[p.role] || '')}</small><div class="wtags"><i>${esc(tag)}</i>${c.blood_group ? `<i class="b">🩸 ${esc(c.blood_group)}</i>` : ''}</div></div></div>
       <div class="wbot"><span class="wno">${esc(c.staff_no || '')}</span><span class="whint">QR দেখতে চাপুন ↻</span></div></div>
@@ -2864,11 +2864,11 @@ function meishiHtml(p, m) {
   const site = 'sakura.institute'; const qr = qrSvg('https://' + site);
   const other = st.branch_id && st.branch_id !== 'NG'; const addrBn = other ? (st.address || '') : (st.address || MEISHI_ADDR_BN); const addrJa = other ? (st.address_ja || '') : (st.address_ja || MEISHI_ADDR_JA);
   const jaFit = (t) => { const L = [...String(t || '')].length; return L <= 8 ? '' : L <= 11 ? 'font-size:13pt;letter-spacing:.6mm' : L <= 14 ? 'font-size:11pt;letter-spacing:.35mm' : 'font-size:9.5pt;letter-spacing:.2mm'; };   // a long name stays inside the card
-  const bn = `<div class="mc bn"><div class="km">${KAMON}</div><div class="org"><b>${esc(st.institute_bn || 'সাকুরা জাপানিজ ইনস্টিটিউট')}</b><small>জাপানি ভাষা শিক্ষা · জাপানে উচ্চশিক্ষা</small></div>
+  const bn = `<div class="mc bn"><div class="km">${KAMON}</div><div class="org"><b>${esc(st.institute_bn || 'সাকুরা ইনস্টিটিউট')}</b><small>জাপানি ভাষা শিক্ষা · জাপানে উচ্চশিক্ষা</small></div>
     <div class="who"><b>${esc(m.name_bn || p.name || '')}</b><span>${esc(m.title_bn)}</span></div>
     <div class="ct">${m.phone ? `<div><i>মোবাইল</i>${ph(m.phone)}</div>` : ''}<div><i>অফিস</i>${office.map(ph).join(', ')}</div><div><i>WhatsApp</i>${ph(st.whatsapp || '')} (জাপান)</div><div><i>ইমেইল</i>${esc(m.email)}</div>${addrBn ? `<div><i>ঠিকানা</i>${esc(addrBn)}</div>` : ''}</div>
     <div class="qr">${qr}<small>${site}</small></div><div class="gold"></div></div>`;
-  const ja = `<div class="mc ja"><div class="side"></div><div class="km">${KAMON}</div><div class="org"><b>${esc(st.institute_ja || 'さくら日本語学院')}</b><small>SAKURA JAPANESE INSTITUTE</small></div>
+  const ja = `<div class="mc ja"><div class="side"></div><div class="km">${KAMON}</div><div class="org"><b>${esc(st.institute_ja || 'さくら日本語学院')}</b><small>SAKURA INSTITUTE</small></div>
     <div class="who"><div class="t">${esc(m.title_ja)}<small>${esc(m.title_en)}</small></div><b style="${jaFit(m.name_ja || m.name_en)}">${esc(m.name_ja || m.name_en)}</b><div class="r">${esc(m.name_en)}</div></div>
     <div class="ct">${addrJa ? `<div class="ad">${esc(addrJa)}</div>` : ''}${m.phone ? `<div><i>Mobile</i><span>${ph(intl(m.phone))}</span></div>` : ''}<div><i>TEL (BD)</i><span>${office.map(x => ph(intl(x))).join(' / ')}</span></div><div><i>WhatsApp (JP)</i><span>${ph(st.whatsapp || '')}</span></div><div><i>E-mail</i><span>${esc(m.email)}</span></div></div>
     <div class="qr">${qr}<small>${site}</small></div></div>`;

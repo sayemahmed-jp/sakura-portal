@@ -1,4 +1,4 @@
-// Sakura Japanese Institute — জাপান লাইফ গাইড, written by the institute for students going to Japan.
+// Sakura Institute — জাপান লাইফ গাইড, written by the institute for students going to Japan.
 // Rules change: every section says to check with the school / the city office. Last reviewed 2026-11.
 // Sections: id, icon, title, intro, items (plain text; "✓" items become a tick list), phrases [ja, reading, bn]
 window.SAKURA_JPGUIDE = {

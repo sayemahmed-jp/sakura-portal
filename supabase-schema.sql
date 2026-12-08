@@ -1,5 +1,5 @@
 -- =====================================================================
--- Sakura Japanese Institute · Portal database (Supabase / PostgreSQL)
+-- Sakura Institute · Portal database (Supabase / PostgreSQL)
 -- Supabase Dashboard → SQL Editor → New query → paste everything → Run
 -- =====================================================================
 

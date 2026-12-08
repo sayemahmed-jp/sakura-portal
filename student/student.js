@@ -1,4 +1,4 @@
-/* Sakura Japanese Institute — student site (ছাত্রদের সাইট)
+/* Sakura Institute — student site (ছাত্রদের সাইট)
    A student signs up with their own email, links the login to their admission
    (admission no + phone), and then reads the study materials for their levels.
    What a student may see is decided by the database (student_me, can_read_material),
@@ -49,7 +49,7 @@ const Demo = {
   me() {
     const uid = this.uid(); if (!uid) return null;
     const st = (() => { try { return JSON.parse(localStorage.getItem('sakura_demo_settings') || '{}'); } catch { return {}; } })();
-    const inst = { bn: st.institute_bn || 'সাকুরা জাপানিজ ইনস্টিটিউট', phone: st.phone || '', whatsapp: st.whatsapp || '' };
+    const inst = { bn: st.institute_bn || 'সাকুরা ইনস্টিটিউট', phone: st.phone || '', whatsapp: st.whatsapp || '' };
     const s = this.read('students').find(x => x.auth_user_id === uid);
     if (!s) return { linked: false, staff: false, institute: inst };
     const net = Math.max(0, num(s.total_fee) - num(s.discount));
@@ -133,7 +133,7 @@ const Demo = {
     const pays = this.read('payments').filter(p => p.student_id === s.id).sort((a, b) => String(b.paid_on).localeCompare(String(a.paid_on)));
     const paid = pays.filter(p => p.purpose !== 'processing').reduce((a, p) => a + num(p.amount), 0); const ppaid = pays.filter(p => p.purpose === 'processing').reduce((a, p) => a + num(p.amount), 0);
     const net = Math.max(0, num(s.total_fee) - num(s.discount));
-    return { institute: { bn: st.institute_bn || 'সাকুরা জাপানিজ ইনস্টিটিউট', en: st.institute_en || 'Sakura Japanese Institute', ja: st.institute_ja || 'さくら日本語学院', phone: st.phone || '', whatsapp: st.whatsapp || '', email: st.email || '', address: st.address || '' },
+    return { institute: { bn: st.institute_bn || 'সাকুরা ইনস্টিটিউট', en: st.institute_en || 'Sakura Institute', ja: st.institute_ja || 'さくら日本語学院', phone: st.phone || '', whatsapp: st.whatsapp || '', email: st.email || '', address: st.address || '' },
       student: { name_bn: s.name_bn, name_en: s.name_en, admission_no: s.admission_no, package: s.package, batch: s.batch },
       fee: { total: num(s.total_fee), discount: num(s.discount), net, paid, due: Math.max(0, net - paid), next_due_date: s.next_due_date || null },
       processing: { fee: num(s.processing_fee), paid: ppaid, due: Math.max(0, num(s.processing_fee) - ppaid) },
@@ -658,7 +658,7 @@ function printStudentReceipt(acc, p) {
   table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{border:1px solid #D8CDB9;padding:7px 10px;text-align:left}th{background:#F6F0E4;width:36%;font-weight:600}
   .pb{position:fixed;bottom:14px;right:14px;background:#1B2945;color:#fff;border:none;padding:9px 16px;border-radius:6px;font:inherit;cursor:pointer}@media print{.pb{display:none}}@media(max-width:560px){.ct{display:none}}</style></head><body>
   <button class="pb" onclick="window.print()">প্রিন্ট / PDF হিসেবে রাখুন</button>
-  <div class="box"><div class="hd"><span class="km">${KAMON}</span><div><div class="t1">${esc(I.en || 'Sakura Japanese Institute')}</div><div style="font:800 14px 'Noto Serif Bengali'">${esc(I.bn || '')}</div><div class="t2">${esc(I.ja || 'さくら日本語学院')}</div></div>
+  <div class="box"><div class="hd"><span class="km">${KAMON}</span><div><div class="t1">${esc(I.en || 'Sakura Institute')}</div><div style="font:800 14px 'Noto Serif Bengali'">${esc(I.bn || '')}</div><div class="t2">${esc(I.ja || 'さくら日本語学院')}</div></div>
   <div class="ct">${esc(I.phone || '')}${I.whatsapp ? ' · WhatsApp ' + esc(I.whatsapp) : ''}<br>${esc(I.email || '')}<br>${esc(I.address || '')}</div></div>
   <div style="padding:14px 18px"><div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px;gap:10px;flex-wrap:wrap"><div><div style="font:700 11px 'Shippori Mincho B1';letter-spacing:3px;color:#A3843A">MONEY RECEIPT</div><div style="font:800 20px 'Noto Serif Bengali'">ফি-র রশিদ</div></div>
   <div style="text-align:right;font-size:13px"><span style="background:#C8372B;color:#fff;padding:2px 10px;border-radius:4px;font-weight:700">ছাত্র কপি</span><br>রশিদ নং: <b>${esc(p.receipt_no)}</b> · তারিখ: <b>${fmtD(p.paid_on)}</b></div></div>
@@ -1278,7 +1278,7 @@ async function renderRefer(d, user) {
   scrollTo(0, 0); $('#app').innerHTML = '<div class="boot">লোড হচ্ছে…</div>';
   let R; try { R = await API.referrals(); } catch (e) { R = null; console.warn(e); }
   const I = d.institute || {}; const link = R && R.code ? refLink(R.code) : '';
-  const msg = `আসসালামু আলাইকুম! আমি ${I.bn || 'সাকুরা জাপানিজ ইনস্টিটিউট'}-এ জাপানি ভাষা শিখছি। তুমিও জাপানি শিখতে বা জাপানে পড়তে যেতে চাইলে এই লিংকে নাম আর নম্বর দাও, অফিস থেকে যোগাযোগ করবে:\n${link}`;
+  const msg = `আসসালামু আলাইকুম! আমি ${I.bn || 'সাকুরা ইনস্টিটিউট'}-এ জাপানি ভাষা শিখছি। তুমিও জাপানি শিখতে বা জাপানে পড়তে যেতে চাইলে এই লিংকে নাম আর নম্বর দাও, অফিস থেকে যোগাযোগ করবে:\n${link}`;
   const L = (R && R.list) || []; const joined = L.filter(x => x.status === 'joined').length;
   $('#app').innerHTML = `<div class="st"><div class="row" style="justify-content:space-between;margin:0 0 12px"><b style="font:800 20px 'Noto Serif Bengali';color:var(--navy)">🤝 বন্ধুকে আনুন</b><button class="btn sm ghost" id="refback">‹ ফিরে যান</button></div>
     ${!R || !R.code ? '<div class="card"><div class="empty">লিংক তৈরি করা যায়নি — একটু পরে আবার চেষ্টা করুন।</div></div>' : `
@@ -1291,7 +1291,7 @@ async function renderRefer(d, user) {
     ${L.length ? `<div class="card" style="padding:4px 14px">${L.map(x => `<div class="attr" style="padding:9px 0"><span style="flex:1"><b>${esc(x.name || '—')}</b> <span class="small muted">${fmtD(x.on)}</span></span><span class="pill ${(REF_ST[x.status] || ['', x.status])[0]}">${esc((REF_ST[x.status] || ['', x.status])[1])}</span></div>`).join('')}</div>` : '<div class="card"><div class="empty">এখনো কেউ আপনার লিংক দিয়ে আসেনি</div></div>'}`}</div>`;
   $('#refback').onclick = () => renderHome(d, user);
   const c = $('#refcopy'); if (c) c.onclick = async () => { try { await navigator.clipboard.writeText(link); toast('লিংক কপি হয়েছে'); } catch { toast(link); } };
-  const sh = $('#refshare'); if (sh) sh.onclick = () => navigator.share({ title: I.bn || 'সাকুরা জাপানিজ ইনস্টিটিউট', text: msg.replace('\n' + link, ''), url: link }).catch(() => {});
+  const sh = $('#refshare'); if (sh) sh.onclick = () => navigator.share({ title: I.bn || 'সাকুরা ইনস্টিটিউট', text: msg.replace('\n' + link, ''), url: link }).catch(() => {});
 }
 
 // ------------------------------------------------------------------ my papers for Japan (আমার কাগজপত্র): scan with the phone, the office collects them
@@ -1379,7 +1379,7 @@ function loadQrGen() { if (window.qrcode) return Promise.resolve(window.qrcode);
 async function renderMyId(d, user) {
   scrollTo(0, 0); const s = d.student || {}; const I = d.institute || {};
   $('#app').innerHTML = `<div class="st"><div class="row" style="justify-content:space-between;margin:0 0 12px"><b style="font:800 20px 'Noto Serif Bengali';color:var(--navy)">🪪 আমার ডিজিটাল আইডি</b><button class="btn sm ghost" id="idback">‹ ফিরে যান</button></div>
-    <div class="idc"><div class="idh"><span class="kamon">${KAMON}</span><div><b>${esc(I.bn || 'সাকুরা জাপানিজ ইনস্টিটিউট')}</b><small>さくら日本語学院 · STUDENT ID</small></div></div>
+    <div class="idc"><div class="idh"><span class="kamon">${KAMON}</span><div><b>${esc(I.bn || 'সাকুরা ইনস্টিটিউট')}</b><small>さくら日本語学院 · STUDENT ID</small></div></div>
       <div class="idb"><div class="idp" id="idphoto"><span>ছবি</span></div><div class="idi"><b class="nm">${esc(s.name_bn || s.name_en || '')}</b><span>${esc(s.name_en || '')}</span>
         <div class="idno">${esc(s.admission_no || '')}</div><span>${esc((d.levels || []).join(', '))}${s.batch && BATCH[s.batch] ? ' · ' + esc(BATCH[s.batch]) : ''}</span></div></div>
       <div class="idq" id="idqr"><div class="small muted">QR তৈরি হচ্ছে…</div></div></div>
@@ -1833,7 +1833,7 @@ function walletHtml(d) {
   if (d.blocked) return ''; const s = d.student || {}; const I = d.institute || {};
   return `<div class="wcard" id="wcard" role="button" tabindex="0" aria-label="আমার আইডি কার্ড — উল্টাতে চাপুন"><div class="wci">
     <div class="wf wfront">
-      <div class="wtop"><span class="kamon">${KAMON}</span><div class="wbrand"><b>${esc(I.bn || 'সাকুরা জাপানিজ ইনস্টিটিউট')}</b><small>さくら日本語学院 · STUDENT ID</small></div></div>
+      <div class="wtop"><span class="kamon">${KAMON}</span><div class="wbrand"><b>${esc(I.bn || 'সাকুরা ইনস্টিটিউট')}</b><small>さくら日本語学院 · STUDENT ID</small></div></div>
       <div class="wmid"><div class="wph" id="wph"><span>${esc(((s.name_bn || s.name_en || '?').trim()[0] || '?').toUpperCase())}</span></div>
         <div class="wtx"><b>${esc(s.name_bn || s.name_en || '')}</b>${s.name_en && s.name_bn ? `<small>${esc(s.name_en)}</small>` : ''}<div class="wtags">${(d.levels || []).map(l => `<i>${esc(l)}</i>`).join('')}${s.batch && BATCH[s.batch] ? `<i class="b">${esc(BATCH[s.batch])}</i>` : ''}</div></div></div>
       <div class="wbot"><span class="wno">${esc(s.admission_no || '')}</span><span class="whint">QR দেখতে চাপুন ↻</span></div>
@@ -1955,7 +1955,7 @@ function renderHome(d, user) {
   if (d.blocked || !SECS.some(x => x[0] === NAVSEC)) NAVSEC = 'home';
   const head = `<div class="phd ${NAVSEC === 'home' && !d.blocked ? 'slim' : ''}"><div class="sw"><span class="kamon">${KAMON}</span><div style="min-width:0"><b>${NAVSEC === 'home' && !d.blocked ? 'সাকুরা' : esc(s.name_bn || s.name_en)}</b><small>${esc(s.admission_no)} · ${esc((d.levels || []).join(', '))}${s.batch && BATCH[s.batch] ? ' · ' + esc(BATCH[s.batch]) : ''}</small></div></div><div class="row" style="gap:6px;flex:none"><button type="button" class="hlang" data-noi18n data-lang="${window.SK_LANG === 'en' ? 'bn' : 'en'}" title="ভাষা / Language" aria-label="ভাষা / Language">${window.SK_LANG === 'en' ? 'বাং' : 'EN'}</button>${bellHtml(d)}${d.blocked ? '<button class="out" id="lo">লগআউট</button>' : ''}</div></div>
     ${d.preview ? `<div class="pvbar"><b>👁 প্রিভিউ</b> — ছাত্ররা যা দেখে, আপনি সেটাই দেখছেন। সব লেভেল দেখা যাচ্ছে, আর <span class="hidtag">লুকানো</span> চিহ্ন দেওয়া জিনিস ছাত্ররা এখনো দেখে না। এখানে টেস্ট দিলে নম্বর কোথাও জমা হয় না। <a href="../#/mocks">পোর্টালে ফিরুন</a></div>` : ''}`;
-  const foot = `<p class="small muted" style="text-align:center;margin-top:24px">${esc(I.bn || 'সাকুরা জাপানিজ ইনস্টিটিউট')}${I.phone ? ' · ' + esc(I.phone) : ''}</p>`;
+  const foot = `<p class="small muted" style="text-align:center;margin-top:24px">${esc(I.bn || 'সাকুরা ইনস্টিটিউট')}${I.phone ? ' · ' + esc(I.phone) : ''}</p>`;
   const row = (id, ic, t, sub, n) => `<button class="mrow" id="${id}"><span class="ri">${ic}</span><span class="rt"><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</span>${n ? `<span class="bn">${n}</span>` : ''}<span class="rc">›</span></button>`;
   let body = '';
   if (d.blocked) body = `${installCardHtml(d)}${noticesHtml(d)}${feedbackCardHtml(d)}<div class="card lock"><h2 style="margin-top:0">🔒 বইগুলো এখনো বন্ধ</h2><p style="margin:0 0 6px">${esc(WHY[d.blocked] || '')}</p>

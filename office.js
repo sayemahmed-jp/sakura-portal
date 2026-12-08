@@ -70,7 +70,7 @@ function pendingModal(x, preset = {}) {
   };
   const told = $('#pqtold'); if (told) told.onclick = async () => { try { await saveRow({ told_at: new Date().toISOString(), told_by: meName() }); closeModal(); toast('শেষ তালিকায় গেছে'); render(); } catch (err) { toast(errMsg(err), true); } };
   const wa = $('#pqwa'); if (wa) wa.onclick = () => { const n = waNum(x.phone || (byId(S.students, x.student_id) || {}).phone || '');
-    const txt = `আসসালামু আলাইকুম${x.person ? ' ' + x.person : ''}। ${S.settings.institute_bn || 'সাকুরা জাপানিজ ইনস্টিটিউট'} থেকে বলছি। আপনি জানতে চেয়েছিলেন: "${x.question}"\n\nআমাদের পরিচালকের সাথে কথা বলে জেনেছি: ${x.answer}\n\nআরও কিছু জানার থাকলে অফিসে চলে আসুন বা এই নম্বরে লিখুন। ধন্যবাদ।`;
+    const txt = `আসসালামু আলাইকুম${x.person ? ' ' + x.person : ''}। ${S.settings.institute_bn || 'সাকুরা ইনস্টিটিউট'} থেকে বলছি। আপনি জানতে চেয়েছিলেন: "${x.question}"\n\nআমাদের পরিচালকের সাথে কথা বলে জেনেছি: ${x.answer}\n\nআরও কিছু জানার থাকলে অফিসে চলে আসুন বা এই নম্বরে লিখুন। ধন্যবাদ।`;
     window.open(`https://wa.me/${n}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener'); };
   const del = $('#pqdel'); if (del) del.onclick = async () => { closeModal(); if (!(await confirmBox('প্রশ্নটা মুছে যাবে।'))) return; try { await API.remove('office_questions', x.id); S.office_questions = S.office_questions.filter(y => y.id !== x.id); render(); } catch (err) { toast(errMsg(err), true); } };
 }
@@ -130,7 +130,7 @@ function examRegModal(r, studentId = null) {
     } catch (err) { toast(errMsg(err), true); }
   };
   const wa = $('#xrwa'); if (wa) wa.onclick = () => { const s = byId(S.students, r.student_id) || {};
-    const txt = `আসসালামু আলাইকুম ${studentName(s)}। ${S.settings.institute_bn || 'সাকুরা জাপানিজ ইনস্টিটিউট'} থেকে বলছি। ${XR_EXAM[r.exam] || ''} ${r.level || ''} পরীক্ষার রেজিস্ট্রেশন${r.reg_deadline ? `-এর শেষ দিন ${fmtD(r.reg_deadline)}` : ' চলছে'}${r.exam_date ? `, পরীক্ষা ${fmtD(r.exam_date)}` : ''}। আপনার এখনো রেজিস্ট্রেশন হয়নি। আসন সীমিত, তাই আজ বা কাল পাসপোর্ট/NID আর একটা ছবি নিয়ে অফিসে চলে আসুন, আমরা রেজিস্ট্রেশন করিয়ে দেব।`;
+    const txt = `আসসালামু আলাইকুম ${studentName(s)}। ${S.settings.institute_bn || 'সাকুরা ইনস্টিটিউট'} থেকে বলছি। ${XR_EXAM[r.exam] || ''} ${r.level || ''} পরীক্ষার রেজিস্ট্রেশন${r.reg_deadline ? `-এর শেষ দিন ${fmtD(r.reg_deadline)}` : ' চলছে'}${r.exam_date ? `, পরীক্ষা ${fmtD(r.exam_date)}` : ''}। আপনার এখনো রেজিস্ট্রেশন হয়নি। আসন সীমিত, তাই আজ বা কাল পাসপোর্ট/NID আর একটা ছবি নিয়ে অফিসে চলে আসুন, আমরা রেজিস্ট্রেশন করিয়ে দেব।`;
     window.open(`https://wa.me/${waNum(s.phone)}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener'); };
   const del = $('#xrdel'); if (del) del.onclick = async () => { closeModal(); if (!(await confirmBox('এই রেজিস্ট্রেশনের তথ্য মুছে যাবে।'))) return; try { await API.remove('exam_regs', r.id); S.exam_regs = S.exam_regs.filter(y => y.id !== r.id); render(); } catch (err) { toast(errMsg(err), true); } };
 }

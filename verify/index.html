@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>証明書の確認 · Certificate Verification · Sakura Japanese Institute</title>
-<meta name="description" content="Check that a certificate issued by Sakura Japanese Institute (さくら日本語学院) is genuine. さくら日本語学院が発行した証明書の真偽を確認できます。">
+<title>証明書の確認 · Certificate Verification · Sakura Institute</title>
+<meta name="description" content="Check that a certificate issued by Sakura Institute (さくら日本語学院) is genuine. さくら日本語学院が発行した証明書の真偽を確認できます。">
 <link rel="icon" type="image/png" href="../icons/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Shippori+Mincho+B1:wght@700;800&display=swap">
 <style>
@@ -41,7 +41,7 @@ footer a{color:var(--navy)}
 </style></head>
 <body>
 <header><div class="hin"><span class="km"><svg width="84%" height="84%" viewBox="-50 -50 100 100" aria-hidden="true"><g fill="#C8262C"><path d="M0,-7 C-15,-14 -20,-36 -8,-47 L0,-40.5 L8,-47 C20,-36 15,-14 0,-7Z" transform="rotate(0)"/><path d="M0,-7 C-15,-14 -20,-36 -8,-47 L0,-40.5 L8,-47 C20,-36 15,-14 0,-7Z" transform="rotate(72)"/><path d="M0,-7 C-15,-14 -20,-36 -8,-47 L0,-40.5 L8,-47 C20,-36 15,-14 0,-7Z" transform="rotate(144)"/><path d="M0,-7 C-15,-14 -20,-36 -8,-47 L0,-40.5 L8,-47 C20,-36 15,-14 0,-7Z" transform="rotate(216)"/><path d="M0,-7 C-15,-14 -20,-36 -8,-47 L0,-40.5 L8,-47 C20,-36 15,-14 0,-7Z" transform="rotate(288)"/></g><g fill="#E8555C" opacity=".55"><path d="M0,-9 C-8,-14 -11,-28 -5,-37 L0,-33 L5,-37 C11,-28 8,-14 0,-9Z" transform="rotate(0)"/><path d="M0,-9 C-8,-14 -11,-28 -5,-37 L0,-33 L5,-37 C11,-28 8,-14 0,-9Z" transform="rotate(72)"/><path d="M0,-9 C-8,-14 -11,-28 -5,-37 L0,-33 L5,-37 C11,-28 8,-14 0,-9Z" transform="rotate(144)"/><path d="M0,-9 C-8,-14 -11,-28 -5,-37 L0,-33 L5,-37 C11,-28 8,-14 0,-9Z" transform="rotate(216)"/><path d="M0,-9 C-8,-14 -11,-28 -5,-37 L0,-33 L5,-37 C11,-28 8,-14 0,-9Z" transform="rotate(288)"/></g><circle r="7.5" fill="#FFF6EE"/><g fill="#E9B949"><g transform="rotate(18)"><line y2="-13" stroke="#E9B949" stroke-width="1.6"/><circle cy="-14" r="2.1"/></g><g transform="rotate(54)"><line y2="-13" stroke="#E9B949" stroke-width="1.6"/><circle cy="-14" r="2.1"/></g><g transform="rotate(90)"><line y2="-13" stroke="#E9B949" stroke-width="1.6"/><circle cy="-14" r="2.1"/></g><g transform="rotate(126)"><line y2="-13" stroke="#E9B949" stroke-width="1.6"/><circle cy="-14" r="2.1"/></g><g transform="rotate(162)"><line y2="-13" stroke="#E9B949" stroke-width="1.6"/><circle cy="-14" r="2.1"/></g><g transform="rotate(198)"><line y2="-13" stroke="#E9B949" stroke-width="1.6"/><circle cy="-14" r="2.1"/></g><g transform="rotate(234)"><line y2="-13" stroke="#E9B949" stroke-width="1.6"/><circle cy="-14" r="2.1"/></g><g transform="rotate(270)"><line y2="-13" stroke="#E9B949" stroke-width="1.6"/><circle cy="-14" r="2.1"/></g><g transform="rotate(306)"><line y2="-13" stroke="#E9B949" stroke-width="1.6"/><circle cy="-14" r="2.1"/></g><g transform="rotate(342)"><line y2="-13" stroke="#E9B949" stroke-width="1.6"/><circle cy="-14" r="2.1"/></g></g><circle r="3.2" fill="#E9B949"/></svg></span>
-<div><b>Sakura Japanese Institute</b><small>さくら日本語学院 · সাকুরা জাপানিজ ইনস্টিটিউট</small></div></div></header>
+<div><b>Sakura Institute</b><small>さくら日本語学院 · সাকুরা ইনস্টিটিউট</small></div></div></header>
 <main>
 <h1>証明書の確認 · Certificate Verification</h1>
 <p class="sub">証明書に記載された番号と確認コードを入力してください。<br>Enter the certificate number and verification code printed on the certificate.<br><span class="lang">সার্টিফিকেটে লেখা নম্বর আর কোড দিন।</span></p>
@@ -52,7 +52,7 @@ footer a{color:var(--navy)}
 </form>
 <div id="out"></div>
 </main>
-<footer>Sakura Japanese Institute · Narayanganj, Bangladesh · <a href="mailto:info@sakura.institute">info@sakura.institute</a></footer>
+<footer>Sakura Institute · Narayanganj, Bangladesh · <a href="mailto:info@sakura.institute">info@sakura.institute</a></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="../config.js"></script>
 <script>
@@ -104,10 +104,10 @@ async function check(n, k) {
       <p class="note">ご不明な点は info@sakura.institute までお問い合わせください。 / Questions: info@sakura.institute</p></div>`; return;
     }
     const k2 = KIND[data.kind] || [data.kind, ''];
-    const rows = [['証明書 / Certificate', `${esc(k2[0])}<br><span style="font-size:13px">${esc(k2[1])}</span>`], ['証明書番号 / No.', `<b style="font-family:ui-monospace,monospace">${esc(data.cert_no)}</b>`], ['氏名 / Name', `<b>${esc(data.name_en)}</b>`], ['学籍番号 / Student No.', esc(data.student_no || '—')], ...detailRows(data), ['発行日 / Date of issue', jd(data.issued_on)], ...(data.version > 1 && data.updated_on ? [['最終更新 / Last updated', `${jd(data.updated_on)}<br><span style="font-size:12px">記録の更新に合わせて最新の内容を表示しています。 / Shows the latest record.</span>`]] : []), ['発行機関 / Issued by', `${esc(data.institute_ja || 'さくら日本語学院')}<br>${esc(data.institute_en || 'Sakura Japanese Institute')}`]];
+    const rows = [['証明書 / Certificate', `${esc(k2[0])}<br><span style="font-size:13px">${esc(k2[1])}</span>`], ['証明書番号 / No.', `<b style="font-family:ui-monospace,monospace">${esc(data.cert_no)}</b>`], ['氏名 / Name', `<b>${esc(data.name_en)}</b>`], ['学籍番号 / Student No.', esc(data.student_no || '—')], ...detailRows(data), ['発行日 / Date of issue', jd(data.issued_on)], ...(data.version > 1 && data.updated_on ? [['最終更新 / Last updated', `${jd(data.updated_on)}<br><span style="font-size:12px">記録の更新に合わせて最新の内容を表示しています。 / Shows the latest record.</span>`]] : []), ['発行機関 / Issued by', `${esc(data.institute_ja || 'さくら日本語学院')}<br>${esc(data.institute_en || 'Sakura Institute')}`]];
     const head = data.revoked
       ? `<div class="st"><span class="ic">⚠️</span><div><b>この証明書は取り消されています / This certificate has been cancelled</b><span>${esc(data.revoked_reason || '')}<br>এই সার্টিফিকেটটি বাতিল করা হয়েছে।</span></div></div>`
-      : `<div class="st"><span class="ic">✅</span><div><b>有効な証明書です / Genuine certificate</b><span>この証明書はさくら日本語学院が発行したものです。<br>This certificate was issued by Sakura Japanese Institute. · সার্টিফিকেটটি আসল।</span></div></div>`;
+      : `<div class="st"><span class="ic">✅</span><div><b>有効な証明書です / Genuine certificate</b><span>この証明書はさくら日本語学院が発行したものです。<br>This certificate was issued by Sakura Institute. · সার্টিফিকেটটি আসল।</span></div></div>`;
     out.innerHTML = `<div class="card res ${data.revoked ? 'warn' : 'ok'}">${head}<table>${rows.map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join('')}</table>
     <p class="note">証明書の内容が上記と一致していることをご確認ください。 / Please check that the paper certificate shows the same details.</p></div>`;
   } catch (e) {
