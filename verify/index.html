@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>証明書の確認 · Certificate Verification · Sakura Institute</title>
-<meta name="description" content="Check that a certificate issued by Sakura Institute (さくら日本語学院) is genuine. さくら日本語学院が発行した証明書の真偽を確認できます。">
+<meta name="description" content="Check that a certificate issued by さくら日本語学院（運営：Sakura Institute） is genuine. さくら日本語学院が発行した証明書の真偽を確認できます。">
 <link rel="icon" type="image/png" href="../icons/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Shippori+Mincho+B1:wght@700;800&display=swap">
 <style>
@@ -107,7 +107,7 @@ async function check(n, k) {
     const rows = [['証明書 / Certificate', `${esc(k2[0])}<br><span style="font-size:13px">${esc(k2[1])}</span>`], ['証明書番号 / No.', `<b style="font-family:ui-monospace,monospace">${esc(data.cert_no)}</b>`], ['氏名 / Name', `<b>${esc(data.name_en)}</b>`], ['学籍番号 / Student No.', esc(data.student_no || '—')], ...detailRows(data), ['発行日 / Date of issue', jd(data.issued_on)], ...(data.version > 1 && data.updated_on ? [['最終更新 / Last updated', `${jd(data.updated_on)}<br><span style="font-size:12px">記録の更新に合わせて最新の内容を表示しています。 / Shows the latest record.</span>`]] : []), ['発行機関 / Issued by', `${esc(data.institute_ja || 'さくら日本語学院')}<br>${esc(data.institute_en || 'Sakura Institute')}`]];
     const head = data.revoked
       ? `<div class="st"><span class="ic">⚠️</span><div><b>この証明書は取り消されています / This certificate has been cancelled</b><span>${esc(data.revoked_reason || '')}<br>এই সার্টিফিকেটটি বাতিল করা হয়েছে।</span></div></div>`
-      : `<div class="st"><span class="ic">✅</span><div><b>有効な証明書です / Genuine certificate</b><span>この証明書はさくら日本語学院が発行したものです。<br>This certificate was issued by Sakura Institute. · সার্টিফিকেটটি আসল।</span></div></div>`;
+      : `<div class="st"><span class="ic">✅</span><div><b>有効な証明書です / Genuine certificate</b><span>この証明書はさくら日本語学院（運営：Sakura Institute）が発行したものです。<br>This certificate was issued by Sakura Institute. · সার্টিফিকেটটি আসল।</span></div></div>`;
     out.innerHTML = `<div class="card res ${data.revoked ? 'warn' : 'ok'}">${head}<table>${rows.map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join('')}</table>
     <p class="note">証明書の内容が上記と一致していることをご確認ください。 / Please check that the paper certificate shows the same details.</p></div>`;
   } catch (e) {

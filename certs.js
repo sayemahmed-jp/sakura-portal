@@ -199,7 +199,7 @@ function certFrame(s, c, q, { ja, en, rows, body = '', certify, note = '', frame
   ${info}${body}
   ${certify ? `<p style="margin-top:20px;font-size:14px">${certify[0]}<br><span style="font-size:12px;color:#6E665A">${certify[1]}</span></p>` : ''}
   ${sign ? `<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:28px;font-size:13.5px;line-height:1.8">
-  <div>発行日 / Date of Issue: ${jdate(today)} (${fmtD(today)})<br>${esc(st.institute_ja)} / ${esc(st.institute_en)}<br>所在地 / Address: ${esc(st.address_en || st.address || '')}</div>
+  <div>発行日 / Date of Issue: ${jdate(today)} (${fmtD(today)})<br>${esc(st.institute_ja)}（運営：${esc(st.institute_en)}）<br>所在地 / Address: ${esc(st.address_en || st.address || '')}</div>
   <div style="text-align:center"><div style="width:74px;height:74px;border:1.5px dashed #C8372B;border-radius:50%;margin:0 auto 6px;color:#C8372B;display:grid;place-items:center;font-size:12px">印</div>学院長 ${esc(st.director_ja)}<br>Director ${esc(st.director_en)}</div></div>` : ''}
   ${certVerifyBlock(c, q)}${note ? `<p style="font-size:11px;color:#6E665A;margin-top:12px">${note}</p>` : ''}</div></div>`;
 }
