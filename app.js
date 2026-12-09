@@ -22,8 +22,8 @@ const DEFAULT_SETTINGS = { refund_policy: 'ভর্তির ৩ দিনে�
   phone: '01642-173100, 01406-691621',
   whatsapp: '+81 70-9222-2401',
   email: 'info@sakura.institute',
-  director_en: 'SAYEM AHMED',
-  director_ja: 'サエム・アハメド',
+  director_en: 'AHMED SAYEM',
+  director_ja: 'アハメド・サエム',
   hours_per_class: 2,
   alert_passport_months: 6,
   alert_fresh_days: 90,
@@ -2888,7 +2888,7 @@ function meishiModal(p, own) {
     <div id="mprev" class="cardprev"><div class="small muted" style="padding:20px">কার্ড তৈরি হচ্ছে…</div></div>
     <form id="mf" class="form">
       <label class="f">বাংলায় নাম<input name="name_bn" value="${esc(m.name_bn)}" maxlength="50" placeholder="যেমন: আহমেদ সায়েম"></label>
-      <label class="f">জাপানি নাম (カタカナ)<input name="name_ja" value="${esc(m.name_ja)}" maxlength="40" placeholder="যেমন: サエム・アハメド" lang="ja"></label>
+      <label class="f">জাপানি নাম (カタカナ)<input name="name_ja" value="${esc(m.name_ja)}" maxlength="40" placeholder="যেমন: アハメド・サエム" lang="ja"></label>
       <label class="f">ইংরেজি নাম<input name="name_en" value="${esc(m.name_en)}" maxlength="50"></label>
       <label class="f">বাংলায় পদবি<input name="title_bn" value="${esc(m.title_bn)}" maxlength="40"></label>
       <label class="f">জাপানি পদবি<input name="title_ja" value="${esc(m.title_ja)}" maxlength="30" lang="ja"></label>
