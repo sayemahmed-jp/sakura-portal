@@ -321,10 +321,38 @@ const TOUR_TEST = { id: 'tour-n5', title: 'নমুনা মক টেস্�
 function tourData() {
   const I = { bn: 'সাকুরা ইনস্টিটিউট', en: 'Sakura Institute', phone: '01642-173100, 01406-691621' };
   const lockNote = '🔒 ভর্তি হলে খুলবে';
-  const materials = [];
+  const materials = [
+    { id: 'tl0', locked: true, title: "かな 1 ひらがな", level: 'N5', kind: 'book', chapter: '📖 さくら日本語 N5 — ৩৮২ পাতা · ২২টি পাঠ · ১০৪টি কাঞ্জি · ৭২১টি শব্দ', published: true, description: "হিরাগানা" },
+    { id: 'tl1', locked: true, title: "かな 2 カタカナ", level: 'N5', kind: 'book', chapter: '📖 さくら日本語 N5 — ৩৮২ পাতা · ২২টি পাঠ · ১০৪টি কাঞ্জি · ৭২১টি শব্দ', published: true, description: "কাতাকানা" },
+    { id: 'tl2', locked: true, title: "特集 1 ベンガル語は日本語の味方", level: 'N5', kind: 'book', chapter: '📖 さくら日本語 N5 — ৩৮২ পাতা · ২২টি পাঠ · ১০৪টি কাঞ্জি · ৭২১টি শব্দ', published: true, description: "বাংলা জানলে জাপানি অর্ধেক শেখা হয়ে গেছে" },
+    { id: 'tl3', locked: true, title: "第1課 はじめまして", level: 'N5', kind: 'book', chapter: '📖 さくら日本語 N5 — ৩৮২ পাতা · ২২টি পাঠ · ১০৪টি কাঞ্জি · ৭২১টি শব্দ', published: true, description: "প্রথম পরিচয়" },
+    { id: 'tl4', locked: true, title: "第2課 これは何ですか", level: 'N5', kind: 'book', chapter: '📖 さくら日本語 N5 — ৩৮২ পাতা · ২২টি পাঠ · ১০৪টি কাঞ্জি · ৭২১টি শব্দ', published: true, description: "এটা কী?" },
+    { id: 'tl5', locked: true, title: "第3課 これはいくらですか", level: 'N5', kind: 'book', chapter: '📖 さくら日本語 N5 — ৩৮২ পাতা · ২২টি পাঠ · ১০৪টি কাঞ্জি · ৭২১টি শব্দ', published: true, description: "এটার দাম কত?" },
+    { id: 'tl6', locked: true, title: "第4課 毎日の生活", level: 'N5', kind: 'book', chapter: '📖 さくら日本語 N5 — ৩৮২ পাতা · ২২টি পাঠ · ১০৪টি কাঞ্জি · ৭২১টি শব্দ', published: true, description: "প্রতিদিনের জীবন" },
+    { id: 'tl7', locked: true, title: "第5課 どこへ行きますか", level: 'N5', kind: 'book', chapter: '📖 さくら日本語 N5 — ৩৮২ পাতা · ২২টি পাঠ · ১০৪টি কাঞ্জি · ৭২১টি শব্দ', published: true, description: "কোথায় যাবে?" },
+    { id: 'tl8', locked: true, title: "第6課 いっしょに食べませんか", level: 'N5', kind: 'book', chapter: '📖 さくら日本語 N5 — ৩৮২ পাতা · ২২টি পাঠ · ১০৪টি কাঞ্জি · ৭২১টি শব্দ', published: true, description: "একসাথে খাবে?" },
+    { id: 'tl9', locked: true, title: "第7課 プレゼントをあげました", level: 'N5', kind: 'book', chapter: '📖 さくら日本語 N5 — ৩৮২ পাতা · ২২টি পাঠ · ১০৪টি কাঞ্জি · ৭২১টি শব্দ', published: true, description: "উপহার দিয়েছি" },
+    { id: 'tl10', locked: true, title: "第8課 日本の生活はどうですか", level: 'N5', kind: 'book', chapter: '📖 さくら日本語 N5 — ৩৮২ পাতা · ২২টি পাঠ · ১০৪টি কাঞ্জি · ৭২১টি শব্দ', published: true, description: "জাপানের জীবন কেমন?" },
+    { id: 'tl11', locked: true, title: "第9課 クリケットが好きです", level: 'N5', kind: 'book', chapter: '📖 さくら日本語 N5 — ৩৮২ পাতা · ২২টি পাঠ · ১০৪টি কাঞ্জি · ৭২১টি শব্দ', published: true, description: "আমি ক্রিকেট পছন্দ করি" },
+    { id: 'tl12', locked: true, title: "第10課 部屋に何がありますか", level: 'N5', kind: 'book', chapter: '📖 さくら日本語 N5 — ৩৮২ পাতা · ২২টি পাঠ · ১০৪টি কাঞ্জি · ৭২১টি শব্দ', published: true, description: "ঘরে কী কী আছে?" },
+    { id: 'tl13', locked: true, title: "第11課 りんごを四つください", level: 'N5', kind: 'book', chapter: '📖 さくら日本語 N5 — ৩৮২ পাতা · ২২টি পাঠ · ১০৪টি কাঞ্জি · ৭২১টি শব্দ', published: true, description: "চারটি আপেল দিন" },
+    { id: 'tl14', locked: true, title: "特集 2 数え方", level: 'N5', kind: 'book', chapter: '📖 さくら日本語 N5 — ৩৮২ পাতা · ২২টি পাঠ · ১০৪টি কাঞ্জি · ৭২১টি শব্দ', published: true, description: "জাপানে কীভাবে গোনে — ছবিসহ" },
+    { id: 'tl15', locked: true, title: "第12課 北海道は寒かったです", level: 'N5', kind: 'book', chapter: '📖 さくら日本語 N5 — ৩৮২ পাতা · ২২টি পাঠ · ১০৪টি কাঞ্জি · ৭২১টি শব্দ', published: true, description: "হোক্কাইদো ঠান্ডা ছিল" },
+    { id: 'tl16', locked: true, title: "第13課 新しいパソコンがほしいです", level: 'N5', kind: 'book', chapter: '📖 さくら日本語 N5 — ৩৮২ পাতা · ২২টি পাঠ · ১০৪টি কাঞ্জি · ৭২১টি শব্দ', published: true, description: "নতুন কম্পিউটার চাই" },
+    { id: 'tl17', locked: true, title: "第14課 ちょっと待ってください", level: 'N5', kind: 'book', chapter: '📖 さくら日本語 N5 — ৩৮২ পাতা · ২২টি পাঠ · ১০৪টি কাঞ্জি · ৭২১টি শব্দ', published: true, description: "একটু অপেক্ষা করুন" },
+    { id: 'tl18', locked: true, title: "第15課 写真をとってもいいですか", level: 'N5', kind: 'book', chapter: '📖 さくら日本語 N5 — ৩৮২ পাতা · ২২টি পাঠ · ১০৪টি কাঞ্জি · ৭২১টি শব্দ', published: true, description: "ছবি তুলতে পারি?" },
+    { id: 'tl19', locked: true, title: "第16課 朝起きて、散歩しました", level: 'N5', kind: 'book', chapter: '📖 さくら日本語 N5 — ৩৮২ পাতা · ২২টি পাঠ · ১০৪টি কাঞ্জি · ৭২১টি শব্দ', published: true, description: "সকালে উঠে হাঁটতে গেলাম" },
+    { id: 'tl20', locked: true, title: "第17課 薬を飲まなければなりません", level: 'N5', kind: 'book', chapter: '📖 さくら日本語 N5 — ৩৮২ পাতা · ২২টি পাঠ · ১০৪টি কাঞ্জি · ৭২১টি শব্দ', published: true, description: "ওষুধ খেতে হবে" },
+    { id: 'tl21', locked: true, title: "第18課 趣味は料理をすることです", level: 'N5', kind: 'book', chapter: '📖 さくら日本語 N5 — ৩৮২ পাতা · ২২টি পাঠ · ১০৪টি কাঞ্জি · ৭২১টি শব্দ', published: true, description: "আমার শখ রান্না করা" },
+    { id: 'tl22', locked: true, title: "第19課 富士山に登ったことがありますか", level: 'N5', kind: 'book', chapter: '📖 さくら日本語 N5 — ৩৮২ পাতা · ২২টি পাঠ · ১০৪টি কাঞ্জি · ৭২১টি শব্দ', published: true, description: "ফুজি পর্বতে উঠেছ কখনো?" },
+    { id: 'tl23', locked: true, title: "第20課 家族の写真", level: 'N5', kind: 'book', chapter: '📖 さくら日本語 N5 — ৩৮২ পাতা · ২২টি পাঠ · ১০৪টি কাঞ্জি · ৭২১টি শব্দ', published: true, description: "পরিবারের ছবি" },
+    { id: 'tl24', locked: true, title: "第21課 あとで電話します", level: 'N5', kind: 'book', chapter: '📖 さくら日本語 N5 — ৩৮২ পাতা · ২২টি পাঠ · ১০৪টি কাঞ্জি · ৭২১টি শব্দ', published: true, description: "পরে ফোন করব" },
+    { id: 'tl25', locked: true, title: "第22課 テスト、どうだった？", level: 'N5', kind: 'book', chapter: '📖 さくら日本語 N5 — ৩৮২ পাতা · ২২টি পাঠ · ১০৪টি কাঞ্জি · ৭২১টি শব্দ', published: true, description: "পরীক্ষা কেমন হলো?" },
+    { id: 'tl26', locked: true, title: "付録 まとめ", level: 'N5', kind: 'book', chapter: '📖 さくら日本語 N5 — ৩৮২ পাতা · ২২টি পাঠ · ১০৪টি কাঞ্জি · ৭২১টি শব্দ', published: true, description: "সারসংক্ষেপ ও পুনরাবৃত্তি" },
+    { id: 'tl-n4', locked: true, title: 'さくら日本語 N4 — পুরো বই', level: 'N4', kind: 'book', chapter: '📖 さくら日本語 N4 — ৪৩০ পাতা · ২৪টি পাঠ · ১৪৪টি কাঞ্জি · ৬৭৩টি শব্দ', published: true, description: 'N5 শেষ হলে পরের ধাপ' }];
   const test = { ...TOUR_TEST, questions: TOUR_TEST.qs.length, attempts: 0, best: null, last_attempt: null, hidden: false }; delete test.qs;
   PREVIEW = { attempts: {}, n: 0, guest: true };
-  return { linked: true, preview: true, guest: true, institute: I, levels: ['N5', 'N4'], counts: {}, materials, mocks: [test], history: [], fee: {},
+  return { linked: true, preview: true, guest: true, institute: I, levels: ['N5', 'N4'], counts: { N5: 27, N4: 1 }, materials, mocks: [test], history: [], fee: {},
     student: { name_bn: 'অতিথি', admission_no: 'DEMO' }, streak: streakFrom([]), exams: {}, notices: [], lb: null, homework: [], qa: null,
     routine: null, videoViews: [], docreq: [], fb: null, docs: [] };
 }
@@ -1857,7 +1885,7 @@ function bookReader(url, title) {
 async function bookBlobUrl(u) { const r = await fetch(u); if (!r.ok) throw new Error('বইটি খোলা যায়নি (' + r.status + ')'); return URL.createObjectURL(new Blob([await r.text()], { type: 'text/html;charset=utf-8' })); }
 function matRow(m) {
   const kind = m.kind || 'file';
-  const action = m.file_path
+  const action = m.locked ? `<button class="btn sm ghost" data-lock="1" aria-label="ভর্তি হলে খুলবে">🔒</button>` : m.file_path
     ? (kind === 'book' ? `<button class="btn sm" data-open="${esc(m.id)}">📖 পড়ুন</button>` : kind === 'audio' ? `<button class="btn sm" data-play="${esc(m.id)}">▶ শুনুন</button>` : kind === 'video' ? `<button class="btn sm" data-play="${esc(m.id)}">▶ দেখুন</button>` : `<button class="btn sm" data-open="${esc(m.id)}">${kind === 'pdf' ? 'পড়ুন' : 'খুলুন'}</button>`)
     : m.url ? `<a class="btn sm" href="${esc(m.url)}" target="_blank" rel="noopener">${kind === 'video' ? '▶ দেখুন' : 'খুলুন'}</a>` : '';
   return `<div class="mat" data-q="${esc(((m.title || '') + ' ' + (m.chapter || '') + ' ' + (m.description || '')).toLowerCase())}"><div class="ic ${esc(kind)}">${esc(KIND[kind] || 'ফাইল')}</div>
@@ -2010,7 +2038,7 @@ function renderHome(d, user) {
   if (HOME_TAB === 'mock') { NAVSEC = 'test'; HOME_TAB = 'mat'; }   // coming back from a test
   if (d.blocked || !SECS.some(x => x[0] === NAVSEC)) NAVSEC = 'home';
   const head = `<div class="phd ${NAVSEC === 'home' && !d.blocked ? 'slim' : ''}"><div class="sw"><span class="kamon">${KAMON}</span><div style="min-width:0"><b>${NAVSEC === 'home' && !d.blocked ? 'সাকুরা' : esc(s.name_bn || s.name_en)}</b><small>${esc(s.admission_no)} · ${esc((d.levels || []).join(', '))}${s.batch && BATCH[s.batch] ? ' · ' + esc(BATCH[s.batch]) : ''}</small></div></div><div class="row" style="gap:6px;flex:none"><button type="button" class="hlang" data-noi18n data-lang="${window.SK_LANG === 'en' ? 'bn' : 'en'}" title="ভাষা / Language" aria-label="ভাষা / Language">${window.SK_LANG === 'en' ? 'বাং' : 'EN'}</button>${bellHtml(d)}${d.blocked ? '<button class="out" id="lo">লগআউট</button>' : ''}</div></div>
-    ${d.guest ? `<div class="pvbar gbar"><b>👀 ডেমো</b> — ভর্তির আগেই ঘুরে দেখছেন। হিরাগানা-কাতাকানা (চাপ দিলে উচ্চারণ শুনবেন, নিজে লিখে অনুশীলন), একটা নমুনা মক টেস্ট আর ৩টা ইন্টারভিউ প্রশ্ন খোলা। বই আর বাকি সব ভর্তি হলে খুলবে।
+    ${d.guest ? `<div class="pvbar gbar"><b>👀 ডেমো</b> — ভর্তির আগেই ঘুরে দেখছেন। হিরাগানা-কাতাকানা (চাপ দিলে উচ্চারণ শুনবেন, নিজে লিখে অনুশীলন), একটা নমুনা মক টেস্ট আর ৩টা ইন্টারভিউ প্রশ্ন খোলা। 🔒 চিহ্ন দেওয়া সব ভর্তি হলে খুলবে।
       <span class="gact"><a class="btn sm" href="tel:+8801642173100">📞 ভর্তির জন্য কল করুন</a><a class="btn sm ghost" href="https://sakura.institute/">ওয়েবসাইট</a><button class="btn sm ghost" id="gexit">লগইন</button></span></div>`
     : d.preview ? `<div class="pvbar"><b>👁 প্রিভিউ</b> — ছাত্ররা যা দেখে, আপনি সেটাই দেখছেন। সব লেভেল দেখা যাচ্ছে, আর <span class="hidtag">লুকানো</span> চিহ্ন দেওয়া জিনিস ছাত্ররা এখনো দেখে না। এখানে টেস্ট দিলে নম্বর কোথাও জমা হয় না। <a href="../#/mocks">পোর্টালে ফিরুন</a></div>` : ''}`;
   const foot = `<p class="small muted" style="text-align:center;margin-top:24px">${esc(I.bn || 'সাকুরা ইনস্টিটিউট')}${I.phone ? ' · ' + esc(I.phone) : ''}</p>`;
@@ -2024,10 +2052,9 @@ function renderHome(d, user) {
     body = `<div class="hfit">${greetHtml(d)}${walletHtml(d)}${quickHtml(d, vids)}<div class="hslider" id="hsl">${sl.map(x => `<section class="hs">${x[0]}</section>`).join('')}</div>${sl.length > 1 ? `<div class="hdots" id="hdots">${sl.map((x, i) => `<button type="button" data-hs="${i}" class="${i === HS_IDX ? 'on' : ''}" aria-label="${esc(x[1])}"></button>`).join('')}</div>` : ''}</div>`; }
   else if (NAVSEC === 'study') { const qn = qaUnread(d).length;
     body = `<h1 class="sech">📚 পড়া</h1><div class="mlist2">${vids.length ? row('vidgo', '🎬', 'ভিডিও ক্লাস', `${BN_NUM(vids.filter(v => vidDone(d, v.id)).length)}/${BN_NUM(vids.length)}টি দেখা শেষ`) : ''}${row('qago', '❓', 'শিক্ষককে প্রশ্ন', 'কিছু না বুঝলে জিজ্ঞেস করুন', qn ? BN_NUM(qn) : '')}</div>
-      <div class="authtabs" style="margin:0 0 14px;flex-wrap:nowrap"><button data-ht="mat" class="${HOME_TAB === 'mat' ? 'on' : ''}">📚 উপকরণ ${d.guest ? '🔒' : `(${mats.length})`}</button><button data-ht="kana" class="${HOME_TAB === 'kana' ? 'on' : ''}">あ কানা ও বলা</button><button data-ht="fc" class="${HOME_TAB === 'fc' ? 'on' : ''}">🃏 কার্ড</button></div>
-      ${HOME_TAB === 'kana' ? kanaHtml(d) : HOME_TAB === 'fc' ? fcHomeHtml(d) : mats.length ? `<div class="card open" style="padding:12px 16px"><b>স্বাগতম!</b> <span class="muted">আপনার লেভেলের ${mats.length}টি উপকরণ নিচে আছে। এগুলো শুধু আপনার নিজের পড়ার জন্য — অন্য কাউকে দেবেন না।</span></div>
+      <div class="authtabs" style="margin:0 0 14px;flex-wrap:nowrap"><button data-ht="mat" class="${HOME_TAB === 'mat' ? 'on' : ''}">📚 উপকরণ (${mats.length})</button><button data-ht="kana" class="${HOME_TAB === 'kana' ? 'on' : ''}">あ কানা ও বলা</button><button data-ht="fc" class="${HOME_TAB === 'fc' ? 'on' : ''}">🃏 কার্ড</button></div>
+      ${HOME_TAB === 'kana' ? kanaHtml(d) : HOME_TAB === 'fc' ? fcHomeHtml(d) : mats.length ? `${d.guest ? `<div class="card open" style="padding:12px 16px"><b>🔒 আমাদের বইয়ের সাজানো দেখুন</b> <span class="muted">— কোন বইয়ে কোন পাঠ আছে নিচে দেওয়া। পড়তে চাইলে ভর্তি হতে হবে।</span></div>` : ''}<div class="card open" ${d.guest ? 'hidden' : ''} style="padding:12px 16px"><b>স্বাগতম!</b> <span class="muted">আপনার লেভেলের ${mats.length}টি উপকরণ নিচে আছে। এগুলো শুধু আপনার নিজের পড়ার জন্য — অন্য কাউকে দেবেন না।</span></div>
       <input class="search" id="q" type="search" placeholder="খুঁজুন: পাঠের নাম, অধ্যায়…" aria-label="খুঁজুন">${groups.map(levelBlock).join('')}<div class="empty" id="none" hidden>কিছু পাওয়া যায়নি</div>`
-      : d.guest ? `<div class="card lock" style="text-align:center;padding:22px 16px"><div style="font-size:34px">🔒</div><b>আমাদের বই ভর্তি হলে খুলবে</b><p class="small muted" style="margin:6px 0 12px">নিজস্ব বই, প্রতিটা ব্যাকরণ বাংলায় বোঝানো, অনুশীলন আর পরীক্ষার প্রস্তুতি। ডেমোতে "কানা ও বলা" ট্যাবে হিরাগানা-কাতাকানা চেষ্টা করে দেখুন।</p><a class="btn sm" href="tel:+8801642173100">📞 ভর্তির জন্য কল করুন: 01642-173100</a></div>`
       : '<div class="card"><div class="empty">আপনার লেভেলের জন্য এখনো কোনো উপকরণ যোগ করা হয়নি। শিগগিরই যোগ হবে।</div></div>'}`; }
   else if (NAVSEC === 'test') body = `<h1 class="sech">📝 মক টেস্ট</h1>${MK ? mistakesViewHtml(d) : progressHtml(d.history) + mistakesCardHtml(d) + mockListHtml(d.mocks || []) + historyHtml(d.history || [])}`;
   else if (NAVSEC === 'japan') body = `<h1 class="sech">🇯🇵 জাপান</h1><div class="mlist2">${row('ivgo', '🎤', 'ইন্টারভিউ প্র্যাকটিস', 'স্কুল ও ভিসা ইন্টারভিউর প্রশ্ন, নমুনা উত্তর, মক ইন্টারভিউ')}${window.SAKURA_JPGUIDE ? row('jggo', '🗾', 'জাপান লাইফ গাইড', 'যাওয়ার আগে ও পরে যা জানা দরকার') : ''}${docsRowHtml(d)}${d.preview ? '' : row('jpgo', '🇯🇵', 'আমার জাপান আবেদন', 'স্কুল, ধাপ আর আবেদনের অবস্থা')}</div>${countdownHtml(d)}`;
@@ -2038,6 +2065,11 @@ function renderHome(d, user) {
       ${d.preview ? '' : fold('money', '💳', 'ফি, হাজিরা ও কাগজপত্র', row('accgo', '💳', 'ফি ও হিসাব', 'বাকি টাকা, রশিদ, বিকাশে টাকা দেওয়া') + row('attgo', '📅', 'আমার হাজিরা', 'কোন দিন উপস্থিত ছিলেন') + row('docgo', '📄', 'সার্টিফিকেট', 'স্টাডি-আওয়ার, ফলাফল, আইডি কার্ড চাওয়া'))}
       ${d.preview ? '' : fold('fun', '🏅', 'ব্যাজ ও বন্ধু', row('bdgo', '🏅', 'আমার ব্যাজ', bd ? `${BN_NUM(bd.filter(x => x.done).length)}/${BN_NUM(bd.length)}টি পেয়েছেন` : '') + row('refgo', '🤝', 'বন্ধুকে আনুন', 'আপনার নিজের লিংক'))}
       ${fold('set', '⚙️', 'সেটিংস', `<div class="card acct langrow"><span class="ri">🌐</span><span style="flex:1"><b>ভাষা / Language</b></span>${langSwitchHtml()}</div><div class="card acct langrow"><span class="ri">🌙</span><span style="flex:1"><b>রং</b></span>${stThemeHtml()}</div>${installCardHtml(d)}<button class="btn ghost" id="lo" style="width:100%;justify-content:center">লগআউট</button><p class="small muted" style="text-align:center;margin-top:12px">🔊 音声：VOICEVOX:春日部つむぎ、VOICEVOX:冥鳴ひまり、VOICEVOX:玄野武宏</p>`)}`; }
+  if (d.guest) { const L = (ic, t, sub) => `<button class="mrow" data-lock="1"><span class="ri">${ic}</span><span class="rt"><b>${t}</b><small>${sub}</small></span><span class="rc">🔒</span></button>`;
+    const G = { study: [L('🎬', 'ভিডিও ক্লাস', 'প্রতিটা পাঠের ভিডিও, যেকোনো সময় আবার দেখুন'), L('📝', 'হোমওয়ার্ক', 'শিক্ষক কাজ দেবেন, এখানেই জমা দেবেন')],
+      test: [L('📋', 'আপনার লেভেলের সব মক টেস্ট', 'আসল JLPT-র মতো সময় ধরে — শব্দ, ব্যাকরণ, পড়া'), L('🎧', 'শোনার টেস্ট (聴解)', 'অডিওসহ প্রশ্ন'), L('🔁', 'ভুলগুলো আবার অনুশীলন', 'যেগুলো ভুল করেছেন সেগুলো আলাদা করে'), L('📈', 'নম্বরের রেকর্ড ও অগ্রগতি', 'প্রতিটা টেস্টের নম্বর সেভ থাকে, শিক্ষকও দেখেন')],
+      me: [L('🪪', 'ডিজিটাল আইডি কার্ড', 'QR কোডসহ ছাত্র আইডি'), L('💳', 'ফি ও হিসাব', 'বাকি টাকা, রশিদ, বিকাশে টাকা দেওয়া'), L('📅', 'হাজিরা', 'কোন দিন ক্লাসে এসেছেন'), L('📄', 'কাগজপত্র ও সার্টিফিকেট', 'জাপানের জন্য দরকারি কাগজ চাওয়া আর জমা দেওয়া'), L('🔔', 'নোটিশ ও শিক্ষকের উত্তর', 'ক্লাসের খবর সরাসরি ফোনে'), L('🏅', 'ব্যাজ ও সেরা তালিকা', 'নিয়মিত পড়লে ব্যাজ পাবেন')] };
+    if (G[NAVSEC]) body += `<h2 class="small muted" style="margin:18px 0 6px;font-weight:700">🔒 ভর্তি হলে আরও যা পাবেন</h2><div class="mlist2">${G[NAVSEC].join('')}</div>`; }
   const nav = d.blocked ? '' : `<nav class="bnav" aria-label="মেনু">${SECS.map(([k, ic, l]) => { const n = k === 'home' ? (d.notices || []).filter(x => !ntSeen(d).includes(String(x.id))).length + (d.homework || []).filter(hwPending).length : k === 'study' ? qaUnread(d).length : 0;
     return `<button data-sec="${k}" class="${NAVSEC === k ? 'on' : ''}" ${NAVSEC === k ? 'aria-current="page"' : ''}><span class="ni">${ic}</span><span class="nl">${l}</span>${n ? '<i class="ndot"></i>' : ''}</button>`; }).join('')}<button type="button" class="bmin" id="bmin" aria-label="মেনু ছোট / বড় করুন" title="মেনু ছোট / বড় করুন"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></nav>`;
   $('#app').innerHTML = `<div class="st app2 ${d.blocked ? '' : 'hasnav'}">${head}<div class="shell2">${nav}<main class="smain">${body}${foot}</main></div></div>`;
@@ -2083,6 +2115,7 @@ function renderHome(d, user) {
   $$('[data-start]').forEach(b => b.onclick = () => askStartMock(b.dataset.start));
   $$('[data-rev]').forEach(b => b.onclick = () => showReview(b.dataset.rev));
   const byId = (id) => mats.find(m => String(m.id) === String(id));
+  $$('[data-lock]').forEach(b => b.onclick = () => toast('🔒 এটা ভর্তি হলে খুলবে। ভর্তির জন্য কল করুন: 01642-173100'));
   if (d.guest) ['qago', 'vidgo', 'docgo', 'accgo', 'attgo'].forEach(id => { const el = $('#' + id); if (el) el.onclick = (e) => { e.preventDefault(); e.stopImmediatePropagation(); toast('🔒 এটা ভর্তি হলে খুলবে — শিক্ষকের সাথে সরাসরি প্রশ্ন-উত্তর, ভিডিও ক্লাস আর আরও অনেক কিছু।'); }; });
   const gx = $('#gexit'); if (gx) gx.onclick = () => { try { history.replaceState(null, '', location.pathname); } catch (_) {} renderAuth(); };
   $$('[data-open]').forEach(b => b.onclick = async () => {
