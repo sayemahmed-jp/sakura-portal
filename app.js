@@ -1265,17 +1265,19 @@ function viewAttendance(q) {
 }
 
 // ------------------------------------------------------------------ expenses & profit
-function expenseModal() {
-  openModal(`<h2>খরচ যোগ করুন</h2><form class="form" id="ef">
-    <label class="f">তারিখ<input name="spent_on" type="date" required value="${todayISO()}"></label>
-    <label class="f">টাকার পরিমাণ (৳)<input name="amount" type="number" min="1" step="1" required></label>
-    <label class="f">খাত<select name="category">${Object.entries(EXP_CAT).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
-    <label class="f">মাধ্যম<select name="method">${Object.entries(METHOD).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
-    <label class="f full">কাকে দেওয়া হলো<input name="paid_to" placeholder="যেমন: বাড়িওয়ালা, শিক্ষকের নাম, দোকানের নাম"></label>
-    <label class="f full">বিবরণ<input name="note" placeholder="যেমন: নভেম্বরের ভাড়া"></label>
-    <label class="f full">রসিদের ছবি বা PDF (ঐচ্ছিক)<input id="ercpt" type="file" accept="image/*,application/pdf"></label>
-    <p class="full small muted" style="margin:0">ফোনে রসিদের ছবি তুলে দিন — পরে খরচের তালিকায় "🧾 রসিদ" চাপলে দেখা যাবে। খরচ লেখার পর ভুল হলে শুধু অ্যাডমিন মুছতে পারবেন।</p>
-    <div class="full row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="ec">বাতিল</button><button class="btn" type="submit">খরচ যোগ করুন</button></div></form>`);
+function expenseModal(ed) {
+  const v = ed || { spent_on: todayISO(), category: 'other', method: 'cash', paid_to: '', note: '' };
+  const opt = (obj, cur) => Object.entries(obj).map(([k, l]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${l}</option>`).join('');
+  openModal(`<h2>${ed ? 'খরচ সম্পাদনা' : 'খরচ যোগ করুন'}</h2><form class="form" id="ef">
+    <label class="f">তারিখ<input name="spent_on" type="date" required value="${esc(v.spent_on || todayISO())}"></label>
+    <label class="f">টাকার পরিমাণ (৳)<input name="amount" type="number" min="1" step="1" required value="${ed ? esc(v.amount) : ''}"></label>
+    <label class="f">খাত<select name="category">${opt(EXP_CAT, v.category)}</select></label>
+    <label class="f">মাধ্যম<select name="method">${opt(METHOD, v.method)}</select></label>
+    <label class="f full">কাকে দেওয়া হলো<input name="paid_to" value="${esc(v.paid_to || '')}" placeholder="যেমন: বাড়িওয়ালা, শিক্ষকের নাম, দোকানের নাম"></label>
+    <label class="f full">বিবরণ<input name="note" value="${esc(v.note || '')}" placeholder="যেমন: নভেম্বরের ভাড়া"></label>
+    <label class="f full">${ed && v.receipt_path ? 'রসিদ বদলাতে নতুন ছবি বা PDF দিন (ঐচ্ছিক)' : 'রসিদের ছবি বা PDF (ঐচ্ছিক)'}<input id="ercpt" type="file" accept="image/*,application/pdf"></label>
+    <p class="full small muted" style="margin:0">${ed ? 'বদলানোর আগের আর পরের হিসাব কাজের রেকর্ডে থেকে যায়।' : 'ফোনে রসিদের ছবি তুলে দিন — পরে খরচের তালিকায় "🧾 রসিদ" চাপলে দেখা যাবে। খরচ লেখার পর ভুল হলে শুধু অ্যাডমিন মুছতে পারবেন।'}</p>
+    <div class="full row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="ec">বাতিল</button><button class="btn" type="submit">${ed ? 'সংরক্ষণ করুন' : 'খরচ যোগ করুন'}</button></div></form>`);
   $('#ec').onclick = closeModal;
   $('#ef').onsubmit = async (e) => {
     e.preventDefault(); const d = formData(e.target);
@@ -1284,9 +1286,11 @@ function expenseModal() {
     try {
       const rf = $('#ercpt') && $('#ercpt').files[0];
       if (rf && !RCPT_OK(rf)) { btn.disabled = false; return; }
-      let x = await API.insert('expenses', d); putLocal('expenses', x);
-      if (rf) { try { x = await attachReceipt(x, rf); } catch (e2) { toast('খরচ যোগ হয়েছে, কিন্তু রসিদ আপলোড হয়নি: ' + errMsg(e2), true); closeModal(); render(); return; } }
-      closeModal(); toast(rf ? 'খরচ আর রসিদ যোগ হয়েছে' : 'খরচ যোগ হয়েছে'); render(); }
+      let x;
+      if (ed) { x = await API.update('expenses', ed.id, d); x = x || { ...ed, ...d }; putLocal('expenses', x); }
+      else { x = await API.insert('expenses', d); putLocal('expenses', x); }
+      if (rf) { try { x = await attachReceipt(x, rf); } catch (e2) { toast((ed ? 'খরচ বদলেছে' : 'খরচ যোগ হয়েছে') + ', কিন্তু রসিদ আপলোড হয়নি: ' + errMsg(e2), true); closeModal(); render(); return; } }
+      closeModal(); toast(ed ? 'খরচ বদলানো হয়েছে' : rf ? 'খরচ আর রসিদ যোগ হয়েছে' : 'খরচ যোগ হয়েছে'); render(); }
     catch (err) { toast(errMsg(err), true); btn.disabled = false; }
   };
 }
@@ -1328,9 +1332,10 @@ function viewExpenses(q) {
     <div class="card stat ${profit < 0 ? 'red' : 'green'}"><div class="l">${profit < 0 ? 'ক্ষতি' : 'লাভ'}</div><div class="v">${tk(Math.abs(profit))}</div><div class="s">আয় − খরচ</div></div>
   </div>
   ${cats.length ? `<div class="card" style="margin-bottom:16px"><h2>খাত অনুযায়ী খরচ</h2><div class="catbars">${cats.map(([k, v]) => `<div class="cb"><span>${esc(EXP_CAT[k] || k)}</span><div class="bar"><i style="width:${Math.round(v * 100 / maxCat)}%;background:var(--red)"></i></div><b>${tk(v)}</b></div>`).join('')}</div></div>` : ''}
-  <div class="tw">${list.length ? `<table class="stack"><tr><th>তারিখ</th><th>খাত</th><th>বিবরণ</th><th>মাধ্যম</th><th class="num">টাকা</th><th></th></tr>${list.map(x => `<tr><td data-l="তারিখ">${fmtD(x.spent_on)}</td><td data-l="খাত">${esc(EXP_CAT[x.category] || x.category)}</td><td data-l="বিবরণ">${x.teacher_id && byId(S.teachers, x.teacher_id) ? `<a href="#/teacher/${x.teacher_id}?m=${esc(x.period || '')}">${esc(x.paid_to)}</a>${x.note ? ' · ' + esc(x.note) : ''}` : esc([x.paid_to, x.note].filter(Boolean).join(' · ') || '—')}</td><td data-l="মাধ্যম">${esc(METHOD[x.method] || x.method)}</td><td class="num" data-l="টাকা"><b>${tk(x.amount)}</b></td><td class="num" data-l=""><div class="row" style="gap:6px;justify-content:flex-end;flex-wrap:nowrap">${x.receipt_path ? `<button class="btn sm ghost" data-rc="${x.id}" title="রসিদ দেখুন">🧾 রসিদ</button>` : isAdmin() ? `<button class="btn sm ghost" data-ra="${x.id}" title="রসিদের ছবি বা PDF যোগ করুন">📎 রসিদ যোগ</button>` : ''}${isAdmin() ? `<button class="btn sm ghost" data-de="${x.id}" style="color:var(--red)">মুছুন</button>` : ''}</div></td></tr>`).join('')}</table>` : '<div class="empty">এই মাসে কোনো খরচ লেখা হয়নি। উপরের "+ খরচ যোগ" দিয়ে শুরু করুন।</div>'}</div>`, () => {
+  <div class="tw">${list.length ? `<table class="stack"><tr><th>তারিখ</th><th>খাত</th><th>বিবরণ</th><th>মাধ্যম</th><th class="num">টাকা</th><th></th></tr>${list.map(x => `<tr><td data-l="তারিখ">${fmtD(x.spent_on)}</td><td data-l="খাত">${esc(EXP_CAT[x.category] || x.category)}</td><td data-l="বিবরণ">${x.teacher_id && byId(S.teachers, x.teacher_id) ? `<a href="#/teacher/${x.teacher_id}?m=${esc(x.period || '')}">${esc(x.paid_to)}</a>${x.note ? ' · ' + esc(x.note) : ''}` : esc([x.paid_to, x.note].filter(Boolean).join(' · ') || '—')}</td><td data-l="মাধ্যম">${esc(METHOD[x.method] || x.method)}</td><td class="num" data-l="টাকা"><b>${tk(x.amount)}</b></td><td class="num" data-l=""><div class="row" style="gap:6px;justify-content:flex-end;flex-wrap:nowrap">${x.receipt_path ? `<button class="btn sm ghost" data-rc="${x.id}" title="রসিদ দেখুন">🧾 রসিদ</button>` : isAdmin() ? `<button class="btn sm ghost" data-ra="${x.id}" title="রসিদের ছবি বা PDF যোগ করুন">📎 রসিদ যোগ</button>` : ''}${isAdmin() ? `<button class="btn sm ghost" data-ee="${x.id}" title="খরচ সম্পাদনা">✏️ সম্পাদনা</button><button class="btn sm ghost" data-de="${x.id}" style="color:var(--red)">মুছুন</button>` : ''}</div></td></tr>`).join('')}</table>` : '<div class="empty">এই মাসে কোনো খরচ লেখা হয়নি। উপরের "+ খরচ যোগ" দিয়ে শুরু করুন।</div>'}</div>`, () => {
     $('#mon').onchange = (e) => { location.hash = '#/expenses?m=' + e.target.value; };
-    $('#ne').onclick = expenseModal;
+    $('#ne').onclick = () => expenseModal();
+    $$('[data-ee]').forEach(btn => btn.onclick = () => { const x = byId(S.expenses, btn.dataset.ee); if (x) expenseModal(x); });
     $('#csv').onclick = () => csvDownload(`sakura-expenses-${m}.csv`, [['Date', 'Category', 'Paid to', 'Note', 'Method', 'Amount'], ...list.map(x => [x.spent_on, EXP_CAT[x.category] || x.category, x.paid_to, x.note, METHOD[x.method] || x.method, x.amount]), [], ['Income (fees)', '', '', '', '', income], ['Expenses', '', '', '', '', spent], ['Profit', '', '', '', '', profit]]);
     $$('[data-rc]').forEach(b => b.onclick = () => { const x = byId(S.expenses, b.dataset.rc); if (x && x.receipt_path) openReceipt(x.receipt_path); });
     $$('[data-ra]').forEach(b => b.onclick = () => { const x = byId(S.expenses, b.dataset.ra); if (!x) return;
