@@ -4,6 +4,7 @@
 #   /student/  student app
 /portal/   /portal          301
 /portal    /                200
+/try       /student/?tour=1  302
 /web       /                301
 /web/      /                301
 # a branch's own address: the website with that branch chosen

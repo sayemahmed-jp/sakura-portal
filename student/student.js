@@ -266,6 +266,12 @@ const Preview = {
       student: { name_bn: prof ? prof.name : (user.email || ''), admission_no: role === 'admin' ? 'পরিচালক · প্রিভিউ' : role === 'deputy' ? 'উপ-পরিচালক · প্রিভিউ' : role === 'teacher' ? 'শিক্ষক · প্রিভিউ' : 'স্টাফ · প্রিভিউ' } };
   },
   async start(id) {
+    if (PREVIEW && PREVIEW.guest) {
+      const t = TOUR_TEST, list = t.qs; const aid = 'preview-' + (++PREVIEW.n); const now = new Date();
+      PREVIEW.attempts[aid] = { t, qs: list, answers: {}, started_at: now.toISOString(), deadline: new Date(now.getTime() + t.duration_min * 60000).toISOString(), result: null };
+      return { attempt_id: aid, deadline: PREVIEW.attempts[aid].deadline, now: now.toISOString(), answers: {}, test: { id: t.id, title: t.title, level: t.level, duration_min: t.duration_min, pass_pct: t.pass_pct },
+        questions: list.map(q => ({ id: q.id, section: q.section, passage: q.passage, question: q.question, options: q.options, script: q.script, audio_path: null })) };
+    }
     const [{ data: t, error: e1 }, { data: qs, error: e2 }] = await Promise.all([
       sb.from('mock_tests').select('*').eq('id', id).single(),
       sb.from('mock_questions').select('*').eq('test_id', id)]);
@@ -294,6 +300,44 @@ const Preview = {
   }
 };
 
+// ------------------------------------------------------------------ guest tour (no login): what a visitor can try before admission
+// Opened from the printed handout's QR (sakura.institute/try → /student/?tour=1) or the login page. Everything
+// stays in this browser: a few sample pages of the N5 book, one short mock test, kana and the interview practice.
+const TOUR_Q = /[?&#]tour\b/.test(location.search + location.hash);
+const TOUR_TEST = { id: 'tour-n5', title: 'নমুনা মক টেস্ট · N5 (১০ প্রশ্ন)', level: 'N5', category: 'full', duration_min: 10, pass_pct: 60, show_answers: true,
+  description: 'আসল JLPT-র মতো শব্দ, ব্যাকরণ আর পড়া — শেষে সাথে সাথে নম্বর আর প্রতিটা উত্তরের ব্যাখ্যা। ভর্তি হলে পুরো সেট খুলবে।',
+  qs: [
+    ['vocab', '', '「せんせい」の いみは どれですか。', ['ছাত্র', 'শিক্ষক', 'ডাক্তার', 'বন্ধু'], 1, 'せんせい (先生) = শিক্ষক। ছাত্র হলো がくせい (学生)।'],
+    ['vocab', '', '「みず」の いみは どれですか。', ['পানি', 'আগুন', 'মাছ', 'ভাত'], 0, 'みず (水) = পানি। ভাত = ごはん, মাছ = さかな।'],
+    ['vocab', '', '「ほん」の いみは どれですか。', ['কলম', 'খাতা', 'বই', 'ব্যাগ'], 2, 'ほん (本) = বই। কলম = ペン, খাতা = ノート, ব্যাগ = かばん।'],
+    ['vocab', '', '「日本」は どう よみますか。', ['にほん', 'にちほん', 'ひのもと', 'にっぽんご'], 0, '日本 = にほん (にっぽন-ও বলা যায়)। にほんご = জাপানি ভাষা।'],
+    ['grammar', '', 'わたし（　）がくせいです。', ['を', 'は', 'に', 'で'], 1, 'বিষয় বোঝাতে は (উচ্চারণ "ওয়া")। わたしは がくせいです = আমি ছাত্র।'],
+    ['grammar', '', 'これは わたし（　）ほんです。', ['の', 'が', 'を', 'へ'], 0, '"আমার বই" = わたしの ほん। の = "-এর"।'],
+    ['grammar', '', 'あした がっこう（　）いきます。', ['を', 'へ', 'の', 'が'], 1, 'কোথাও যাওয়ার দিক বোঝাতে へ (উচ্চারণ "এ") বা に।'],
+    ['grammar', '', 'A「おなまえは？」　B「ラヒム（　）。」', ['です', 'ます', 'でした', 'じゃ'], 0, 'নাম বলার সময় 〜です। ラヒムです = আমি রহিম।'],
+    ['grammar', '', 'えんぴつが（　）あります。（২টা পেন্সিল）', ['にこ', 'にほん', 'にまい', 'ふたり'], 1, 'পেন্সিল লম্বা সরু জিনিস, তাই 本 — ২টা = にほん। গোনার নিয়ম হ্যান্ডআউটের ৪ নম্বর পাতায় আছে।'],
+    ['reading', 'わたしは ラヒムです。バングラデシュから きました。いま、さくら日本語学院で にほんごを べんきょうして います。まいにち ２じかん べんきょうします。', 'ラヒムさんは まいにち なんじかん べんきょうしますか。', ['１じかん', '２じかん', '３じかん', '４じかん'], 1, 'লেখায় আছে まいにち ２じかん = প্রতিদিন ২ ঘণ্টা।']
+  ].map(([section, passage, question, options, correct, explanation], i) => ({ id: 'tq' + (i + 1), section, passage, question, options, correct, explanation, script: '' })) };
+function tourData() {
+  const I = { bn: 'সাকুরা ইনস্টিটিউট', en: 'Sakura Institute', phone: '01642-173100, 01406-691621' };
+  const lockNote = '🔒 ভর্তি হলে খুলবে';
+  const materials = [
+    { id: 'tour-l1', locked: true, title: 'さくら日本語 N5 — আমাদের নিজস্ব বই', level: 'N5', kind: 'book', chapter: '📖 আমাদের বই', published: true, description: `${lockNote} · ২৮টা পাঠ, প্রতিটা ব্যাকরণ বাংলায় বোঝানো, অনুশীলন আর পরীক্ষার প্রস্তুতি` },
+    { id: 'tour-l4', locked: true, title: 'হিরাগানা ও কাতাকানা — শুরুর ক্লাস', level: 'N5', kind: 'book', chapter: '📖 আমাদের বই', published: true, description: 'নিচের "কানা ও বলা" ট্যাবে এখনই চেষ্টা করুন — শুনুন আর নিজে লিখুন' },
+    { id: 'tour-l2', locked: true, title: 'さくら日本語 N4 — পুরো বই', level: 'N4', kind: 'book', chapter: '📖 আমাদের বই', published: true, description: `${lockNote} · N5-এর পরের ধাপ` },
+    { id: 'tour-l3', locked: true, title: 'অডিও, ভিডিও ক্লাস আর শিক্ষকের নোট', level: 'N5', kind: 'book', chapter: '🎧 শোনা ও দেখা', published: true, description: lockNote },
+  ];
+  const test = { ...TOUR_TEST, questions: TOUR_TEST.qs.length, attempts: 0, best: null, last_attempt: null, hidden: false }; delete test.qs;
+  PREVIEW = { attempts: {}, n: 0, guest: true };
+  return { linked: true, preview: true, guest: true, institute: I, levels: ['N5', 'N4'], counts: { N5: 3, N4: 1 }, materials, mocks: [test], history: [], fee: {},
+    student: { name_bn: 'অতিথি', admission_no: 'DEMO' }, streak: streakFrom([]), exams: {}, notices: [], lb: null, homework: [], qa: null,
+    routine: null, videoViews: [], docreq: [], fb: null, docs: [] };
+}
+function startTour() {
+  _stLoaded = Date.now(); NAVSEC = 'study'; HOME_TAB = 'kana'; KN.mode = 'chart'; KN.pick = 'あ';
+  try { history.replaceState(null, '', location.pathname + '?tour=1'); } catch (_) {}
+  renderHome(tourData(), null);
+}
 const API = {
   async session() { if (DEMO) return Demo.user(); const { data } = await sb.auth.getSession(); return data.session ? data.session.user : null; },
   async me() { if (DEMO) return Demo.me(); const { data, error } = await sb.rpc('student_me'); if (error) throw error; return data; },
@@ -418,7 +462,9 @@ function renderAuth(mode = 'in', note = '', turned = false) {
       ${mode === 'in' && !DEMO ? '<p class="aline"><button type="button" class="linkbtn" id="fg">পাসওয়ার্ড ভুলে গেছেন?</button></p>' : ''}
     </form>
     <p class="aswap">${up ? 'আগেই অ্যাকাউন্ট আছে? <button type="button" class="linkbtn" data-m="in">লগইন করুন</button>' : mode === 'reset' ? '<button type="button" class="linkbtn" data-m="in">← লগইনে ফিরে যান</button>' : 'নতুন? <button type="button" class="linkbtn up" data-m="up">নতুন অ্যাকাউন্ট খুলুন</button>'}</p>
+    ${up || mode === 'reset' ? '' : '<button type="button" class="tourbtn" id="tourgo">👀 ভর্তি হননি? অ্যাকাউন্ট ছাড়াই ঘুরে দেখুন ›</button>'}
     <p class="small muted astaff">স্টাফ? <a href="../">স্টাফ পোর্টালে যান</a></p>`);
+  const tg = $('#tourgo'); if (tg) tg.onclick = startTour;
   const lg = $('.login'); lg.classList.add(up ? 'auth-up' : 'auth-in'); if (turned) lg.querySelector('.card').classList.add('turn-in');
   $$('[data-m]').forEach(b => b.onclick = () => {
     const to = b.dataset.m; const card = $('.login .card');
@@ -1002,7 +1048,10 @@ function kanaHtml(d) {
   if (KN.pick) { const all = kanaAll(); const c = all.find(x => x[0] === KN.pick); const i = all.indexOf(c); const ch = kChar(c[0]);
     detail = `<div class="card kdet"><div class="row" style="justify-content:space-between"><button class="btn sm ghost" data-knp="${esc((all[i - 1] || all[all.length - 1])[0])}">‹</button><div style="text-align:center"><b style="font-size:20px">${esc(c[1])}</b> <span class="muted">· ${esc(c[2])}</span></div><button class="btn sm ghost" data-knp="${esc((all[i + 1] || all[0])[0])}">›</button></div>
       <div class="kbox" id="kbox">${strokeSvg(ch, 'ksvg play')}</div>
-      <div class="row" style="justify-content:center;gap:8px"><button class="btn sm" id="knsay">🔊 শুনুন</button><button class="btn sm ghost" id="knre">✍️ আবার লেখা দেখুন</button></div>
+      <div class="row" style="justify-content:center;gap:8px"><button class="btn sm" id="knsay">🔊 শুনুন</button><button class="btn sm ghost" id="knre">▶️ আবার লেখা দেখুন</button></div>
+      <div class="kpadw"><div class="small" style="text-align:center;margin:12px 0 6px"><b>✍️ এবার নিজে লিখুন</b> — আঙুল বা মাউস দিয়ে হালকা অক্ষরের উপর দিয়ে লিখুন</div>
+      <div class="kpad"><span class="kghost" aria-hidden="true">${esc(ch)}</span><canvas id="kpc" width="440" height="440" aria-label="লেখার জায়গা"></canvas></div>
+      <div class="row" style="justify-content:center;gap:8px;margin-top:6px"><button class="btn sm ghost" id="kpclr">🧽 মুছুন</button><button class="btn sm ghost" id="kpgh">👁 হালকা অক্ষর লুকান</button></div></div>
       <div class="small muted" style="text-align:center;margin-top:6px">লাল সংখ্যা = কোন দাগ আগে। খাতায় একই ক্রমে ৫ বার লিখুন।</div></div>`; }
   return head + `<div class="mchips" style="margin:0 0 8px">${KANA_GROUPS.map(([g, l]) => `<button data-kng="${g}" class="${KN.group === g ? 'on' : ''}">${l}</button>`).join('')}</div>
     ${detail}<div class="card kchart" style="--cols:${cols}">${rows.map(([, cells]) => cells.map(cell).join('')).join('')}</div>
@@ -1090,6 +1139,14 @@ function bindKana(d, user) {
   $$('[data-kng]').forEach(b => b.onclick = () => { KN.group = b.dataset.kng; KN.pick = null; re(); });
   $$('[data-knp]').forEach(b => b.onclick = () => { KN.pick = b.dataset.knp; re(); speakJa(kChar(KN.pick)); const k = $('.kdet'); if (k) k.scrollIntoView({ block: 'nearest' }); });
   const say = $('#knsay'); if (say) say.onclick = () => { if (!speakJa(kChar(KN.pick))) toast('জাপানি ভয়েস পাওয়া যায়নি। ফোনের Settings → Text-to-speech-এ জাপানি ভাষা যোগ করুন।', true); };
+  const kc = $('#kpc'); if (kc) { const g = kc.getContext('2d'); let on = false, lx = 0, ly = 0;
+    const pt = (e) => { const r = kc.getBoundingClientRect(); return [(e.clientX - r.left) * kc.width / r.width, (e.clientY - r.top) * kc.height / r.height]; };
+    g.lineCap = g.lineJoin = 'round'; g.lineWidth = 16; g.strokeStyle = '#B3243F';
+    kc.onpointerdown = (e) => { on = true; kc.setPointerCapture(e.pointerId); [lx, ly] = pt(e); g.beginPath(); g.arc(lx, ly, 8, 0, 7); g.fillStyle = g.strokeStyle; g.fill(); e.preventDefault(); };
+    kc.onpointermove = (e) => { if (!on) return; const [x, y] = pt(e); g.beginPath(); g.moveTo(lx, ly); g.lineTo(x, y); g.stroke(); lx = x; ly = y; e.preventDefault(); };
+    kc.onpointerup = kc.onpointercancel = () => { on = false; };
+    $('#kpclr').onclick = () => g.clearRect(0, 0, kc.width, kc.height);
+    $('#kpgh').onclick = (e) => { const gh = $('.kghost'); gh.hidden = !gh.hidden; e.currentTarget.textContent = gh.hidden ? '👁 হালকা অক্ষর দেখান' : '👁 হালকা অক্ষর লুকান'; }; }
   const rp = $('#knre'); if (rp) rp.onclick = () => { const box = $('#kbox'); box.innerHTML = strokeSvg(kChar(KN.pick), 'ksvg play'); };
   $$('[data-knr]').forEach(b => b.onclick = () => { const r = b.dataset.knr; KN.rows = KN.rows.includes(r) ? KN.rows.filter(x => x !== r) : [...KN.rows, r]; re(); });
   $$('[data-knall]').forEach(b => b.onclick = () => { KN.rows = b.dataset.knall === 'none' ? [] : KANA_ROWS.filter(r => b.dataset.knall === 'all' || !r[2]).map(r => r[0]); re(); });
@@ -1954,7 +2011,9 @@ function renderHome(d, user) {
   if (HOME_TAB === 'mock') { NAVSEC = 'test'; HOME_TAB = 'mat'; }   // coming back from a test
   if (d.blocked || !SECS.some(x => x[0] === NAVSEC)) NAVSEC = 'home';
   const head = `<div class="phd ${NAVSEC === 'home' && !d.blocked ? 'slim' : ''}"><div class="sw"><span class="kamon">${KAMON}</span><div style="min-width:0"><b>${NAVSEC === 'home' && !d.blocked ? 'সাকুরা' : esc(s.name_bn || s.name_en)}</b><small>${esc(s.admission_no)} · ${esc((d.levels || []).join(', '))}${s.batch && BATCH[s.batch] ? ' · ' + esc(BATCH[s.batch]) : ''}</small></div></div><div class="row" style="gap:6px;flex:none"><button type="button" class="hlang" data-noi18n data-lang="${window.SK_LANG === 'en' ? 'bn' : 'en'}" title="ভাষা / Language" aria-label="ভাষা / Language">${window.SK_LANG === 'en' ? 'বাং' : 'EN'}</button>${bellHtml(d)}${d.blocked ? '<button class="out" id="lo">লগআউট</button>' : ''}</div></div>
-    ${d.preview ? `<div class="pvbar"><b>👁 প্রিভিউ</b> — ছাত্ররা যা দেখে, আপনি সেটাই দেখছেন। সব লেভেল দেখা যাচ্ছে, আর <span class="hidtag">লুকানো</span> চিহ্ন দেওয়া জিনিস ছাত্ররা এখনো দেখে না। এখানে টেস্ট দিলে নম্বর কোথাও জমা হয় না। <a href="../#/mocks">পোর্টালে ফিরুন</a></div>` : ''}`;
+    ${d.guest ? `<div class="pvbar gbar"><b>👀 ডেমো</b> — ভর্তির আগেই ঘুরে দেখছেন। হিরাগানা-কাতাকানা (চাপ দিলে উচ্চারণ শুনবেন, নিজে লিখে অনুশীলন), নমুনা মক টেস্ট আর ইন্টারভিউ প্র্যাকটিস খোলা। বই আর বাকি সব ভর্তি হলে খুলবে।
+      <span class="gact"><a class="btn sm" href="tel:+8801642173100">📞 ভর্তির জন্য কল করুন</a><a class="btn sm ghost" href="https://sakura.institute/">ওয়েবসাইট</a><button class="btn sm ghost" id="gexit">লগইন</button></span></div>`
+    : d.preview ? `<div class="pvbar"><b>👁 প্রিভিউ</b> — ছাত্ররা যা দেখে, আপনি সেটাই দেখছেন। সব লেভেল দেখা যাচ্ছে, আর <span class="hidtag">লুকানো</span> চিহ্ন দেওয়া জিনিস ছাত্ররা এখনো দেখে না। এখানে টেস্ট দিলে নম্বর কোথাও জমা হয় না। <a href="../#/mocks">পোর্টালে ফিরুন</a></div>` : ''}`;
   const foot = `<p class="small muted" style="text-align:center;margin-top:24px">${esc(I.bn || 'সাকুরা ইনস্টিটিউট')}${I.phone ? ' · ' + esc(I.phone) : ''}</p>`;
   const row = (id, ic, t, sub, n) => `<button class="mrow" id="${id}"><span class="ri">${ic}</span><span class="rt"><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</span>${n ? `<span class="bn">${n}</span>` : ''}<span class="rc">›</span></button>`;
   let body = '';
@@ -2024,8 +2083,12 @@ function renderHome(d, user) {
   $$('[data-start]').forEach(b => b.onclick = () => askStartMock(b.dataset.start));
   $$('[data-rev]').forEach(b => b.onclick = () => showReview(b.dataset.rev));
   const byId = (id) => mats.find(m => String(m.id) === String(id));
+  if (d.guest) ['qago', 'vidgo', 'docgo', 'accgo', 'attgo'].forEach(id => { const el = $('#' + id); if (el) el.onclick = (e) => { e.preventDefault(); e.stopImmediatePropagation(); toast('🔒 এটা ভর্তি হলে খুলবে — শিক্ষকের সাথে সরাসরি প্রশ্ন-উত্তর, ভিডিও ক্লাস আর আরও অনেক কিছু।'); }; });
+  const gx = $('#gexit'); if (gx) gx.onclick = () => { try { history.replaceState(null, '', location.pathname); } catch (_) {} renderAuth(); };
   $$('[data-open]').forEach(b => b.onclick = async () => {
-    const m = byId(b.dataset.open); b.disabled = true;
+    const m = byId(b.dataset.open);
+    if (m && m.locked) { toast('🔒 ভর্তি হলে খুলবে। ভর্তির জন্য কল করুন: 01642-173100'); return; }
+    b.disabled = true;
     if (m.kind === 'book') { const t0 = b.textContent; b.textContent = 'খোলা হচ্ছে…'; try { const u = await API.fileUrl(m.file_path); if (!u) throw new Error('ফাইল পাওয়া যায়নি'); bookReader(await bookBlobUrl(u), m.title); } catch (e) { toast(errMsg(e), true); } b.textContent = t0; b.disabled = false; return; }
     const w = window.open('', '_blank');
     try { const u = await API.fileUrl(m.file_path); if (!u) throw new Error('ফাইল পাওয়া যায়নি'); const go = m.kind === 'book' ? await bookBlobUrl(u) : u; if (w) w.location = go; else location.href = go; } catch (e) { if (w) w.close(); toast(errMsg(e), true); }
@@ -2246,7 +2309,7 @@ function renderResult(r) {
       <div class="small muted" style="margin-top:6px">${r.end_reason ? esc(END_REASON[r.end_reason] || '') + ' · ' : ''}${r.started_at && r.submitted_at ? 'সময় লেগেছে ' + minsBetween(r.started_at, r.submitted_at) : ''}</div></div>
     ${r.end_reason === 'left' ? '<div class="card lock" style="padding:12px 16px"><b>পরীক্ষার পাতা ছেড়ে যাওয়ায় পরীক্ষা শেষ হয়েছে।</b> <span class="muted">শিক্ষক এটা দেখতে পান। পরের বার শেষ পর্যন্ত পাতায় থাকুন।</span></div>' : ''}
     <div class="card"><h2 style="margin-top:0">ভাগ অনুযায়ী</h2><table style="width:100%"><tbody>${['vocab', 'grammar', 'reading', 'listening'].filter(s => secs[s]).map(s => { const x = secs[s]; const sp = x.total ? Math.round(x.score * 100 / x.total) : 0; return `<tr><td>${SEC[s]}</td><td class="num"><b>${x.score}/${x.total}</b></td><td style="width:40%"><div class="bar"><span style="width:${sp}%;background:${sp >= r.test.pass_pct ? 'var(--green)' : 'var(--red)'}"></span></div></td></tr>`; }).join('')}</tbody></table>
-      <p class="small muted" style="margin:8px 0 0">${r.preview ? 'প্রিভিউ — এই নম্বর কোথাও জমা হয়নি।' : 'এই নম্বর আপনার শিক্ষকের কাছেও চলে গেছে।'}</p></div>
+      <p class="small muted" style="margin:8px 0 0">${PREVIEW && PREVIEW.guest ? 'এটা ডেমো টেস্ট। ভর্তি হলে আপনার লেভেলের পুরো মক টেস্টের সেট পাবেন — প্রতিটা নম্বর সেভ থাকবে, ভুলগুলো আলাদা করে আবার অনুশীলন করতে পারবেন, আর শিক্ষক আপনার অগ্রগতি দেখবেন। <a href="tel:+8801642173100">ভর্তির জন্য কল করুন: 01642-173100</a>' : r.preview ? 'প্রিভিউ — এই নম্বর কোথাও জমা হয়নি।' : 'এই নম্বর আপনার শিক্ষকের কাছেও চলে গেছে।'}</p></div>
     <div class="row" style="gap:8px;margin:12px 0"><button class="btn" id="back">‹ সব মক টেস্ট</button></div>
     ${r.show_answers ? `<h2 style="font:800 18px 'Noto Serif Bengali';color:var(--navy)">উত্তর মিলিয়ে দেখুন</h2>${rev}` : '<p class="muted">এই টেস্টের সঠিক উত্তর দেখানো হয় না।</p>'}
     <button class="btn" id="back2" style="width:100%;justify-content:center;margin-top:16px">‹ সব মক টেস্ট</button></div>`;
@@ -2273,7 +2336,7 @@ async function start() {
   $('#app').innerHTML = '<div class="boot">লোড হচ্ছে…</div>'; PREVIEW = null;
   try {
     const user = await API.session();
-    if (!user) return renderAuth();
+    if (!user) return TOUR_Q ? startTour() : renderAuth();
     const d = await API.me();
     if (!d) return renderAuth();
     if (!d.linked && d.staff && !DEMO) { const p = await Preview.load(user, d); p.streak = await API.streak(); try { p.exams = await API.examDates(); } catch (e) { p.exams = {}; } try { p.notices = await API.notices(); } catch (e) { p.notices = []; } try { p.lb = await API.leaderboard('N5'); } catch (e) { p.lb = null; } try { p.qa = await API.qa(); } catch (e) { p.qa = null; } try { p.routine = await previewRoutine(); } catch (e) { p.routine = null; } renderHome(p, user); const mk = /^#mock=([\w-]+)/.exec(location.hash); if (mk) { history.replaceState(null, '', location.pathname); NAVSEC = 'test'; renderHome(p, user); askStartMock(mk[1]); } return; }   // the portal's "take it like a student" button opens #mock=<id>
