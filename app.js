@@ -1273,16 +1273,45 @@ function expenseModal() {
     <label class="f">মাধ্যম<select name="method">${Object.entries(METHOD).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
     <label class="f full">কাকে দেওয়া হলো<input name="paid_to" placeholder="যেমন: বাড়িওয়ালা, শিক্ষকের নাম, দোকানের নাম"></label>
     <label class="f full">বিবরণ<input name="note" placeholder="যেমন: নভেম্বরের ভাড়া"></label>
-    <p class="full small muted" style="margin:0">খরচ লেখার পর ভুল হলে শুধু অ্যাডমিন মুছতে পারবেন।</p>
+    <label class="f full">রসিদের ছবি বা PDF (ঐচ্ছিক)<input id="ercpt" type="file" accept="image/*,application/pdf"></label>
+    <p class="full small muted" style="margin:0">ফোনে রসিদের ছবি তুলে দিন — পরে খরচের তালিকায় "🧾 রসিদ" চাপলে দেখা যাবে। খরচ লেখার পর ভুল হলে শুধু অ্যাডমিন মুছতে পারবেন।</p>
     <div class="full row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="ec">বাতিল</button><button class="btn" type="submit">খরচ যোগ করুন</button></div></form>`);
   $('#ec').onclick = closeModal;
   $('#ef').onsubmit = async (e) => {
     e.preventDefault(); const d = formData(e.target);
     if (!(d.amount > 0)) return toast('সঠিক টাকার পরিমাণ দিন', true);
     const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true;
-    try { putLocal('expenses', await API.insert('expenses', d)); closeModal(); toast('খরচ যোগ হয়েছে'); render(); }
+    try {
+      const rf = $('#ercpt') && $('#ercpt').files[0];
+      if (rf && !RCPT_OK(rf)) { btn.disabled = false; return; }
+      let x = await API.insert('expenses', d); putLocal('expenses', x);
+      if (rf) { try { x = await attachReceipt(x, rf); } catch (e2) { toast('খরচ যোগ হয়েছে, কিন্তু রসিদ আপলোড হয়নি: ' + errMsg(e2), true); closeModal(); render(); return; } }
+      closeModal(); toast(rf ? 'খরচ আর রসিদ যোগ হয়েছে' : 'খরচ যোগ হয়েছে'); render(); }
     catch (err) { toast(errMsg(err), true); btn.disabled = false; }
   };
+}
+// ---- expense receipts (v52): photo or PDF kept in the private 'receipts' bucket
+const RCPT_OK = (f) => { if (!/^image\/|application\/pdf/.test(f.type || '')) { toast('শুধু ছবি বা PDF দেওয়া যায়', true); return false; } if (f.type === 'application/pdf' && f.size > 8 * 1048576) { toast('PDF ৮ MB-এর বেশি — ছোট করে দিন', true); return false; } return true; };
+async function shrinkReceipt(f) {
+  if (!/^image\/(jpeg|png|webp)$/.test(f.type) || f.size < 900000) return f;
+  try {
+    const img = await createImageBitmap(f); const k = Math.min(1, 2000 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85)); return b ? new File([b], 'receipt.jpg', { type: 'image/jpeg' }) : f;
+  } catch { return f; }
+}
+async function attachReceipt(x, file) {
+  const f = await shrinkReceipt(file); if (f.size > 8 * 1048576) throw new Error('ফাইল ৮ MB-এর বেশি');
+  const ext = f.type === 'application/pdf' ? 'pdf' : f.type === 'image/png' ? 'png' : f.type === 'image/webp' ? 'webp' : f.type === 'image/heic' ? 'heic' : 'jpg';
+  const path = `${x.id}/${Date.now()}.${ext}`;
+  await API.uploadTo('receipts', path, f);
+  const y = await API.update('expenses', x.id, { receipt_path: path }); putLocal('expenses', y || { ...x, receipt_path: path });
+  return y || { ...x, receipt_path: path };
+}
+async function openReceipt(path) {
+  const w = window.open('', '_blank');
+  try { const u = await API.fileUrlFrom('receipts', path); if (w) w.location = u; else location.href = u; } catch (e) { if (w) w.close(); toast(errMsg(e), true); }
 }
 function viewExpenses(q) {
   const m = q.get('m') || monthISO();
@@ -1299,10 +1328,16 @@ function viewExpenses(q) {
     <div class="card stat ${profit < 0 ? 'red' : 'green'}"><div class="l">${profit < 0 ? 'ক্ষতি' : 'লাভ'}</div><div class="v">${tk(Math.abs(profit))}</div><div class="s">আয় − খরচ</div></div>
   </div>
   ${cats.length ? `<div class="card" style="margin-bottom:16px"><h2>খাত অনুযায়ী খরচ</h2><div class="catbars">${cats.map(([k, v]) => `<div class="cb"><span>${esc(EXP_CAT[k] || k)}</span><div class="bar"><i style="width:${Math.round(v * 100 / maxCat)}%;background:var(--red)"></i></div><b>${tk(v)}</b></div>`).join('')}</div></div>` : ''}
-  <div class="tw">${list.length ? `<table class="stack"><tr><th>তারিখ</th><th>খাত</th><th>বিবরণ</th><th>মাধ্যম</th><th class="num">টাকা</th><th></th></tr>${list.map(x => `<tr><td data-l="তারিখ">${fmtD(x.spent_on)}</td><td data-l="খাত">${esc(EXP_CAT[x.category] || x.category)}</td><td data-l="বিবরণ">${x.teacher_id && byId(S.teachers, x.teacher_id) ? `<a href="#/teacher/${x.teacher_id}?m=${esc(x.period || '')}">${esc(x.paid_to)}</a>${x.note ? ' · ' + esc(x.note) : ''}` : esc([x.paid_to, x.note].filter(Boolean).join(' · ') || '—')}</td><td data-l="মাধ্যম">${esc(METHOD[x.method] || x.method)}</td><td class="num" data-l="টাকা"><b>${tk(x.amount)}</b></td><td class="num" data-l="">${isAdmin() ? `<button class="btn sm ghost" data-de="${x.id}" style="color:var(--red)">মুছুন</button>` : ''}</td></tr>`).join('')}</table>` : '<div class="empty">এই মাসে কোনো খরচ লেখা হয়নি। উপরের "+ খরচ যোগ" দিয়ে শুরু করুন।</div>'}</div>`, () => {
+  <div class="tw">${list.length ? `<table class="stack"><tr><th>তারিখ</th><th>খাত</th><th>বিবরণ</th><th>মাধ্যম</th><th class="num">টাকা</th><th></th></tr>${list.map(x => `<tr><td data-l="তারিখ">${fmtD(x.spent_on)}</td><td data-l="খাত">${esc(EXP_CAT[x.category] || x.category)}</td><td data-l="বিবরণ">${x.teacher_id && byId(S.teachers, x.teacher_id) ? `<a href="#/teacher/${x.teacher_id}?m=${esc(x.period || '')}">${esc(x.paid_to)}</a>${x.note ? ' · ' + esc(x.note) : ''}` : esc([x.paid_to, x.note].filter(Boolean).join(' · ') || '—')}</td><td data-l="মাধ্যম">${esc(METHOD[x.method] || x.method)}</td><td class="num" data-l="টাকা"><b>${tk(x.amount)}</b></td><td class="num" data-l=""><div class="row" style="gap:6px;justify-content:flex-end;flex-wrap:nowrap">${x.receipt_path ? `<button class="btn sm ghost" data-rc="${x.id}" title="রসিদ দেখুন">🧾 রসিদ</button>` : isAdmin() ? `<button class="btn sm ghost" data-ra="${x.id}" title="রসিদের ছবি বা PDF যোগ করুন">📎 রসিদ যোগ</button>` : ''}${isAdmin() ? `<button class="btn sm ghost" data-de="${x.id}" style="color:var(--red)">মুছুন</button>` : ''}</div></td></tr>`).join('')}</table>` : '<div class="empty">এই মাসে কোনো খরচ লেখা হয়নি। উপরের "+ খরচ যোগ" দিয়ে শুরু করুন।</div>'}</div>`, () => {
     $('#mon').onchange = (e) => { location.hash = '#/expenses?m=' + e.target.value; };
     $('#ne').onclick = expenseModal;
     $('#csv').onclick = () => csvDownload(`sakura-expenses-${m}.csv`, [['Date', 'Category', 'Paid to', 'Note', 'Method', 'Amount'], ...list.map(x => [x.spent_on, EXP_CAT[x.category] || x.category, x.paid_to, x.note, METHOD[x.method] || x.method, x.amount]), [], ['Income (fees)', '', '', '', '', income], ['Expenses', '', '', '', '', spent], ['Profit', '', '', '', '', profit]]);
+    $$('[data-rc]').forEach(b => b.onclick = () => { const x = byId(S.expenses, b.dataset.rc); if (x && x.receipt_path) openReceipt(x.receipt_path); });
+    $$('[data-ra]').forEach(b => b.onclick = () => { const x = byId(S.expenses, b.dataset.ra); if (!x) return;
+      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*,application/pdf';
+      inp.onchange = async () => { const f = inp.files[0]; if (!f || !RCPT_OK(f)) return; b.disabled = true; b.textContent = 'আপলোড হচ্ছে…';
+        try { await attachReceipt(x, f); toast('রসিদ যোগ হয়েছে'); render(); } catch (e) { toast(errMsg(e), true); b.disabled = false; b.textContent = '📎 রসিদ যোগ'; } };
+      inp.click(); });
     $$('[data-de]').forEach(b => b.onclick = async () => { const x = byId(S.expenses, b.dataset.de); if (!(await confirmBox(`${EXP_CAT[x.category] || ''} ${tk(x.amount)} খরচটা মুছে যাবে।`))) return; try { await API.remove('expenses', x.id); S.expenses = S.expenses.filter(y => y.id !== x.id); toast('মুছে ফেলা হয়েছে'); render(); } catch (e) { toast(errMsg(e), true); } });
   });
 }
