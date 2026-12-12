@@ -1057,6 +1057,57 @@ function strokeSvg(text, cls) {   // one or two characters (yōon), drawn with K
     return `<g transform="${tf}">${d.p.map((p, k) => `<path d="${p}" pathLength="1" class="st" style="--i:${i++}"/>`).join('')}${d.n.map((n, k) => `<text x="${n[0]}" y="${n[1]}" class="sn">${k + 1}</text>`).join('')}</g>`; }).join('');
   return `<svg viewBox="0 0 ${w * chars.length} ${w}" class="${cls}" aria-hidden="true"><g class="grid">${chars.map((c, ci) => `<rect x="${ci * w + 2}" y="2" width="${w - 4}" height="${w - 4}" rx="6"/><path d="M${ci * w + w / 2} 4V${w - 4}M${ci * w + 4} ${w / 2}H${ci * w + w - 4}"/>`).join('')}</g><g class="ghost">${chars.map((c, ci) => { const d = S[c]; const small = 'ゃゅょャュョっッ'.includes(c) && chars.length > 1; return d ? `<g transform="translate(${ci * w},${small ? 20 : 0}) ${small ? 'scale(.8)' : ''}">${d.p.map(p => `<path d="${p}"/>`).join('')}</g>` : ''; }).join('')}</g>${parts}</svg>`;
 }
+// ---- writing pad: a faint character to trace with a finger or mouse (kana chart and the counting tab)
+function padHtml(ghost) {
+  const n = [...ghost].length; const fs = n <= 1 ? 170 : n === 2 ? 108 : n === 3 ? 74 : Math.max(34, Math.round(230 / n));
+  return `<div class="kpadw"><div class="small" style="text-align:center;margin:12px 0 6px"><b>✍️ এবার নিজে লিখুন</b> — আঙুল বা মাউস দিয়ে হালকা লেখার উপর দিয়ে লিখুন</div>
+    <div class="kpad"><span class="kghost" aria-hidden="true" style="font-size:${fs}px">${esc(ghost)}</span><canvas id="kpc" width="440" height="440" aria-label="লেখার জায়গা"></canvas></div>
+    <div class="row" style="justify-content:center;gap:8px;margin-top:6px"><button class="btn sm ghost" id="kpclr">🧽 মুছুন</button><button class="btn sm ghost" id="kpgh">👁 হালকা লেখা লুকান</button></div></div>`;
+}
+function bindPad() {
+  const kc = $('#kpc'); if (!kc) return; const g = kc.getContext('2d'); let on = false, lx = 0, ly = 0;
+  const pt = (e) => { const r = kc.getBoundingClientRect(); return [(e.clientX - r.left) * kc.width / r.width, (e.clientY - r.top) * kc.height / r.height]; };
+  g.lineCap = g.lineJoin = 'round'; g.lineWidth = 16; g.strokeStyle = '#B3243F';
+  kc.onpointerdown = (e) => { on = true; kc.setPointerCapture(e.pointerId); [lx, ly] = pt(e); g.beginPath(); g.arc(lx, ly, 8, 0, 7); g.fillStyle = g.strokeStyle; g.fill(); e.preventDefault(); };
+  kc.onpointermove = (e) => { if (!on) return; const [x, y] = pt(e); g.beginPath(); g.moveTo(lx, ly); g.lineTo(x, y); g.stroke(); lx = x; ly = y; e.preventDefault(); };
+  kc.onpointerup = kc.onpointercancel = () => { on = false; };
+  $('#kpclr').onclick = () => g.clearRect(0, 0, kc.width, kc.height);
+  $('#kpgh').onclick = (e) => { const gh = $('.kghost'); gh.hidden = !gh.hidden; e.currentTarget.textContent = gh.hidden ? '👁 হালকা লেখা দেখান' : '👁 হালকা লেখা লুকান'; };
+}
+// ---- counting tab: numbers, dates, time and the counters from the first-day handout — tap to hear, then write
+let CN = { sec: 'num', pick: null, w: 'k' };
+function cntHtml(d) {
+  const S = window.SAKURA_COUNT || []; if (!S.length) return '<div class="card"><div class="empty">লোড হচ্ছে…</div></div>';
+  const sec = S.find(x => x.k === CN.sec) || S[0];
+  const chips = `<div class="mchips cntchips" style="margin:0 0 10px;flex-wrap:wrap;overflow:visible">${S.map(x => `<button data-cns="${esc(x.k)}" class="${x.k === sec.k ? 'on' : ''}">${esc(x.t)}</button>`).join('')}</div>`;
+  let det = '';
+  const it = CN.pick != null ? sec.items[CN.pick] : null;
+  if (it) { const reads = it[1].split('・'); const ghost = CN.w === 'k' ? it[2] : reads[0];
+    det = `<div class="card cdet"><div class="row" style="justify-content:space-between;align-items:center"><button class="btn sm ghost" data-cnp="${(CN.pick + sec.items.length - 1) % sec.items.length}" aria-label="আগের">‹</button>
+      <div style="text-align:center"><div class="clab">${esc(it[0])}</div><div class="cbig">${esc(it[2])}</div><div class="chira">${esc(it[1])}</div><div class="cbn">${esc(it[3])}</div></div>
+      <button class="btn sm ghost" data-cnp="${(CN.pick + 1) % sec.items.length}" aria-label="পরের">›</button></div>
+      <div class="row" style="justify-content:center;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn sm" id="cnsay">🔊 শুনুন</button>
+      <span class="mchips" style="margin:0"><button data-cnw="k" class="${CN.w === 'k' ? 'on' : ''}">কাঞ্জিতে লিখুন</button><button data-cnw="h" class="${CN.w === 'h' ? 'on' : ''}">হিরাগানায় লিখুন</button></span></div>
+      ${it[4] ? '<div class="small" style="text-align:center;margin-top:6px;color:var(--red)">⚠️ এটা নিয়মের বাইরে — আলাদা করে মুখস্থ করুন</div>' : ''}
+      ${padHtml(ghost)}</div>`; }
+  const cell = (x, i) => `<button class="ccell ${x[4] ? 'ir' : ''} ${CN.pick === i ? 'on' : ''}" data-cnp="${i}"><i>${esc(x[0])}</i><b>${esc(x[1])}</b><small>${esc(x[3])}</small></button>`;
+  return chips + `<div class="card acct small" style="line-height:1.6;margin-bottom:10px"><b>${esc(sec.title)}</b><br><span class="muted">${esc(sec.sub)}</span>
+    ${sec.ex ? `<div style="margin-top:4px"><span class="jpt">${esc(sec.ex[0])}</span> — ${esc(sec.ex[1])}</div>` : ''}</div>${det}
+    <div class="cgrid ${sec.k === 'num' ? 'num' : ''}">${sec.items.map(cell).join('')}</div>
+    ${sec.q ? `<div class="small muted" style="margin-top:8px">প্রশ্ন করতে: <b class="jpt">${esc(sec.q)}</b> (${esc(sec.qb)}) — কত?</div>` : ''}
+    <div class="small muted" style="margin-top:4px">যেকোনো ঘরে চাপ দিলে উচ্চারণ শুনবেন, উপরে বড় করে দেখাবে আর নিচে লিখে অনুশীলন করতে পারবেন। <span style="color:var(--red)">লাল</span> = নিয়মের বাইরে।</div>`;
+}
+function bindCnt(d, user) {
+  if (HOME_TAB !== 'cnt') return;
+  const S = window.SAKURA_COUNT || []; const sec = () => S.find(x => x.k === CN.sec) || S[0];
+  const redraw = () => { const y = scrollY; renderHome(d, user); scrollTo(0, y); };
+  const say = (i) => { const it = sec().items[i]; if (it && !speakJa(it[1].split('・')[0])) toast('জাপানি ভয়েস পাওয়া যায়নি। Chrome ব্যবহার করুন।', true); };
+  $$('[data-cns]').forEach(b => b.onclick = () => { CN.sec = b.dataset.cns; CN.pick = null; redraw(); });
+  $$('[data-cnp]').forEach(b => b.onclick = () => { CN.pick = Number(b.dataset.cnp); say(CN.pick); const y = scrollY; renderHome(d, user); scrollTo(0, y); const c = $('.cdet'); if (c && c.getBoundingClientRect().top < 60) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+  $$('[data-cnw]').forEach(b => b.onclick = () => { CN.w = b.dataset.cnw; redraw(); });
+  const sy = $('#cnsay'); if (sy) sy.onclick = () => say(CN.pick);
+  bindPad();
+}
 function kanaHtml(d) {
   const head = `<div class="row" style="justify-content:space-between;gap:8px;margin:0 0 10px;flex-wrap:wrap"><div class="mchips" style="margin:0"><button data-kns="h" class="${KN.script === 'h' ? 'on' : ''}">ひらがな</button><button data-kns="k" class="${KN.script === 'k' ? 'on' : ''}">カタカナ</button></div>
     <div class="mchips" style="margin:0"><button data-knm="chart" class="${KN.mode === 'chart' ? 'on' : ''}">📋 চার্ট</button><button data-knm="quiz" class="${KN.mode === 'quiz' ? 'on' : ''}">✏️ কুইজ</button><button data-knm="speak" class="${KN.mode === 'speak' ? 'on' : ''}">🎙 বলা</button></div></div>`;
@@ -1072,9 +1123,7 @@ function kanaHtml(d) {
     detail = `<div class="card kdet"><div class="row" style="justify-content:space-between"><button class="btn sm ghost" data-knp="${esc((all[i - 1] || all[all.length - 1])[0])}">‹</button><div style="text-align:center"><b style="font-size:20px">${esc(c[1])}</b> <span class="muted">· ${esc(c[2])}</span></div><button class="btn sm ghost" data-knp="${esc((all[i + 1] || all[0])[0])}">›</button></div>
       <div class="kbox" id="kbox">${strokeSvg(ch, 'ksvg play')}</div>
       <div class="row" style="justify-content:center;gap:8px"><button class="btn sm" id="knsay">🔊 শুনুন</button><button class="btn sm ghost" id="knre">▶️ আবার লেখা দেখুন</button></div>
-      <div class="kpadw"><div class="small" style="text-align:center;margin:12px 0 6px"><b>✍️ এবার নিজে লিখুন</b> — আঙুল বা মাউস দিয়ে হালকা অক্ষরের উপর দিয়ে লিখুন</div>
-      <div class="kpad"><span class="kghost" aria-hidden="true">${esc(ch)}</span><canvas id="kpc" width="440" height="440" aria-label="লেখার জায়গা"></canvas></div>
-      <div class="row" style="justify-content:center;gap:8px;margin-top:6px"><button class="btn sm ghost" id="kpclr">🧽 মুছুন</button><button class="btn sm ghost" id="kpgh">👁 হালকা অক্ষর লুকান</button></div></div>
+      ${padHtml(ch)}
       <div class="small muted" style="text-align:center;margin-top:6px">লাল সংখ্যা = কোন দাগ আগে। খাতায় একই ক্রমে ৫ বার লিখুন।</div></div>`; }
   return head + `<div class="mchips" style="margin:0 0 8px">${KANA_GROUPS.map(([g, l]) => `<button data-kng="${g}" class="${KN.group === g ? 'on' : ''}">${l}</button>`).join('')}</div>
     ${detail}<div class="card kchart" style="--cols:${cols}">${rows.map(([, cells]) => cells.map(cell).join('')).join('')}</div>
@@ -1162,14 +1211,7 @@ function bindKana(d, user) {
   $$('[data-kng]').forEach(b => b.onclick = () => { KN.group = b.dataset.kng; KN.pick = null; re(); });
   $$('[data-knp]').forEach(b => b.onclick = () => { KN.pick = b.dataset.knp; re(); speakJa(kChar(KN.pick)); const k = $('.kdet'); if (k) k.scrollIntoView({ block: 'nearest' }); });
   const say = $('#knsay'); if (say) say.onclick = () => { if (!speakJa(kChar(KN.pick))) toast('জাপানি ভয়েস পাওয়া যায়নি। ফোনের Settings → Text-to-speech-এ জাপানি ভাষা যোগ করুন।', true); };
-  const kc = $('#kpc'); if (kc) { const g = kc.getContext('2d'); let on = false, lx = 0, ly = 0;
-    const pt = (e) => { const r = kc.getBoundingClientRect(); return [(e.clientX - r.left) * kc.width / r.width, (e.clientY - r.top) * kc.height / r.height]; };
-    g.lineCap = g.lineJoin = 'round'; g.lineWidth = 16; g.strokeStyle = '#B3243F';
-    kc.onpointerdown = (e) => { on = true; kc.setPointerCapture(e.pointerId); [lx, ly] = pt(e); g.beginPath(); g.arc(lx, ly, 8, 0, 7); g.fillStyle = g.strokeStyle; g.fill(); e.preventDefault(); };
-    kc.onpointermove = (e) => { if (!on) return; const [x, y] = pt(e); g.beginPath(); g.moveTo(lx, ly); g.lineTo(x, y); g.stroke(); lx = x; ly = y; e.preventDefault(); };
-    kc.onpointerup = kc.onpointercancel = () => { on = false; };
-    $('#kpclr').onclick = () => g.clearRect(0, 0, kc.width, kc.height);
-    $('#kpgh').onclick = (e) => { const gh = $('.kghost'); gh.hidden = !gh.hidden; e.currentTarget.textContent = gh.hidden ? '👁 হালকা অক্ষর দেখান' : '👁 হালকা অক্ষর লুকান'; }; }
+  bindPad();
   const rp = $('#knre'); if (rp) rp.onclick = () => { const box = $('#kbox'); box.innerHTML = strokeSvg(kChar(KN.pick), 'ksvg play'); };
   $$('[data-knr]').forEach(b => b.onclick = () => { const r = b.dataset.knr; KN.rows = KN.rows.includes(r) ? KN.rows.filter(x => x !== r) : [...KN.rows, r]; re(); });
   $$('[data-knall]').forEach(b => b.onclick = () => { KN.rows = b.dataset.knall === 'none' ? [] : KANA_ROWS.filter(r => b.dataset.knall === 'all' || !r[2]).map(r => r[0]); re(); });
@@ -2052,8 +2094,8 @@ function renderHome(d, user) {
     body = `<div class="hfit">${greetHtml(d)}${walletHtml(d)}${quickHtml(d, vids)}<div class="hslider" id="hsl">${sl.map(x => `<section class="hs">${x[0]}</section>`).join('')}</div>${sl.length > 1 ? `<div class="hdots" id="hdots">${sl.map((x, i) => `<button type="button" data-hs="${i}" class="${i === HS_IDX ? 'on' : ''}" aria-label="${esc(x[1])}"></button>`).join('')}</div>` : ''}</div>`; }
   else if (NAVSEC === 'study') { const qn = qaUnread(d).length;
     body = `<h1 class="sech">📚 পড়া</h1><div class="mlist2">${vids.length ? row('vidgo', '🎬', 'ভিডিও ক্লাস', `${BN_NUM(vids.filter(v => vidDone(d, v.id)).length)}/${BN_NUM(vids.length)}টি দেখা শেষ`) : ''}${row('qago', '❓', 'শিক্ষককে প্রশ্ন', 'কিছু না বুঝলে জিজ্ঞেস করুন', qn ? BN_NUM(qn) : '')}</div>
-      <div class="authtabs" style="margin:0 0 14px;flex-wrap:nowrap"><button data-ht="mat" class="${HOME_TAB === 'mat' ? 'on' : ''}">📚 উপকরণ (${mats.length})</button><button data-ht="kana" class="${HOME_TAB === 'kana' ? 'on' : ''}">あ কানা ও বলা</button><button data-ht="fc" class="${HOME_TAB === 'fc' ? 'on' : ''}">🃏 কার্ড</button></div>
-      ${HOME_TAB === 'kana' ? kanaHtml(d) : HOME_TAB === 'fc' ? fcHomeHtml(d) : mats.length ? `${d.guest ? `<div class="card open" style="padding:12px 16px"><b>🔒 আমাদের বইয়ের সাজানো দেখুন</b> <span class="muted">— কোন বইয়ে কোন পাঠ আছে নিচে দেওয়া। পড়তে চাইলে ভর্তি হতে হবে।</span></div>` : ''}<div class="card open" ${d.guest ? 'hidden' : ''} style="padding:12px 16px"><b>স্বাগতম!</b> <span class="muted">আপনার লেভেলের ${mats.length}টি উপকরণ নিচে আছে। এগুলো শুধু আপনার নিজের পড়ার জন্য — অন্য কাউকে দেবেন না।</span></div>
+      <div class="authtabs" style="margin:0 0 14px;flex-wrap:nowrap"><button data-ht="mat" class="${HOME_TAB === 'mat' ? 'on' : ''}">📚 উপকরণ (${mats.length})</button><button data-ht="kana" class="${HOME_TAB === 'kana' ? 'on' : ''}">あ কানা ও বলা</button><button data-ht="cnt" class="${HOME_TAB === 'cnt' ? 'on' : ''}">🔢 গোনা</button><button data-ht="fc" class="${HOME_TAB === 'fc' ? 'on' : ''}">🃏 কার্ড</button></div>
+      ${HOME_TAB === 'kana' ? kanaHtml(d) : HOME_TAB === 'cnt' ? cntHtml(d) : HOME_TAB === 'fc' ? fcHomeHtml(d) : mats.length ? `${d.guest ? `<div class="card open" style="padding:12px 16px"><b>🔒 আমাদের বইয়ের সাজানো দেখুন</b> <span class="muted">— কোন বইয়ে কোন পাঠ আছে নিচে দেওয়া। পড়তে চাইলে ভর্তি হতে হবে।</span></div>` : ''}<div class="card open" ${d.guest ? 'hidden' : ''} style="padding:12px 16px"><b>স্বাগতম!</b> <span class="muted">আপনার লেভেলের ${mats.length}টি উপকরণ নিচে আছে। এগুলো শুধু আপনার নিজের পড়ার জন্য — অন্য কাউকে দেবেন না।</span></div>
       <input class="search" id="q" type="search" placeholder="খুঁজুন: পাঠের নাম, অধ্যায়…" aria-label="খুঁজুন">${groups.map(levelBlock).join('')}<div class="empty" id="none" hidden>কিছু পাওয়া যায়নি</div>`
       : '<div class="card"><div class="empty">আপনার লেভেলের জন্য এখনো কোনো উপকরণ যোগ করা হয়নি। শিগগিরই যোগ হবে।</div></div>'}`; }
   else if (NAVSEC === 'test') body = `<h1 class="sech">📝 মক টেস্ট</h1>${MK ? mistakesViewHtml(d) : progressHtml(d.history) + mistakesCardHtml(d) + mockListHtml(d.mocks || []) + historyHtml(d.history || [])}`;
@@ -2088,7 +2130,7 @@ function renderHome(d, user) {
   $$('[data-mc]').forEach(b => b.onclick = () => { MOCK_CAT_TAB = b.dataset.mc; renderHome(d, user); });
   bindDaily(d, user);
   bindFc(d, user);
-  bindKana(d, user);
+  bindKana(d, user); bindCnt(d, user);
   if (NAVSEC === 'study' && HOME_TAB === 'kana' && KN.mode === 'speak') bindSpeak(d, user);
   bindMistakes(d, user);
   bindCountdown(d, user);

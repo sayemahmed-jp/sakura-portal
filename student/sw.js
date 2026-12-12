@@ -1,8 +1,8 @@
 /* Sakura student site service worker: lets the site be installed like an app and shows notifications.
    Network first, so updates appear at once; the saved copy is used only with no internet.
    Nothing from the database (marks, fees, files) is ever cached — those go straight to the network. */
-const CACHE = 'sakura-student-v3';
-const SHELL = ['./', './index.html', './student.js', './daily.js', './kana-strokes.js', './interview.js', './japan-guide.js', './manifest.webmanifest', '../style.css', '../config.js', '../icons/icon-192.png'];
+const CACHE = 'sakura-student-v4';
+const SHELL = ['./', './index.html', './student.js', './daily.js', './kana-strokes.js', './counting.js', './interview.js', './japan-guide.js', './manifest.webmanifest', '../style.css', '../config.js', '../icons/icon-192.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('sakura-student-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
