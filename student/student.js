@@ -321,15 +321,10 @@ const TOUR_TEST = { id: 'tour-n5', title: 'নমুনা মক টেস্�
 function tourData() {
   const I = { bn: 'সাকুরা ইনস্টিটিউট', en: 'Sakura Institute', phone: '01642-173100, 01406-691621' };
   const lockNote = '🔒 ভর্তি হলে খুলবে';
-  const materials = [
-    { id: 'tour-l1', locked: true, title: 'さくら日本語 N5 — আমাদের নিজস্ব বই', level: 'N5', kind: 'book', chapter: '📖 আমাদের বই', published: true, description: `${lockNote} · ২৮টা পাঠ, প্রতিটা ব্যাকরণ বাংলায় বোঝানো, অনুশীলন আর পরীক্ষার প্রস্তুতি` },
-    { id: 'tour-l4', locked: true, title: 'হিরাগানা ও কাতাকানা — শুরুর ক্লাস', level: 'N5', kind: 'book', chapter: '📖 আমাদের বই', published: true, description: 'নিচের "কানা ও বলা" ট্যাবে এখনই চেষ্টা করুন — শুনুন আর নিজে লিখুন' },
-    { id: 'tour-l2', locked: true, title: 'さくら日本語 N4 — পুরো বই', level: 'N4', kind: 'book', chapter: '📖 আমাদের বই', published: true, description: `${lockNote} · N5-এর পরের ধাপ` },
-    { id: 'tour-l3', locked: true, title: 'অডিও, ভিডিও ক্লাস আর শিক্ষকের নোট', level: 'N5', kind: 'book', chapter: '🎧 শোনা ও দেখা', published: true, description: lockNote },
-  ];
+  const materials = [];
   const test = { ...TOUR_TEST, questions: TOUR_TEST.qs.length, attempts: 0, best: null, last_attempt: null, hidden: false }; delete test.qs;
   PREVIEW = { attempts: {}, n: 0, guest: true };
-  return { linked: true, preview: true, guest: true, institute: I, levels: ['N5', 'N4'], counts: { N5: 3, N4: 1 }, materials, mocks: [test], history: [], fee: {},
+  return { linked: true, preview: true, guest: true, institute: I, levels: ['N5', 'N4'], counts: {}, materials, mocks: [test], history: [], fee: {},
     student: { name_bn: 'অতিথি', admission_no: 'DEMO' }, streak: streakFrom([]), exams: {}, notices: [], lb: null, homework: [], qa: null,
     routine: null, videoViews: [], docreq: [], fb: null, docs: [] };
 }
@@ -1474,7 +1469,9 @@ function renderJapanGuide(d, user) {
 
 // ------------------------------------------------------------------ interview practice (ইন্টারভিউ প্র্যাকটিস)
 let IV = { mode: 'list', cat: 'intro', open: {}, mock: null };
-const ivData = () => window.SAKURA_INTERVIEW || { cats: {}, qs: [] };
+const ivData = () => { const D = window.SAKURA_INTERVIEW || { cats: {}, qs: [] };
+  if (!(PREVIEW && PREVIEW.guest)) return D;   // guest demo: only the first three self-introduction questions
+  return { cats: { intro: D.cats.intro || 'নিজের পরিচয়' }, qs: D.qs.filter(q => q.c === 'intro').slice(0, 3) }; };
 function ivFill(t, d) { const s = d.student || {}; const nm = (s.name_en || '').trim(); return String(t).replace('{name}', nm || '名前').replace('{age}', '年齢'); }
 const ivMark = (t) => esc(t).replace(/〔([^〕]*)〕/g, '<em>$1</em>');
 const ivSpeakText = (t) => String(t).replace(/[〔〕]/g, '');
@@ -1496,6 +1493,7 @@ function renderInterview(d, user) {
         ${IV.open[q.i] ? `<div class="ivans"><div class="small muted" style="margin-bottom:2px">নমুনা উত্তর</div><div class="ja">${ivMark(ivFill(q.a, d))}</div><div class="small" style="margin-top:4px">${esc(q.abn)}</div><button class="linkbtn" data-ivsaya="${q.i}" style="margin-top:4px">🔊 উত্তরটা শুনুন</button>${q.tip ? `<div class="ivtip">💡 ${esc(q.tip)}</div>` : ''}</div>` : ''}
         <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn sm ${IV.open[q.i] ? 'ghost' : ''}" data-ivo="${q.i}">${IV.open[q.i] ? 'উত্তর লুকান' : 'নমুনা উত্তর দেখুন'}</button><span class="spacer" style="flex:1"></span>
           <span class="mchips" style="margin:0">${[['good', '😊 পারি'], ['mid', '😐 মোটামুটি'], ['bad', '😟 পারি না']].map(([k, l]) => `<button data-ivr="${q.i}:${k}" class="${rates[q.i] === k ? 'on' : ''}">${l}</button>`).join('')}</span></div></div>`).join('')}`;
+    if (PREVIEW && PREVIEW.guest) body += `<div class="card lock" style="text-align:center;padding:22px 16px"><div style="font-size:34px">🔒</div><b>ডেমোতে শুধু ৩টা প্রশ্ন</b><p class="small muted" style="margin:6px 0 12px">ভর্তি হলে স্কুল, ইমিগ্রেশন আর দূতাবাসের ইন্টারভিউর সব প্রশ্ন, নমুনা উত্তর আর মক ইন্টারভিউ পাবেন।</p><a class="btn sm" href="tel:+8801642173100">📞 ভর্তির জন্য কল করুন: 01642-173100</a></div>`;
   } else {
     const M = IV.mock; const canRec = !!(navigator.mediaDevices && window.MediaRecorder);
     if (!M) body = `<div class="card ivstage"><div class="who">🧑‍💼</div><div style="font-weight:700;margin-top:8px">${BN_NUM(8)}টি প্রশ্নের মক ইন্টারভিউ</div>
@@ -1784,6 +1782,7 @@ function fcStats(d) {
   return { total: cards.length, seen: seen.length, learned, due, newLeft: Math.max(0, Math.min(FC_NEW_PER_DAY - newToday, cards.length - seen.length)) };
 }
 function fcHomeHtml(d) {
+  if (d.guest) return `<div class="card lock" style="text-align:center;padding:22px 16px"><div style="font-size:34px">🔒</div><b>ফ্ল্যাশকার্ড ভর্তি হলে খুলবে</b><p class="small muted" style="margin:6px 0 12px">N5 আর N4-এর শব্দ আর কাঞ্জি — রোজ একটু করে মুখস্থ করার ব্যবস্থা।</p><a class="btn sm" href="tel:+8801642173100">📞 ভর্তির জন্য কল করুন: 01642-173100</a></div>`;
   const lvs = (d.levels || []).filter(l => (window.SAKURA_DAILY || {})[l]);
   if (!lvs.length) return '<div class="card"><div class="empty">আপনার লেভেলের ফ্ল্যাশকার্ড এখনো নেই।</div></div>';
   if (!lvs.includes(FC_LV)) FC_LV = lvs.includes((d.student || {}).current_level) ? d.student.current_level : lvs[0];
@@ -2011,7 +2010,7 @@ function renderHome(d, user) {
   if (HOME_TAB === 'mock') { NAVSEC = 'test'; HOME_TAB = 'mat'; }   // coming back from a test
   if (d.blocked || !SECS.some(x => x[0] === NAVSEC)) NAVSEC = 'home';
   const head = `<div class="phd ${NAVSEC === 'home' && !d.blocked ? 'slim' : ''}"><div class="sw"><span class="kamon">${KAMON}</span><div style="min-width:0"><b>${NAVSEC === 'home' && !d.blocked ? 'সাকুরা' : esc(s.name_bn || s.name_en)}</b><small>${esc(s.admission_no)} · ${esc((d.levels || []).join(', '))}${s.batch && BATCH[s.batch] ? ' · ' + esc(BATCH[s.batch]) : ''}</small></div></div><div class="row" style="gap:6px;flex:none"><button type="button" class="hlang" data-noi18n data-lang="${window.SK_LANG === 'en' ? 'bn' : 'en'}" title="ভাষা / Language" aria-label="ভাষা / Language">${window.SK_LANG === 'en' ? 'বাং' : 'EN'}</button>${bellHtml(d)}${d.blocked ? '<button class="out" id="lo">লগআউট</button>' : ''}</div></div>
-    ${d.guest ? `<div class="pvbar gbar"><b>👀 ডেমো</b> — ভর্তির আগেই ঘুরে দেখছেন। হিরাগানা-কাতাকানা (চাপ দিলে উচ্চারণ শুনবেন, নিজে লিখে অনুশীলন), নমুনা মক টেস্ট আর ইন্টারভিউ প্র্যাকটিস খোলা। বই আর বাকি সব ভর্তি হলে খুলবে।
+    ${d.guest ? `<div class="pvbar gbar"><b>👀 ডেমো</b> — ভর্তির আগেই ঘুরে দেখছেন। হিরাগানা-কাতাকানা (চাপ দিলে উচ্চারণ শুনবেন, নিজে লিখে অনুশীলন), একটা নমুনা মক টেস্ট আর ৩টা ইন্টারভিউ প্রশ্ন খোলা। বই আর বাকি সব ভর্তি হলে খুলবে।
       <span class="gact"><a class="btn sm" href="tel:+8801642173100">📞 ভর্তির জন্য কল করুন</a><a class="btn sm ghost" href="https://sakura.institute/">ওয়েবসাইট</a><button class="btn sm ghost" id="gexit">লগইন</button></span></div>`
     : d.preview ? `<div class="pvbar"><b>👁 প্রিভিউ</b> — ছাত্ররা যা দেখে, আপনি সেটাই দেখছেন। সব লেভেল দেখা যাচ্ছে, আর <span class="hidtag">লুকানো</span> চিহ্ন দেওয়া জিনিস ছাত্ররা এখনো দেখে না। এখানে টেস্ট দিলে নম্বর কোথাও জমা হয় না। <a href="../#/mocks">পোর্টালে ফিরুন</a></div>` : ''}`;
   const foot = `<p class="small muted" style="text-align:center;margin-top:24px">${esc(I.bn || 'সাকুরা ইনস্টিটিউট')}${I.phone ? ' · ' + esc(I.phone) : ''}</p>`;
@@ -2025,9 +2024,10 @@ function renderHome(d, user) {
     body = `<div class="hfit">${greetHtml(d)}${walletHtml(d)}${quickHtml(d, vids)}<div class="hslider" id="hsl">${sl.map(x => `<section class="hs">${x[0]}</section>`).join('')}</div>${sl.length > 1 ? `<div class="hdots" id="hdots">${sl.map((x, i) => `<button type="button" data-hs="${i}" class="${i === HS_IDX ? 'on' : ''}" aria-label="${esc(x[1])}"></button>`).join('')}</div>` : ''}</div>`; }
   else if (NAVSEC === 'study') { const qn = qaUnread(d).length;
     body = `<h1 class="sech">📚 পড়া</h1><div class="mlist2">${vids.length ? row('vidgo', '🎬', 'ভিডিও ক্লাস', `${BN_NUM(vids.filter(v => vidDone(d, v.id)).length)}/${BN_NUM(vids.length)}টি দেখা শেষ`) : ''}${row('qago', '❓', 'শিক্ষককে প্রশ্ন', 'কিছু না বুঝলে জিজ্ঞেস করুন', qn ? BN_NUM(qn) : '')}</div>
-      <div class="authtabs" style="margin:0 0 14px;flex-wrap:nowrap"><button data-ht="mat" class="${HOME_TAB === 'mat' ? 'on' : ''}">📚 উপকরণ (${mats.length})</button><button data-ht="kana" class="${HOME_TAB === 'kana' ? 'on' : ''}">あ কানা ও বলা</button><button data-ht="fc" class="${HOME_TAB === 'fc' ? 'on' : ''}">🃏 কার্ড</button></div>
+      <div class="authtabs" style="margin:0 0 14px;flex-wrap:nowrap"><button data-ht="mat" class="${HOME_TAB === 'mat' ? 'on' : ''}">📚 উপকরণ ${d.guest ? '🔒' : `(${mats.length})`}</button><button data-ht="kana" class="${HOME_TAB === 'kana' ? 'on' : ''}">あ কানা ও বলা</button><button data-ht="fc" class="${HOME_TAB === 'fc' ? 'on' : ''}">🃏 কার্ড</button></div>
       ${HOME_TAB === 'kana' ? kanaHtml(d) : HOME_TAB === 'fc' ? fcHomeHtml(d) : mats.length ? `<div class="card open" style="padding:12px 16px"><b>স্বাগতম!</b> <span class="muted">আপনার লেভেলের ${mats.length}টি উপকরণ নিচে আছে। এগুলো শুধু আপনার নিজের পড়ার জন্য — অন্য কাউকে দেবেন না।</span></div>
       <input class="search" id="q" type="search" placeholder="খুঁজুন: পাঠের নাম, অধ্যায়…" aria-label="খুঁজুন">${groups.map(levelBlock).join('')}<div class="empty" id="none" hidden>কিছু পাওয়া যায়নি</div>`
+      : d.guest ? `<div class="card lock" style="text-align:center;padding:22px 16px"><div style="font-size:34px">🔒</div><b>আমাদের বই ভর্তি হলে খুলবে</b><p class="small muted" style="margin:6px 0 12px">নিজস্ব বই, প্রতিটা ব্যাকরণ বাংলায় বোঝানো, অনুশীলন আর পরীক্ষার প্রস্তুতি। ডেমোতে "কানা ও বলা" ট্যাবে হিরাগানা-কাতাকানা চেষ্টা করে দেখুন।</p><a class="btn sm" href="tel:+8801642173100">📞 ভর্তির জন্য কল করুন: 01642-173100</a></div>`
       : '<div class="card"><div class="empty">আপনার লেভেলের জন্য এখনো কোনো উপকরণ যোগ করা হয়নি। শিগগিরই যোগ হবে।</div></div>'}`; }
   else if (NAVSEC === 'test') body = `<h1 class="sech">📝 মক টেস্ট</h1>${MK ? mistakesViewHtml(d) : progressHtml(d.history) + mistakesCardHtml(d) + mockListHtml(d.mocks || []) + historyHtml(d.history || [])}`;
   else if (NAVSEC === 'japan') body = `<h1 class="sech">🇯🇵 জাপান</h1><div class="mlist2">${row('ivgo', '🎤', 'ইন্টারভিউ প্র্যাকটিস', 'স্কুল ও ভিসা ইন্টারভিউর প্রশ্ন, নমুনা উত্তর, মক ইন্টারভিউ')}${window.SAKURA_JPGUIDE ? row('jggo', '🗾', 'জাপান লাইফ গাইড', 'যাওয়ার আগে ও পরে যা জানা দরকার') : ''}${docsRowHtml(d)}${d.preview ? '' : row('jpgo', '🇯🇵', 'আমার জাপান আবেদন', 'স্কুল, ধাপ আর আবেদনের অবস্থা')}</div>${countdownHtml(d)}`;
