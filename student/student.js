@@ -303,6 +303,8 @@ const Preview = {
 // ------------------------------------------------------------------ guest tour (no login): what a visitor can try before admission
 // Opened from the printed handout's QR (sakura.institute/try → /student/?tour=1) or the login page. Everything
 // stays in this browser: a few sample pages of the N5 book, one short mock test, kana and the interview practice.
+// staff portal's class board opens a tool straight away: /student/?teach=cnt or ?teach=kana (bigger type, no side menu)
+const TEACH = ((/[?&]teach=(cnt|kana)\b/.exec(location.search)) || [])[1] || null;
 const TOUR_Q = /[?&#]tour\b/.test(location.search + location.hash);
 const TOUR_TEST = { id: 'tour-n5', title: 'নমুনা মক টেস্ট · N5 (১০ প্রশ্ন)', level: 'N5', category: 'full', duration_min: 10, pass_pct: 60, show_answers: true,
   description: 'আসল JLPT-র মতো শব্দ, ব্যাকরণ আর পড়া — শেষে সাথে সাথে নম্বর আর প্রতিটা উত্তরের ব্যাখ্যা। ভর্তি হলে পুরো সেট খুলবে।',
@@ -358,6 +360,7 @@ function tourData() {
 }
 function startTour() {
   _stLoaded = Date.now(); NAVSEC = 'study'; HOME_TAB = 'kana'; KN.mode = 'chart'; KN.pick = 'あ';
+  if (TEACH) { HOME_TAB = TEACH; document.body.classList.add('teach'); }
   try { history.replaceState(null, '', location.pathname + '?tour=1'); } catch (_) {}
   renderHome(tourData(), null);
 }
@@ -2414,7 +2417,7 @@ async function start() {
     if (!user) return TOUR_Q ? startTour() : renderAuth();
     const d = await API.me();
     if (!d) return renderAuth();
-    if (!d.linked && d.staff && !DEMO) { const p = await Preview.load(user, d); p.streak = await API.streak(); try { p.exams = await API.examDates(); } catch (e) { p.exams = {}; } try { p.notices = await API.notices(); } catch (e) { p.notices = []; } try { p.lb = await API.leaderboard('N5'); } catch (e) { p.lb = null; } try { p.qa = await API.qa(); } catch (e) { p.qa = null; } try { p.routine = await previewRoutine(); } catch (e) { p.routine = null; } renderHome(p, user); const mk = /^#mock=([\w-]+)/.exec(location.hash); if (mk) { history.replaceState(null, '', location.pathname); NAVSEC = 'test'; renderHome(p, user); askStartMock(mk[1]); } return; }   // the portal's "take it like a student" button opens #mock=<id>
+    if (!d.linked && d.staff && !DEMO) { const p = await Preview.load(user, d); p.streak = await API.streak(); try { p.exams = await API.examDates(); } catch (e) { p.exams = {}; } try { p.notices = await API.notices(); } catch (e) { p.notices = []; } try { p.lb = await API.leaderboard('N5'); } catch (e) { p.lb = null; } try { p.qa = await API.qa(); } catch (e) { p.qa = null; } try { p.routine = await previewRoutine(); } catch (e) { p.routine = null; } if (TEACH) { NAVSEC = 'study'; HOME_TAB = TEACH; document.body.classList.add('teach'); } renderHome(p, user); const mk = /^#mock=([\w-]+)/.exec(location.hash); if (mk) { history.replaceState(null, '', location.pathname); NAVSEC = 'test'; renderHome(p, user); askStartMock(mk[1]); } return; }   // the portal's "take it like a student" button opens #mock=<id>
     if (!d.linked) return renderLink(d, user);
     if (!d.blocked) { try { [d.mocks, d.history] = await Promise.all([API.mockList(), API.mockHistory()]); } catch (e) { d.mocks = d.mocks || []; d.history = []; console.warn(e); } }
     if (!d.blocked) { try { d.streak = await API.streak(); } catch (e) { d.streak = null; console.warn(e); } }
