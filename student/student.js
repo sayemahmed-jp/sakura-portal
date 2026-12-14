@@ -2196,8 +2196,8 @@ const optsOf = (q) => Array.isArray(q.options) ? q.options : (() => { try { retu
 const fmtClock = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 // listening questions play JLPT-style (chime, situation, question, two voices, question again)
 function listenJa(q) { if (window.JLPTVoice) return window.JLPTVoice.play(q.script, q.question); return speakJa(q.script); }
-// kana chart: the website's boy voice (VOICEVOX 白上虎太郎); counting tab passes 'f' for the girl (冥鳴ひまり). Device voice if a clip is missing
-function sayKana(text, who = 'b') { try { if (window.JLPTVoice && window.JLPTVoice.clipAs && window.JLPTVoice.clipAs(text, who)) return true; } catch (_) { /* fall through */ } return speakJa(text); }
+// kana chart and counting tab: the website's girl voice (VOICEVOX 冥鳴ひまり; 'b' = 白上虎太郎 clips also exist for the chart). Device voice if a clip is missing
+function sayKana(text, who = 'f') { try { if (window.JLPTVoice && window.JLPTVoice.clipAs && window.JLPTVoice.clipAs(text, who)) return true; } catch (_) { /* fall through */ } return speakJa(text); }
 function speakJa(text, onEnd) { try { return speakJa0(text, onEnd); } catch (e) { console.warn(e); return false; } }
 function speakJa0(text, onEnd) {
   if (window.JLPTVoice && window.JLPTVoice.clip(text, onEnd)) return true;   // pre-made VOICEVOX clip
