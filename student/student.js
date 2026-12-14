@@ -1104,7 +1104,7 @@ function bindCnt(d, user) {
   if (HOME_TAB !== 'cnt') return;
   const S = window.SAKURA_COUNT || []; const sec = () => S.find(x => x.k === CN.sec) || S[0];
   const redraw = () => { const y = scrollY; renderHome(d, user); scrollTo(0, y); };
-  const say = (i) => { const it = sec().items[i]; if (it && !speakJa(it[1].split('・')[0])) toast('জাপানি ভয়েস পাওয়া যায়নি। Chrome ব্যবহার করুন।', true); };
+  const say = (i) => { const it = sec().items[i]; if (it && !sayKana(it[1].split('・')[0])) toast('জাপানি ভয়েস পাওয়া যায়নি। Chrome ব্যবহার করুন।', true); };
   $$('[data-cns]').forEach(b => b.onclick = () => { CN.sec = b.dataset.cns; CN.pick = null; redraw(); });
   $$('[data-cnp]').forEach(b => b.onclick = () => { CN.pick = Number(b.dataset.cnp); say(CN.pick); const y = scrollY; renderHome(d, user); scrollTo(0, y); const c = $('.cdet'); if (c && c.getBoundingClientRect().top < 60) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
   $$('[data-cnw]').forEach(b => b.onclick = () => { CN.w = b.dataset.cnw; redraw(); });
@@ -1212,21 +1212,21 @@ function bindKana(d, user) {
   $$('[data-kns]').forEach(b => b.onclick = () => { KN.script = b.dataset.kns; KN.quiz = null; re(); });
   $$('[data-knm]').forEach(b => b.onclick = () => { KN.mode = b.dataset.knm; re(); });
   $$('[data-kng]').forEach(b => b.onclick = () => { KN.group = b.dataset.kng; KN.pick = null; re(); });
-  $$('[data-knp]').forEach(b => b.onclick = () => { KN.pick = b.dataset.knp; re(); speakJa(kChar(KN.pick)); const k = $('.kdet'); if (k) k.scrollIntoView({ block: 'nearest' }); });
-  const say = $('#knsay'); if (say) say.onclick = () => { if (!speakJa(kChar(KN.pick))) toast('জাপানি ভয়েস পাওয়া যায়নি। ফোনের Settings → Text-to-speech-এ জাপানি ভাষা যোগ করুন।', true); };
+  $$('[data-knp]').forEach(b => b.onclick = () => { KN.pick = b.dataset.knp; re(); sayKana(kChar(KN.pick)); const k = $('.kdet'); if (k) k.scrollIntoView({ block: 'nearest' }); });
+  const say = $('#knsay'); if (say) say.onclick = () => { if (!sayKana(kChar(KN.pick))) toast('জাপানি ভয়েস পাওয়া যায়নি। ফোনের Settings → Text-to-speech-এ জাপানি ভাষা যোগ করুন।', true); };
   bindPad();
   const rp = $('#knre'); if (rp) rp.onclick = () => { const box = $('#kbox'); box.innerHTML = strokeSvg(kChar(KN.pick), 'ksvg play'); };
   $$('[data-knr]').forEach(b => b.onclick = () => { const r = b.dataset.knr; KN.rows = KN.rows.includes(r) ? KN.rows.filter(x => x !== r) : [...KN.rows, r]; re(); });
   $$('[data-knall]').forEach(b => b.onclick = () => { KN.rows = b.dataset.knall === 'none' ? [] : KANA_ROWS.filter(r => b.dataset.knall === 'all' || !r[2]).map(r => r[0]); re(); });
   $$('[data-knq]').forEach(b => b.onclick = () => { KN.qmode = b.dataset.knq; re(); });
-  const go = $('#kngo'); if (go) go.onclick = () => { kanaStart(); re(); if (KN.quiz.mode === 'hear') speakJa(kChar(KN.quiz.list[0].c[0])); };
-  const play = $('#knplay'); if (play) play.onclick = () => speakJa(kChar(KN.quiz.list[KN.quiz.i].c[0]));
+  const go = $('#kngo'); if (go) go.onclick = () => { kanaStart(); re(); if (KN.quiz.mode === 'hear') sayKana(kChar(KN.quiz.list[0].c[0])); };
+  const play = $('#knplay'); if (play) play.onclick = () => sayKana(kChar(KN.quiz.list[KN.quiz.i].c[0]));
   $$('[data-kna]').forEach(b => b.onclick = () => { const Q = KN.quiz; const q = Q.list[Q.i]; Q.ans = Number(b.dataset.kna); const ok = q.opts[Q.ans] === q.c; const ch = kChar(q.c[0]);
     const st = knStats(d); const x = st[ch] || [0, 0]; x[1]++; if (ok) { x[0]++; Q.right++; } else Q.wrong[ch] = (Q.wrong[ch] || 0) + 1; st[ch] = x; knSave(d, st);
-    re(); if (Q.mode === 'see') speakJa(ch); });
-  const nx = $('#knnext'); if (nx) nx.onclick = () => { const Q = KN.quiz; Q.i++; Q.ans = null; if (!Q.list[Q.i]) API.checkin('daily').then(s => { d.streak = s; }).catch(() => {}); re(); if (Q.list[Q.i] && Q.mode === 'hear') speakJa(kChar(Q.list[Q.i].c[0])); };
+    re(); if (Q.mode === 'see') sayKana(ch); });
+  const nx = $('#knnext'); if (nx) nx.onclick = () => { const Q = KN.quiz; Q.i++; Q.ans = null; if (!Q.list[Q.i]) API.checkin('daily').then(s => { d.streak = s; }).catch(() => {}); re(); if (Q.list[Q.i] && Q.mode === 'hear') sayKana(kChar(Q.list[Q.i].c[0])); };
   const stp = $('#knstop'); if (stp) stp.onclick = () => { KN.quiz = null; re(); };
-  const ag = $('#knagain'); if (ag) ag.onclick = () => { kanaStart(); re(); if (KN.quiz.mode === 'hear') speakJa(kChar(KN.quiz.list[0].c[0])); };
+  const ag = $('#knagain'); if (ag) ag.onclick = () => { kanaStart(); re(); if (KN.quiz.mode === 'hear') sayKana(kChar(KN.quiz.list[0].c[0])); };
   const se = $('#knset'); if (se) se.onclick = () => { KN.quiz = null; re(); };
   $$('[data-knpq]').forEach(b => b.onclick = () => { const h = KN.script === 'k' ? b.dataset.knpq.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)) : b.dataset.knpq; KN.quiz = null; KN.mode = 'chart'; KN.pick = h; const row = KANA_ROWS.find(r => r[1].some(c => c && c[0] === h)); KN.group = row ? (row[2] || '') : ''; re(); });
 }
@@ -2196,6 +2196,8 @@ const optsOf = (q) => Array.isArray(q.options) ? q.options : (() => { try { retu
 const fmtClock = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 // listening questions play JLPT-style (chime, situation, question, two voices, question again)
 function listenJa(q) { if (window.JLPTVoice) return window.JLPTVoice.play(q.script, q.question); return speakJa(q.script); }
+// kana chart and counting tab: the website's girl voice (VOICEVOX 冥鳴ひまり clips), device voice if a clip is missing
+function sayKana(text) { try { if (window.JLPTVoice && window.JLPTVoice.clipAs && window.JLPTVoice.clipAs(text, 'f')) return true; } catch (_) { /* fall through */ } return speakJa(text); }
 function speakJa(text, onEnd) { try { return speakJa0(text, onEnd); } catch (e) { console.warn(e); return false; } }
 function speakJa0(text, onEnd) {
   if (window.JLPTVoice && window.JLPTVoice.clip(text, onEnd)) return true;   // pre-made VOICEVOX clip

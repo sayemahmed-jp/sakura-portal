@@ -65,6 +65,8 @@
   }
   let fallback = () => {};
   const clip = (text, onEnd) => clipPlay(parse(text), onEnd);
+  // one line in a chosen voice: clipAs('あ', 'f') → 冥鳴ひまり (the website's voice), used by the kana chart and counting tab
+  const clipAs = (text, who, onEnd) => clipPlay([{ who, text: kana(text) }], onEnd);
   function stop() { RUN++; if (AUD) { try { AUD.pause(); } catch (_) { /* gone */ } AUD = null; } if (has) speechSynthesis.cancel(); }
   // play(script, question, onEnd) → false when the device has no Japanese voice
   function play(script, question, onEnd) {
@@ -91,5 +93,5 @@
     next();
     return V.any;
   }
-  window.JLPTVoice = { play, stop, voices, parse, kana, clip, hkey };
+  window.JLPTVoice = { play, stop, voices, parse, kana, clip, clipAs, hkey };
 })();
