@@ -59,7 +59,7 @@
     let fell = false; const fb = (from) => { if (fell || run !== RUN) return; fell = true; AUD = null; try { a.pause(); } catch (_) { /* */ } fallback(parts.slice(from), onEnd); };
     const next = () => { if (run !== RUN) return; const k = keys[i++]; if (!k) { AUD = null; if (onEnd) onEnd(); return; }
       a.onended = () => setTimeout(next, i < keys.length ? 650 : 0); a.onerror = () => { if (fell || run !== RUN) return; if (!sure) fb(i - 1); else setTimeout(next, 50); };
-      a.src = VBASE + k + '.mp3';
+      a.src = VBASE + k + '.mp3?r=2';
       const at = i; const pr = a.play(); if (pr && pr.catch) pr.catch((e) => { if (e && e.name === 'NotAllowedError') fb(at - 1); }); };   // blocked by the phone → device voice for the rest
     next(); return true;
   }
