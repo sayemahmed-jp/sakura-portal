@@ -43,7 +43,7 @@
   }
   // ---- pre-made VOICEVOX clips (voice/<hash>.mp3): same voices on every phone; the device voice is only the fallback
   const VBASE = (() => { try { return new URL('voice/', document.currentScript.src).href; } catch (_) { return 'voice/'; } })();
-  const VID = { n: 8, f: 14, m: 11 };   // 春日部つむぎ (narration), 冥鳴ひまり (woman), 玄野武宏 (man)
+  const VID = { n: 8, f: 14, m: 11, b: 12 };   // b: 白上虎太郎, the website's boy ("サエムです") — the kana chart   // 春日部つむぎ (narration), 冥鳴ひまり (woman), 玄野武宏 (man)
   let IDX = null, AUD = null, EL = null;
   try { fetch(VBASE + 'index.json').then(r => r.ok ? r.json() : []).then(j => { IDX = new Set(j); }).catch(() => {}); } catch (_) { /* offline */ }
   const fnv = (s, h) => { for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; };

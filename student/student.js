@@ -1104,7 +1104,7 @@ function bindCnt(d, user) {
   if (HOME_TAB !== 'cnt') return;
   const S = window.SAKURA_COUNT || []; const sec = () => S.find(x => x.k === CN.sec) || S[0];
   const redraw = () => { const y = scrollY; renderHome(d, user); scrollTo(0, y); };
-  const say = (i) => { const it = sec().items[i]; if (it && !sayKana(it[1].split('・')[0])) toast('জাপানি ভয়েস পাওয়া যায়নি। Chrome ব্যবহার করুন।', true); };
+  const say = (i) => { const it = sec().items[i]; if (it && !sayKana(it[1].split('・')[0], 'f')) toast('জাপানি ভয়েস পাওয়া যায়নি। Chrome ব্যবহার করুন।', true); };
   $$('[data-cns]').forEach(b => b.onclick = () => { CN.sec = b.dataset.cns; CN.pick = null; redraw(); });
   $$('[data-cnp]').forEach(b => b.onclick = () => { CN.pick = Number(b.dataset.cnp); say(CN.pick); const y = scrollY; renderHome(d, user); scrollTo(0, y); const c = $('.cdet'); if (c && c.getBoundingClientRect().top < 60) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
   $$('[data-cnw]').forEach(b => b.onclick = () => { CN.w = b.dataset.cnw; redraw(); });
@@ -2196,8 +2196,8 @@ const optsOf = (q) => Array.isArray(q.options) ? q.options : (() => { try { retu
 const fmtClock = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 // listening questions play JLPT-style (chime, situation, question, two voices, question again)
 function listenJa(q) { if (window.JLPTVoice) return window.JLPTVoice.play(q.script, q.question); return speakJa(q.script); }
-// kana chart and counting tab: the website's girl voice (VOICEVOX 冥鳴ひまり clips), device voice if a clip is missing
-function sayKana(text) { try { if (window.JLPTVoice && window.JLPTVoice.clipAs && window.JLPTVoice.clipAs(text, 'f')) return true; } catch (_) { /* fall through */ } return speakJa(text); }
+// kana chart: the website's boy voice (VOICEVOX 白上虎太郎); counting tab passes 'f' for the girl (冥鳴ひまり). Device voice if a clip is missing
+function sayKana(text, who = 'b') { try { if (window.JLPTVoice && window.JLPTVoice.clipAs && window.JLPTVoice.clipAs(text, who)) return true; } catch (_) { /* fall through */ } return speakJa(text); }
 function speakJa(text, onEnd) { try { return speakJa0(text, onEnd); } catch (e) { console.warn(e); return false; } }
 function speakJa0(text, onEnd) {
   if (window.JLPTVoice && window.JLPTVoice.clip(text, onEnd)) return true;   // pre-made VOICEVOX clip
