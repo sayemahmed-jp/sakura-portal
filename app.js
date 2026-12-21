@@ -597,15 +597,15 @@ const ICON = {
   pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'
 };
-const NAV = [['#/scan', 'আইডি / QR দিয়ে খুঁজুন', 'key'], ['#/tnotes', 'শিক্ষকের নোট', 'book'], ['#/docinbox', 'ছাত্রদের পাঠানো কাগজ', 'log'], ['#/feedback', 'ছাত্রদের মতামত', 'chart'], ['#/proofs', 'অনলাইন পেমেন্ট যাচাই', 'money'], ['#/requests', 'সার্টিফিকেটের আবেদন', 'log'], ['#/questions', 'ছাত্রদের প্রশ্ন', 'chat'], ['#/homework', 'বাড়ির কাজ', 'pen'], ['#/notices', 'নোটিশ বোর্ড', 'mega'], ['#/', 'ড্যাশবোর্ড', 'home'], ['#/weekly', 'সাপ্তাহিক সারাংশ', 'trend'], ['#/alerts', 'সতর্কতা', 'bell'], ['#/students', 'ছাত্র-ছাত্রী', 'users'], ['#/leads', 'আগ্রহী ছাত্র', 'chat'], ['#/pending', 'উত্তর বাকি প্রশ্ন', 'chat'], ['#/examregs', 'পরীক্ষার রেজিস্ট্রেশন', 'pen'], ['#/cash', 'নগদ ও ব্যাংকে জমা', 'wallet'], ['#/payments', 'ফি ও হিসাব', 'money'], ['#/expenses', 'খরচ ও লাভ', 'wallet'], ['#/attendance', 'হাজিরা', 'check'], ['#/calendar', 'ক্যালেন্ডার ও রুটিন', 'cal'], ['#/teachers', 'শিক্ষক ও বেতন', 'teacher'], ['#/exams', 'পরীক্ষা ও রেজাল্ট', 'pen'], ['#/materials', 'পড়ার উপকরণ', 'book'], ['#/board', 'ক্লাসে দেখানোর বোর্ড', 'teacher'], ['#/mocks', 'মক টেস্ট', 'quiz'], ['#/japan', 'জাপান আবেদন', 'plane'], ['#/reports', 'রিপোর্ট', 'chart'], ['#/audit', 'কাজের রেকর্ড', 'log'], ['#/people', 'স্টাফ ও শিক্ষক', 'key'], ['#/settings', 'সেটিংস', 'gear']];
+const NAV = [['#/scan', 'আইডি / QR দিয়ে খুঁজুন', 'key'], ['#/tnotes', 'শিক্ষকের নোট', 'book'], ['#/docinbox', 'ছাত্রদের পাঠানো কাগজ', 'log'], ['#/feedback', 'ছাত্রদের মতামত', 'chart'], ['#/proofs', 'অনলাইন পেমেন্ট যাচাই', 'money'], ['#/requests', 'সার্টিফিকেটের আবেদন', 'log'], ['#/questions', 'ছাত্রদের প্রশ্ন', 'chat'], ['#/homework', 'বাড়ির কাজ', 'pen'], ['#/notices', 'নোটিশ বোর্ড', 'mega'], ['#/', 'ড্যাশবোর্ড', 'home'], ['#/weekly', 'সাপ্তাহিক সারাংশ', 'trend'], ['#/alerts', 'সতর্কতা', 'bell'], ['#/students', 'ছাত্র-ছাত্রী', 'users'], ['#/leads', 'আগ্রহী ছাত্র', 'chat'], ['#/pending', 'উত্তর বাকি প্রশ্ন', 'chat'], ['#/examregs', 'পরীক্ষার রেজিস্ট্রেশন', 'pen'], ['#/cash', 'নগদ ও ব্যাংকে জমা', 'wallet'], ['#/payments', 'ফি ও হিসাব', 'money'], ['#/expenses', 'খরচ ও লাভ', 'wallet'], ['#/invest', 'পরিচালকদের বিনিয়োগ', 'trend'], ['#/attendance', 'হাজিরা', 'check'], ['#/calendar', 'ক্যালেন্ডার ও রুটিন', 'cal'], ['#/teachers', 'শিক্ষক ও বেতন', 'teacher'], ['#/exams', 'পরীক্ষা ও রেজাল্ট', 'pen'], ['#/materials', 'পড়ার উপকরণ', 'book'], ['#/board', 'ক্লাসে দেখানোর বোর্ড', 'teacher'], ['#/mocks', 'মক টেস্ট', 'quiz'], ['#/japan', 'জাপান আবেদন', 'plane'], ['#/reports', 'রিপোর্ট', 'chart'], ['#/audit', 'কাজের রেকর্ড', 'log'], ['#/people', 'স্টাফ ও শিক্ষক', 'key'], ['#/settings', 'সেটিংস', 'gear']];
 // menu sections — each page sits in one, and the page header shows "section › page"
-const NAV_GROUPS = [['প্রতিদিনের কাজ', ['#/scan', '#/', '#/alerts', '#/attendance', '#/calendar', '#/weekly']], ['ছাত্র ও ভর্তি', ['#/students', '#/docinbox', '#/requests', '#/leads', '#/pending', '#/japan']], ['পড়াশোনা', ['#/board', '#/tnotes', '#/exams', '#/examregs', '#/homework', '#/questions', '#/feedback', '#/materials', '#/mocks', '#/notices']], ['টাকা-পয়সা', ['#/payments', '#/proofs', '#/cash', '#/expenses', '#/teachers', '#/reports']], ['প্রশাসন', ['#/people', '#/audit', '#/settings']]];
+const NAV_GROUPS = [['প্রতিদিনের কাজ', ['#/scan', '#/', '#/alerts', '#/attendance', '#/calendar', '#/weekly']], ['ছাত্র ও ভর্তি', ['#/students', '#/docinbox', '#/requests', '#/leads', '#/pending', '#/japan']], ['পড়াশোনা', ['#/board', '#/tnotes', '#/exams', '#/examregs', '#/homework', '#/questions', '#/feedback', '#/materials', '#/mocks', '#/notices']], ['টাকা-পয়সা', ['#/payments', '#/proofs', '#/cash', '#/expenses', '#/invest', '#/teachers', '#/reports']], ['প্রশাসন', ['#/people', '#/audit', '#/settings']]];
 // the most-used pages sit in a bar across the top; everything else is in the side menu, folded by topic
 const TOP_NAV = ['#/', '#/attendance', '#/students', '#/payments', '#/alerts', '#/scan'];
 const SIDE_ICON = { 'প্রতিদিনের কাজ': 'cal', 'ছাত্র ও ভর্তি': 'users', 'পড়াশোনা': 'book', 'টাকা-পয়সা': 'money', 'প্রশাসন': 'gear' };
 const navOpenGet = () => { try { return JSON.parse(localStorage.getItem('sakura_nav_open') || '{}'); } catch (_) { return {}; } };
 const navOpenSet = (o) => { try { localStorage.setItem('sakura_nav_open', JSON.stringify(o)); } catch (_) {} };
-const navAllowed = (h) => isTeacher() ? teacherRoutes().includes(h.slice(2)) : h === '#/people' ? isDirector() : (h === '#/settings' || h === '#/audit') ? isTop() : (isAdmin() || !ADMIN_ROUTES.includes(h.slice(2)));
+const navAllowed = (h) => isTeacher() ? teacherRoutes().includes(h.slice(2)) : (h === '#/people' || h === '#/invest') ? isDirector() : (h === '#/settings' || h === '#/audit') ? isTop() : (isAdmin() || !ADMIN_ROUTES.includes(h.slice(2)));
 const WDAY_LONG = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
 function shell(active, inner) {
   const al = isTeacher() ? [] : computeAlerts(); const red = al.filter(a => a.level === 'red').length;
@@ -687,7 +687,7 @@ function mount(active, inner, after) {
   LAST_PAGE = page; slidePill(active);
   const rb = $('#railb'); if (rb) rb.onclick = railToggle;
   if (active === '#/settings') groupForm($('#stf'));
-  $('#logout').onclick = () => { if (DEMO) { S.loaded = false; renderLogin(); } else sb.auth.signOut(); };
+  $('#logout').onclick = () => { INV = null; if (DEMO) { S.loaded = false; renderLogin(); } else sb.auth.signOut(); };
   document.documentElement.classList.remove('mx-open');
   $('#mnav').onclick = () => mxOpen(!$('#side').classList.contains('open'));
   $$('.ng').forEach(d => { const sm = d.querySelector('summary'); if (sm) sm.addEventListener('click', (e) => { e.preventDefault(); ngAnimate(d); }); });
@@ -738,6 +738,7 @@ function render() {
   if (p[0] === 'school') return viewSchool(p[1]);
   if (p[0] === 'reports') return viewReports();
   if (p[0] === 'board') return viewBoard(q);
+  if (p[0] === 'invest') return isDirector() ? viewInvest(q) : mount('#/', ADMIN_ONLY_MSG);
   if (p[0] === 'materials') return viewMaterials(q);
   if (p[0] === 'notices') return viewNotices(q);
   if (p[0] === 'questions') return viewQuestions(q);
@@ -3434,6 +3435,89 @@ function viewBoard(q) {
     <div class="card small" style="line-height:1.8"><b>🖨 প্রথম দিনের হ্যান্ডআউট</b> — ছাত্রদের হাতে দেওয়ার ৯ পাতার কাগজ (A4, দুই পাশে): হিরাগানা, কাতাকানা, ১–১০০, তারিখ-সময়, গোনার ৮টা নিয়ম আর লেখা অনুশীলন।<br>
     <a class="btn sm" href="handout/Sakura-First-Day-Handout-BW.pdf" target="_blank" rel="noopener">⬇ সাদা-কালো (কম কালি)</a> <a class="btn sm ghost" href="handout/Sakura-First-Day-Handout.pdf" target="_blank" rel="noopener">⬇ রঙিন</a></div>`, () => {
     $('#bdfull').onclick = () => { const f = $('#bdfr'); (f.requestFullscreen || f.webkitRequestFullscreen || (() => {})).call(f); };
+  });
+}
+
+// ------------------------------------------------------------------ directors' investments (v53) — role 'admin' only, by the database too
+const INV_KIND = { investment: 'বিনিয়োগ (টাকা দিলেন)', withdrawal: 'ফেরত নিলেন' };
+const INV_METHOD = { cash: 'ক্যাশ', bank: 'ব্যাংক', bkash: 'বিকাশ', item: 'সরাসরি কিছু কিনে দিলেন' };
+let INV = null;   // { rows, log, error } — loaded on demand, never kept in the shared data
+async function loadInvest(withLog) {
+  try {
+    const rows = await API.fetchAll('director_investments');
+    let log = INV && INV.log;
+    if (withLog && !DEMO) { const { data, error } = await sb.from('director_investments_log').select('*').order('at', { ascending: false }).limit(200); if (error) throw error; log = data; }
+    INV = { rows, log: log || [], error: null, showLog: !!(INV && INV.showLog) };
+  } catch (e) { INV = { rows: [], log: [], error: e }; }
+}
+function investModal(ed) {
+  const dirs = (S.profiles || []).filter(p => p.role === 'admin');
+  const v = ed || { invested_on: todayISO(), kind: 'investment', currency: 'BDT', method: 'cash', investor_id: S.profile.id, investor_name: S.profile.name };
+  const known = dirs.some(d => d.id === v.investor_id);
+  const opt = (obj, cur) => Object.entries(obj).map(([k, l]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${l}</option>`).join('');
+  openModal(`<h2>${ed ? 'বিনিয়োগ সম্পাদনা' : 'বিনিয়োগ যোগ করুন'}</h2><form class="form" id="ivf">
+    <label class="f">পরিচালক<select name="investor_id" id="ivwho">${dirs.map(d => `<option value="${esc(d.id)}" ${d.id === v.investor_id ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}<option value="" ${!known ? 'selected' : ''}>অন্য কেউ (নাম লিখুন)</option></select></label>
+    <label class="f" id="ivnmw" ${known ? 'hidden' : ''}>নাম<input name="investor_name" id="ivnm" value="${esc(known ? '' : v.investor_name || '')}"></label>
+    <label class="f">তারিখ<input name="invested_on" type="date" required value="${esc(v.invested_on || todayISO())}"></label>
+    <label class="f">ধরন<select name="kind">${opt(INV_KIND, v.kind)}</select></label>
+    <label class="f">পরিমাণ<input name="amount" id="ivamt" type="number" min="1" step="any" required value="${ed ? esc(v.amount) : ''}"></label>
+    <label class="f">মুদ্রা<select name="currency" id="ivcur">${opt({ BDT: '৳ টাকা', JPY: '¥ ইয়েন', USD: '$ ডলার' }, v.currency)}</select></label>
+    <label class="f" id="ivratew" ${v.currency === 'BDT' ? 'hidden' : ''}>রেট (১ একক = কত টাকা)<input name="rate" id="ivrate" type="number" min="0" step="any" value="${esc(v.rate || (v.currency === 'JPY' ? 0.77 : ''))}"></label>
+    <label class="f">মাধ্যম<select name="method">${opt(INV_METHOD, v.method)}</select></label>
+    <label class="f full">বিবরণ<input name="note" value="${esc(v.note || '')}" placeholder="যেমন: অফিসের ফার্নিচারের জন্য, জাপান থেকে ল্যাপটপ কিনে দিলেন"></label>
+    <p class="full" style="margin:0"><b id="ivbdt"></b></p>
+    <p class="full small muted" style="margin:0">এই হিসাব শুধু পরিচালকরা দেখতে পান। প্রতিটা যোগ, বদল আর মোছার রেকর্ড আলাদা করে থেকে যায়।</p>
+    <div class="full row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="ivc">বাতিল</button><button class="btn" type="submit">${ed ? 'সংরক্ষণ করুন' : 'যোগ করুন'}</button></div></form>`);
+  const calc = () => { const a = num($('#ivamt').value), c = $('#ivcur').value; if (c === 'JPY' && !$('#ivrate').value) $('#ivrate').value = 0.77; const r = num($('#ivrate').value); $('#ivratew').hidden = c === 'BDT'; const bdt = c === 'BDT' ? a : a * r; $('#ivbdt').textContent = a > 0 && bdt > 0 ? 'টাকায়: ' + tk(Math.round(bdt)) : ''; return Math.round(bdt * 100) / 100; };
+  ['#ivamt', '#ivcur', '#ivrate'].forEach(k => { $(k).oninput = calc; $(k).onchange = calc; }); calc();
+  $('#ivwho').onchange = (e) => { $('#ivnmw').hidden = !!e.target.value; };
+  $('#ivc').onclick = closeModal;
+  $('#ivf').onsubmit = async (e) => {
+    e.preventDefault(); const d = formData(e.target);
+    const who = (S.profiles || []).find(p => p.id === d.investor_id);
+    d.investor_name = who ? who.name : (d.investor_name || '').trim(); d.investor_id = who ? who.id : null;
+    if (!d.investor_name) return toast('কে বিনিয়োগ করলেন, নামটা দিন', true);
+    d.amount = num(d.amount); if (!(d.amount > 0)) return toast('সঠিক পরিমাণ দিন', true);
+    if (d.currency === 'BDT') d.rate = null; else { d.rate = num(d.rate); if (!(d.rate > 0)) return toast('রেট দিন — যেমন ইয়েনের জন্য 0.77', true); }
+    d.amount_bdt = calc();
+    const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true;
+    try { if (ed) await API.update('director_investments', ed.id, d); else await API.insert('director_investments', d);
+      closeModal(); toast(ed ? 'বদলানো হয়েছে' : 'বিনিয়োগ যোগ হয়েছে'); await loadInvest(!!(INV && INV.showLog)); render(); }
+    catch (err) { toast(errMsg(err), true); btn.disabled = false; }
+  };
+}
+async function viewInvest(q) {
+  if (!INV) { mount('#/invest', '<div class="empty">লোড হচ্ছে…</div>'); await loadInvest(false); }
+  if (INV.error) {
+    const missing = /director_investments|relation|schema cache|does not exist/i.test(errMsg(INV.error));
+    return mount('#/invest', `<div class="top"><div><h1>পরিচালকদের বিনিয়োগ</h1></div></div><div class="card"><div class="empty">${missing ? 'এই অংশটা চালু করতে ডাটাবেসে একটা আপডেট (v53) চালাতে হবে।' : esc(errMsg(INV.error))}</div></div>`, () => {});
+  }
+  const rows = [...INV.rows].sort((a, b) => (b.invested_on + (b.created_at || '')).localeCompare(a.invested_on + (a.created_at || '')));
+  const sign = (r) => r.kind === 'withdrawal' ? -1 : 1;
+  const per = {}; rows.forEach(r => { const k = r.investor_name || '—'; per[k] = per[k] || { inv: 0, out: 0, n: 0 }; if (r.kind === 'withdrawal') per[k].out += num(r.amount_bdt); else per[k].inv += num(r.amount_bdt); per[k].n++; });
+  const people = Object.entries(per).map(([name, x]) => ({ name, ...x, net: x.inv - x.out })).sort((a, b) => b.net - a.net);
+  const total = people.reduce((a, p) => a + p.net, 0);
+  const spentAll = S.expenses.reduce((a, x) => a + num(x.amount), 0);
+  const cur = (r) => r.currency === 'BDT' ? tk(r.amount) : `${r.currency === 'JPY' ? '¥' : '$'}${Number(r.amount).toLocaleString('en')} × ${r.rate}`;
+  mount('#/invest', `
+  <div class="top"><div><h1>পরিচালকদের বিনিয়োগ</h1><p>🔒 কোন পরিচালক কত টাকা দিলেন — এই পাতা শুধু পরিচালকরা দেখতে পান</p></div>
+    <div class="row"><button class="btn ghost" id="ivcsv">CSV ডাউনলোড</button><button class="btn ghost" id="ivlog">${INV.showLog ? 'ইতিহাস লুকান' : 'বদলের ইতিহাস'}</button><button class="btn" id="ivnew">+ বিনিয়োগ যোগ</button></div></div>
+  <div class="grid g3" style="margin-bottom:16px">
+    <div class="card stat green"><div class="l">মোট বিনিয়োগ (নিট)</div><div class="v">${tk(total)}</div><div class="s">${people.length} জন · ${rows.length}টি লেনদেন</div></div>
+    <div class="card stat red"><div class="l">এখন পর্যন্ত মোট খরচ</div><div class="v">${tk(spentAll)}</div><div class="s">খরচ ও লাভ পাতার সব খরচ</div></div>
+    <div class="card stat"><div class="l">বিনিয়োগ − খরচ</div><div class="v">${tk(total - spentAll)}</div><div class="s">কোর্স ফির আয় এখানে ধরা হয়নি</div></div>
+  </div>
+  ${people.length ? `<div class="card" style="margin-bottom:16px"><h2>কার কত অংশ</h2><div class="catbars">${people.map(p => `<div class="cb"><span>${esc(p.name)}</span><div class="bar"><i style="width:${total > 0 ? Math.max(0, Math.round(p.net * 100 / total)) : 0}%;background:var(--green)"></i></div><b>${tk(p.net)} <span class="muted small">(${total > 0 ? Math.round(p.net * 1000 / total) / 10 : 0}%)</span></b></div>`).join('')}</div>
+    ${people.some(p => p.out) ? `<p class="small muted" style="margin:8px 0 0">${people.filter(p => p.out).map(p => `${esc(p.name)}: দিয়েছেন ${tk(p.inv)}, ফেরত নিয়েছেন ${tk(p.out)}`).join(' · ')}</p>` : ''}</div>` : ''}
+  <div class="tw">${rows.length ? `<table class="stack"><tr><th>তারিখ</th><th>পরিচালক</th><th>ধরন</th><th>বিবরণ</th><th>মাধ্যম</th><th class="num">পরিমাণ</th><th class="num">টাকায়</th><th></th></tr>${rows.map(r => `<tr><td data-l="তারিখ">${fmtD(r.invested_on)}</td><td data-l="পরিচালক"><b>${esc(r.investor_name)}</b></td><td data-l="ধরন">${r.kind === 'withdrawal' ? '<span class="badge red">ফেরত</span>' : '<span class="badge green">বিনিয়োগ</span>'}</td><td data-l="বিবরণ">${esc(r.note || '')}</td><td data-l="মাধ্যম">${esc(INV_METHOD[r.method] || r.method || '')}</td><td data-l="পরিমাণ" class="num">${cur(r)}</td><td data-l="টাকায়" class="num"><b>${sign(r) < 0 ? '−' : ''}${tk(r.amount_bdt)}</b></td><td><div class="row" style="gap:6px;justify-content:flex-end"><button class="btn sm ghost" data-ive="${esc(r.id)}">✏️ সম্পাদনা</button><button class="btn sm ghost" data-ivd="${esc(r.id)}">মুছুন</button></div></td></tr>`).join('')}</table>`
+    : '<div class="card"><div class="empty">এখনো কোনো বিনিয়োগ লেখা হয়নি। "+ বিনিয়োগ যোগ" চাপুন — যেমন কে কবে কত টাকা দিলেন, বা জাপান থেকে কিছু কিনে দিলেন।</div></div>'}</div>
+  ${INV.showLog ? `<div class="card" style="margin-top:16px"><h2>বদলের ইতিহাস</h2>${INV.log.length ? `<div class="tw"><table class="stack"><tr><th>কখন</th><th>কে</th><th>কী হলো</th><th>বিস্তারিত</th></tr>${INV.log.map(l => { const o = l.old_row || {}, n = l.new_row || {}; const what = l.op === 'INSERT' ? 'যোগ' : l.op === 'DELETE' ? 'মোছা' : 'বদল'; const d = l.op === 'UPDATE' ? `${esc(o.investor_name)} ${tk(o.amount_bdt)} → ${esc(n.investor_name)} ${tk(n.amount_bdt)}` : `${esc((n.investor_name || o.investor_name) || '')} ${tk(n.amount_bdt || o.amount_bdt)}`; return `<tr><td data-l="কখন">${esc(new Date(l.at).toLocaleString('bn-BD'))}</td><td data-l="কে">${esc(l.by_name || '')}</td><td data-l="কী হলো">${what}</td><td data-l="বিস্তারিত">${d}</td></tr>`; }).join('')}</table></div>` : '<div class="empty">কোনো রেকর্ড নেই</div>'}</div>` : ''}`, () => {
+    $('#ivnew').onclick = () => investModal();
+    $('#ivlog').onclick = async () => { const show = !INV.showLog; if (show) await loadInvest(true); INV.showLog = show; render(); };
+    $$('[data-ive]').forEach(b => b.onclick = () => { const r = INV.rows.find(x => x.id === b.dataset.ive); if (r) investModal(r); });
+    $$('[data-ivd]').forEach(b => b.onclick = async () => { const r = INV.rows.find(x => x.id === b.dataset.ivd); if (!r || !(await confirmBox(`${r.investor_name}-এর ${tk(r.amount_bdt)} ${r.kind === 'withdrawal' ? 'ফেরত' : 'বিনিয়োগ'}-এর লেখাটা মুছে যাবে। (মোছার রেকর্ড ইতিহাসে থাকবে)`))) return;
+      try { await API.remove('director_investments', r.id); toast('মুছে ফেলা হয়েছে'); await loadInvest(!!INV.showLog); render(); } catch (e) { toast(errMsg(e), true); } });
+    $('#ivcsv').onclick = () => csvDownload('sakura-director-investments.csv', [['Date', 'Director', 'Type', 'Note', 'Method', 'Amount', 'Currency', 'Rate', 'BDT'], ...rows.map(r => [r.invested_on, r.investor_name, r.kind, r.note || '', r.method || '', r.amount, r.currency, r.rate || '', sign(r) * num(r.amount_bdt)]), [], ...people.map(p => ['', p.name, 'net', '', '', '', '', '', p.net]), ['', 'Total', '', '', '', '', '', '', total]]);
   });
 }
 
