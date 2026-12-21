@@ -1878,7 +1878,7 @@ function viewTeachers(q) {
 
 // ------------------------------------------------------------------ teachers' notes: for every lesson of the さくら日本語 N5/N4 books — the goal and a 120-minute plan for each class
 let TN_LOADING = null;
-function loadTnotes() { if (window.TNOTES) return Promise.resolve(window.TNOTES); if (!TN_LOADING) TN_LOADING = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'teacher-notes.js?v=2'; sc.onload = () => ok(window.TNOTES); sc.onerror = () => { TN_LOADING = null; no(new Error('নোট লোড করা যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন')); }; document.head.appendChild(sc); }); return TN_LOADING; }
+function loadTnotes() { if (window.TNOTES) return Promise.resolve(window.TNOTES); if (!TN_LOADING) TN_LOADING = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'teacher-notes.js?v=3'; sc.onload = () => ok(window.TNOTES); sc.onerror = () => { TN_LOADING = null; no(new Error('নোট লোড করা যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন')); }; document.head.appendChild(sc); }); return TN_LOADING; }
 const TN_BN = (n) => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
 const tnTabs = (cur) => [['N5', 'N5'], ['N4', 'N4'], ['app', '📱 অ্যাপ নির্দেশিকা']].map(([k, l]) => `<a class="tnt ${k === cur ? 'on' : ''}" href="#/tnotes/${k}">${l}</a>`).join('');
 function tnLessonPrint(u, lv) {
