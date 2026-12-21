@@ -186,7 +186,7 @@ function branchSwitchHtml() {
 }
 const ROLE_NAME = { admin: 'পরিচালক', deputy: 'উপ-পরিচালক', partner: 'শাখা পার্টনার', manager: 'ম্যানেজার', staff: 'অফিস স্টাফ', head_teacher: 'প্রধান শিক্ষক', teacher: 'শিক্ষক' };
 // teachers see class work only — the database (migration v16) gives them nothing else
-const TEACHER_ROUTES = ['', 'board', 'scan', 'students', 'student', 'attendance', 'calendar', 'exams', 'exam', 'tnotes', 'materials', 'mocks', 'mock', 'notices', 'homework', 'questions'];
+const TEACHER_ROUTES = ['', 'board', 'leave', 'scan', 'students', 'student', 'attendance', 'calendar', 'exams', 'exam', 'tnotes', 'materials', 'mocks', 'mock', 'notices', 'homework', 'questions'];
 const HEAD_TEACHER_ROUTES = TEACHER_ROUTES.concat(['feedback']);   // the head teacher also reads the students' class feedback
 const teacherRoutes = () => isHeadTeacher() ? HEAD_TEACHER_ROUTES : TEACHER_ROUTES;
 const TEACHER_ONLY_MSG = '<div class="empty">🔒 এই অংশটি অফিস আর পরিচালকের জন্য।</div>';
@@ -265,8 +265,8 @@ function words(n) { // English amount in words, Indian grouping
 const KAMON = `<svg width="84%" height="84%" viewBox="-50 -50 100 100" aria-hidden="true"><g fill="#C8262C"><path d="M0,-7 C-15,-14 -20,-36 -8,-47 L0,-40.5 L8,-47 C20,-36 15,-14 0,-7Z" transform="rotate(0)"/><path d="M0,-7 C-15,-14 -20,-36 -8,-47 L0,-40.5 L8,-47 C20,-36 15,-14 0,-7Z" transform="rotate(72)"/><path d="M0,-7 C-15,-14 -20,-36 -8,-47 L0,-40.5 L8,-47 C20,-36 15,-14 0,-7Z" transform="rotate(144)"/><path d="M0,-7 C-15,-14 -20,-36 -8,-47 L0,-40.5 L8,-47 C20,-36 15,-14 0,-7Z" transform="rotate(216)"/><path d="M0,-7 C-15,-14 -20,-36 -8,-47 L0,-40.5 L8,-47 C20,-36 15,-14 0,-7Z" transform="rotate(288)"/></g><g fill="#E8555C" opacity=".55"><path d="M0,-9 C-8,-14 -11,-28 -5,-37 L0,-33 L5,-37 C11,-28 8,-14 0,-9Z" transform="rotate(0)"/><path d="M0,-9 C-8,-14 -11,-28 -5,-37 L0,-33 L5,-37 C11,-28 8,-14 0,-9Z" transform="rotate(72)"/><path d="M0,-9 C-8,-14 -11,-28 -5,-37 L0,-33 L5,-37 C11,-28 8,-14 0,-9Z" transform="rotate(144)"/><path d="M0,-9 C-8,-14 -11,-28 -5,-37 L0,-33 L5,-37 C11,-28 8,-14 0,-9Z" transform="rotate(216)"/><path d="M0,-9 C-8,-14 -11,-28 -5,-37 L0,-33 L5,-37 C11,-28 8,-14 0,-9Z" transform="rotate(288)"/></g><circle r="7.5" fill="#FFF6EE"/><g fill="#E9B949"><g transform="rotate(18)"><line y2="-13" stroke="#E9B949" stroke-width="1.6"/><circle cy="-14" r="2.1"/></g><g transform="rotate(54)"><line y2="-13" stroke="#E9B949" stroke-width="1.6"/><circle cy="-14" r="2.1"/></g><g transform="rotate(90)"><line y2="-13" stroke="#E9B949" stroke-width="1.6"/><circle cy="-14" r="2.1"/></g><g transform="rotate(126)"><line y2="-13" stroke="#E9B949" stroke-width="1.6"/><circle cy="-14" r="2.1"/></g><g transform="rotate(162)"><line y2="-13" stroke="#E9B949" stroke-width="1.6"/><circle cy="-14" r="2.1"/></g><g transform="rotate(198)"><line y2="-13" stroke="#E9B949" stroke-width="1.6"/><circle cy="-14" r="2.1"/></g><g transform="rotate(234)"><line y2="-13" stroke="#E9B949" stroke-width="1.6"/><circle cy="-14" r="2.1"/></g><g transform="rotate(270)"><line y2="-13" stroke="#E9B949" stroke-width="1.6"/><circle cy="-14" r="2.1"/></g><g transform="rotate(306)"><line y2="-13" stroke="#E9B949" stroke-width="1.6"/><circle cy="-14" r="2.1"/></g><g transform="rotate(342)"><line y2="-13" stroke="#E9B949" stroke-width="1.6"/><circle cy="-14" r="2.1"/></g></g><circle r="3.2" fill="#E9B949"/></svg>`;
 
 // ------------------------------------------------------------------ data layer
-const TABLES = ['students', 'payments', 'sessions', 'attendance', 'documents', 'expenses', 'inquiries', 'exams', 'exam_results', 'jp_schools', 'applications', 'teachers', 'commissions', 'holidays', 'materials', 'mock_tests', 'mock_questions', 'mock_attempts', 'staff_invites', 'notices', 'homework', 'homework_submissions', 'student_questions', 'class_plans', 'video_views', 'doc_requests', 'pay_proofs', 'class_feedback', 'staff_cards', 'certificates', 'office_questions', 'exam_regs', 'cash_deposits'];
-const OPTIONAL_TABLES = ['office_questions', 'exam_regs', 'cash_deposits', 'certificates', 'staff_cards', 'class_feedback', 'pay_proofs', 'doc_requests', 'video_views', 'class_plans', 'student_questions', 'homework', 'homework_submissions', 'notices', 'staff_invites', 'materials', 'mock_tests', 'mock_questions', 'mock_attempts', 'expenses', 'inquiries', 'exams', 'exam_results', 'jp_schools', 'applications', 'teachers', 'commissions', 'holidays'];
+const TABLES = ['students', 'payments', 'sessions', 'attendance', 'documents', 'expenses', 'inquiries', 'exams', 'exam_results', 'jp_schools', 'applications', 'teachers', 'commissions', 'holidays', 'materials', 'mock_tests', 'mock_questions', 'mock_attempts', 'staff_invites', 'notices', 'homework', 'homework_submissions', 'student_questions', 'class_plans', 'video_views', 'doc_requests', 'pay_proofs', 'class_feedback', 'staff_cards', 'certificates', 'office_questions', 'exam_regs', 'cash_deposits', 'leave_requests'];
+const OPTIONAL_TABLES = ['leave_requests', 'office_questions', 'exam_regs', 'cash_deposits', 'certificates', 'staff_cards', 'class_feedback', 'pay_proofs', 'doc_requests', 'video_views', 'class_plans', 'student_questions', 'homework', 'homework_submissions', 'notices', 'staff_invites', 'materials', 'mock_tests', 'mock_questions', 'mock_attempts', 'expenses', 'inquiries', 'exams', 'exam_results', 'jp_schools', 'applications', 'teachers', 'commissions', 'holidays'];
 const Local = {
   key: (t) => 'sakura_demo_' + t,
   read(t) { try { return JSON.parse(localStorage.getItem(this.key(t)) || '[]'); } catch { return []; } },
@@ -597,9 +597,9 @@ const ICON = {
   pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'
 };
-const NAV = [['#/scan', 'আইডি / QR দিয়ে খুঁজুন', 'key'], ['#/tnotes', 'শিক্ষকের নোট', 'book'], ['#/docinbox', 'ছাত্রদের পাঠানো কাগজ', 'log'], ['#/feedback', 'ছাত্রদের মতামত', 'chart'], ['#/proofs', 'অনলাইন পেমেন্ট যাচাই', 'money'], ['#/requests', 'সার্টিফিকেটের আবেদন', 'log'], ['#/questions', 'ছাত্রদের প্রশ্ন', 'chat'], ['#/homework', 'বাড়ির কাজ', 'pen'], ['#/notices', 'নোটিশ বোর্ড', 'mega'], ['#/', 'ড্যাশবোর্ড', 'home'], ['#/weekly', 'সাপ্তাহিক সারাংশ', 'trend'], ['#/alerts', 'সতর্কতা', 'bell'], ['#/students', 'ছাত্র-ছাত্রী', 'users'], ['#/leads', 'আগ্রহী ছাত্র', 'chat'], ['#/pending', 'উত্তর বাকি প্রশ্ন', 'chat'], ['#/examregs', 'পরীক্ষার রেজিস্ট্রেশন', 'pen'], ['#/cash', 'নগদ ও ব্যাংকে জমা', 'wallet'], ['#/payments', 'ফি ও হিসাব', 'money'], ['#/expenses', 'খরচ ও লাভ', 'wallet'], ['#/invest', 'পরিচালকদের বিনিয়োগ', 'trend'], ['#/attendance', 'হাজিরা', 'check'], ['#/calendar', 'ক্যালেন্ডার ও রুটিন', 'cal'], ['#/teachers', 'শিক্ষক ও বেতন', 'teacher'], ['#/exams', 'পরীক্ষা ও রেজাল্ট', 'pen'], ['#/materials', 'পড়ার উপকরণ', 'book'], ['#/board', 'ক্লাসে দেখানোর বোর্ড', 'teacher'], ['#/mocks', 'মক টেস্ট', 'quiz'], ['#/japan', 'জাপান আবেদন', 'plane'], ['#/reports', 'রিপোর্ট', 'chart'], ['#/audit', 'কাজের রেকর্ড', 'log'], ['#/people', 'স্টাফ ও শিক্ষক', 'key'], ['#/settings', 'সেটিংস', 'gear']];
+const NAV = [['#/scan', 'আইডি / QR দিয়ে খুঁজুন', 'key'], ['#/leave', 'ছুটির আবেদন', 'cal'], ['#/tnotes', 'শিক্ষকের নোট', 'book'], ['#/docinbox', 'ছাত্রদের পাঠানো কাগজ', 'log'], ['#/feedback', 'ছাত্রদের মতামত', 'chart'], ['#/proofs', 'অনলাইন পেমেন্ট যাচাই', 'money'], ['#/requests', 'সার্টিফিকেটের আবেদন', 'log'], ['#/questions', 'ছাত্রদের প্রশ্ন', 'chat'], ['#/homework', 'বাড়ির কাজ', 'pen'], ['#/notices', 'নোটিশ বোর্ড', 'mega'], ['#/', 'ড্যাশবোর্ড', 'home'], ['#/weekly', 'সাপ্তাহিক সারাংশ', 'trend'], ['#/alerts', 'সতর্কতা', 'bell'], ['#/students', 'ছাত্র-ছাত্রী', 'users'], ['#/leads', 'আগ্রহী ছাত্র', 'chat'], ['#/pending', 'উত্তর বাকি প্রশ্ন', 'chat'], ['#/examregs', 'পরীক্ষার রেজিস্ট্রেশন', 'pen'], ['#/cash', 'নগদ ও ব্যাংকে জমা', 'wallet'], ['#/payments', 'ফি ও হিসাব', 'money'], ['#/expenses', 'খরচ ও লাভ', 'wallet'], ['#/invest', 'পরিচালকদের বিনিয়োগ', 'trend'], ['#/attendance', 'হাজিরা', 'check'], ['#/calendar', 'ক্যালেন্ডার ও রুটিন', 'cal'], ['#/teachers', 'শিক্ষক ও বেতন', 'teacher'], ['#/exams', 'পরীক্ষা ও রেজাল্ট', 'pen'], ['#/materials', 'পড়ার উপকরণ', 'book'], ['#/board', 'ক্লাসে দেখানোর বোর্ড', 'teacher'], ['#/mocks', 'মক টেস্ট', 'quiz'], ['#/japan', 'জাপান আবেদন', 'plane'], ['#/reports', 'রিপোর্ট', 'chart'], ['#/audit', 'কাজের রেকর্ড', 'log'], ['#/people', 'স্টাফ ও শিক্ষক', 'key'], ['#/settings', 'সেটিংস', 'gear']];
 // menu sections — each page sits in one, and the page header shows "section › page"
-const NAV_GROUPS = [['প্রতিদিনের কাজ', ['#/scan', '#/', '#/alerts', '#/attendance', '#/calendar', '#/weekly']], ['ছাত্র ও ভর্তি', ['#/students', '#/docinbox', '#/requests', '#/leads', '#/pending', '#/japan']], ['পড়াশোনা', ['#/board', '#/tnotes', '#/exams', '#/examregs', '#/homework', '#/questions', '#/feedback', '#/materials', '#/mocks', '#/notices']], ['টাকা-পয়সা', ['#/payments', '#/proofs', '#/cash', '#/expenses', '#/invest', '#/teachers', '#/reports']], ['প্রশাসন', ['#/people', '#/audit', '#/settings']]];
+const NAV_GROUPS = [['প্রতিদিনের কাজ', ['#/scan', '#/', '#/alerts', '#/attendance', '#/calendar', '#/leave', '#/weekly']], ['ছাত্র ও ভর্তি', ['#/students', '#/docinbox', '#/requests', '#/leads', '#/pending', '#/japan']], ['পড়াশোনা', ['#/board', '#/tnotes', '#/exams', '#/examregs', '#/homework', '#/questions', '#/feedback', '#/materials', '#/mocks', '#/notices']], ['টাকা-পয়সা', ['#/payments', '#/proofs', '#/cash', '#/expenses', '#/invest', '#/teachers', '#/reports']], ['প্রশাসন', ['#/people', '#/audit', '#/settings']]];
 // the most-used pages sit in a bar across the top; everything else is in the side menu, folded by topic
 const TOP_NAV = ['#/', '#/attendance', '#/students', '#/payments', '#/alerts', '#/scan'];
 const SIDE_ICON = { 'প্রতিদিনের কাজ': 'cal', 'ছাত্র ও ভর্তি': 'users', 'পড়াশোনা': 'book', 'টাকা-পয়সা': 'money', 'প্রশাসন': 'gear' };
@@ -609,7 +609,7 @@ const navAllowed = (h) => isTeacher() ? teacherRoutes().includes(h.slice(2)) : (
 const WDAY_LONG = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
 function shell(active, inner) {
   const al = isTeacher() ? [] : computeAlerts(); const red = al.filter(a => a.level === 'red').length;
-  const item = (h) => { const n = NAV.find(x => x[0] === h); if (!n || !navAllowed(h)) return ''; const [, l, i] = n; return `<a href="${h}" class="${active === h ? 'on' : ''}" ${active === h ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[i]}</svg><span>${l}</span>${h === '#/alerts' && al.length ? `<span class="nb ${red ? 'red' : ''}">${al.length}</span>` : ''}</a>`; };
+  const item = (h) => { const n = NAV.find(x => x[0] === h); if (!n || !navAllowed(h)) return ''; const [, l, i] = n; return `<a href="${h}" class="${active === h ? 'on' : ''}" ${active === h ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[i]}</svg><span>${l}</span>${h === '#/alerts' && al.length ? `<span class="nb ${red ? 'red' : ''}">${al.length}</span>` : ''}${h === '#/leave' && lvPending() ? `<span class="nb red">${lvPending()}</span>` : ''}</a>`; };
   const svg = (i) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[i]}</svg>`;
   const top = TOP_NAV.filter(navAllowed).map(h => { const n = NAV.find(x => x[0] === h); return `<a href="${h}" class="${active === h ? 'on' : ''}" ${active === h ? 'aria-current="page"' : ''}>${svg(n[2])}<span>${h === '#/scan' ? 'আইডি / QR' : n[1]}</span>${h === '#/alerts' && al.length ? `<span class="nb ${red ? 'red' : ''}">${al.length}</span>` : ''}</a>`; }).join('');
   const open = navOpenGet();
@@ -740,6 +740,7 @@ function render() {
   if (p[0] === 'school') return viewSchool(p[1]);
   if (p[0] === 'reports') return viewReports();
   if (p[0] === 'board') return viewBoard(q);
+  if (p[0] === 'leave') return viewLeave(q);
   if (p[0] === 'invest') return isDirector() ? viewInvest(q) : mount('#/', ADMIN_ONLY_MSG);
   if (p[0] === 'materials') return viewMaterials(q);
   if (p[0] === 'notices') return viewNotices(q);
@@ -803,6 +804,7 @@ function needsYouItems() {
     per.forEach(sid => it.push({ ic: '📎', t: `${nm(sid)} কাগজ পাঠিয়েছে`, s: `${fresh.filter(d => d.student_id === sid).length}টি ফাইল দেখা বাকি`, go: '#/docinbox' }));
     S.inquiries.filter(l => ['new', 'contacted', 'trial'].includes(l.status) && l.next_follow_up && l.next_follow_up <= today).slice(0, 3).forEach(l => it.push({ ic: '📞', t: `${l.name}: ফলো-আপ`, s: l.next_follow_up < today ? `${fmtD(l.next_follow_up)} থেকে বাকি` : 'আজ ফোন করার দিন', go: '#/leads' }));
   }
+  if (isDirector()) (S.leave_requests || []).filter(x => x.status === 'pending' && x.profile_id !== S.profile.id).forEach(x => it.push({ ic: '🌿', t: `${x.name}: ছুটির আবেদন`, s: `${lvRange(x)} · ${lvDaysTxt(num(x.days) || lvDays(x))} · অনুমোদন বাকি`, go: '#/leave' }));
   (S.student_questions || []).filter(x => x.status === 'open').forEach(x => it.push({ ic: '💬', t: `${nm(x.student_id)} প্রশ্ন করেছে`, s: String(x.question || x.body || '').slice(0, 70), go: '#/questions' }));
   if (typeof window.officeNeeds === 'function') window.officeNeeds(it);
   const miss = missingAttendance(); if (miss.length) it.push({ ic: '✅', t: `${miss.length}টি ক্লাসের হাজিরা বাকি`, s: miss.slice(0, 2).map(x => `${fmtD(x.date)} ${x.level}`).join(' · '), go: `#/attendance?d=${miss[0].date}&l=${miss[0].level}&b=${miss[0].batch}`, warn: true });
@@ -3511,7 +3513,7 @@ async function viewInvest(q) {
   </div>
   ${people.length ? `<div class="card" style="margin-bottom:16px"><h2>কার কত অংশ</h2><div class="catbars">${people.map(p => `<div class="cb"><span>${esc(p.name)}</span><div class="bar"><i style="width:${total > 0 ? Math.max(0, Math.round(p.net * 100 / total)) : 0}%;background:var(--green)"></i></div><b>${tk(p.net)} <span class="muted small">(${total > 0 ? Math.round(p.net * 1000 / total) / 10 : 0}%)</span></b></div>`).join('')}</div>
     ${people.some(p => p.out) ? `<p class="small muted" style="margin:8px 0 0">${people.filter(p => p.out).map(p => `${esc(p.name)}: দিয়েছেন ${tk(p.inv)}, ফেরত নিয়েছেন ${tk(p.out)}`).join(' · ')}</p>` : ''}</div>` : ''}
-  <div class="tw">${rows.length ? `<table class="stack"><tr><th>তারিখ</th><th>পরিচালক</th><th>ধরন</th><th>বিবরণ</th><th>মাধ্যম</th><th class="num">পরিমাণ</th><th class="num">টাকায়</th><th></th></tr>${rows.map(r => `<tr><td data-l="তারিখ">${fmtD(r.invested_on)}</td><td data-l="পরিচালক"><b>${esc(r.investor_name)}</b></td><td data-l="ধরন">${r.kind === 'withdrawal' ? '<span class="badge red">ফেরত</span>' : '<span class="badge green">বিনিয়োগ</span>'}</td><td data-l="বিবরণ">${esc(r.note || '')}</td><td data-l="মাধ্যম">${esc(INV_METHOD[r.method] || r.method || '')}</td><td data-l="পরিমাণ" class="num">${cur(r)}</td><td data-l="টাকায়" class="num"><b>${sign(r) < 0 ? '−' : ''}${tk(r.amount_bdt)}</b></td><td><div class="row" style="gap:6px;justify-content:flex-end"><button class="btn sm ghost" data-ive="${esc(r.id)}">✏️ সম্পাদনা</button><button class="btn sm ghost" data-ivd="${esc(r.id)}">মুছুন</button></div></td></tr>`).join('')}</table>`
+  <div class="tw">${rows.length ? `<table class="stack"><tr><th>তারিখ</th><th>পরিচালক</th><th>ধরন</th><th>বিবরণ</th><th>মাধ্যম</th><th class="num">পরিমাণ</th><th class="num">টাকায়</th><th></th></tr>${rows.map(r => `<tr><td data-l="তারিখ">${fmtD(r.invested_on)}</td><td data-l="পরিচালক"><b>${esc(r.investor_name)}</b></td><td data-l="ধরন">${r.kind === 'withdrawal' ? badge('due', 'ফেরত') : badge('paid', 'বিনিয়োগ')}</td><td data-l="বিবরণ">${esc(r.note || '')}</td><td data-l="মাধ্যম">${esc(INV_METHOD[r.method] || r.method || '')}</td><td data-l="পরিমাণ" class="num">${cur(r)}</td><td data-l="টাকায়" class="num"><b>${sign(r) < 0 ? '−' : ''}${tk(r.amount_bdt)}</b></td><td><div class="row" style="gap:6px;justify-content:flex-end"><button class="btn sm ghost" data-ive="${esc(r.id)}">✏️ সম্পাদনা</button><button class="btn sm ghost" data-ivd="${esc(r.id)}">মুছুন</button></div></td></tr>`).join('')}</table>`
     : '<div class="card"><div class="empty">এখনো কোনো বিনিয়োগ লেখা হয়নি। "+ বিনিয়োগ যোগ" চাপুন — যেমন কে কবে কত টাকা দিলেন, বা জাপান থেকে কিছু কিনে দিলেন।</div></div>'}</div>
   ${INV.showLog ? `<div class="card" style="margin-top:16px"><h2>বদলের ইতিহাস</h2>${INV.log.length ? `<div class="tw"><table class="stack"><tr><th>কখন</th><th>কে</th><th>কী হলো</th><th>বিস্তারিত</th></tr>${INV.log.map(l => { const o = l.old_row || {}, n = l.new_row || {}; const what = l.op === 'INSERT' ? 'যোগ' : l.op === 'DELETE' ? 'মোছা' : 'বদল'; const d = l.op === 'UPDATE' ? `${esc(o.investor_name)} ${tk(o.amount_bdt)} → ${esc(n.investor_name)} ${tk(n.amount_bdt)}` : `${esc((n.investor_name || o.investor_name) || '')} ${tk(n.amount_bdt || o.amount_bdt)}`; return `<tr><td data-l="কখন">${esc(new Date(l.at).toLocaleString('bn-BD'))}</td><td data-l="কে">${esc(l.by_name || '')}</td><td data-l="কী হলো">${what}</td><td data-l="বিস্তারিত">${d}</td></tr>`; }).join('')}</table></div>` : '<div class="empty">কোনো রেকর্ড নেই</div>'}</div>` : ''}`, () => {
     $('#ivnew').onclick = () => investModal();
@@ -3520,6 +3522,115 @@ async function viewInvest(q) {
     $$('[data-ivd]').forEach(b => b.onclick = async () => { const r = INV.rows.find(x => x.id === b.dataset.ivd); if (!r || !(await confirmBox(`${r.investor_name}-এর ${tk(r.amount_bdt)} ${r.kind === 'withdrawal' ? 'ফেরত' : 'বিনিয়োগ'}-এর লেখাটা মুছে যাবে। (মোছার রেকর্ড ইতিহাসে থাকবে)`))) return;
       try { await API.remove('director_investments', r.id); toast('মুছে ফেলা হয়েছে'); await loadInvest(!!INV.showLog); render(); } catch (e) { toast(errMsg(e), true); } });
     $('#ivcsv').onclick = () => csvDownload('sakura-director-investments.csv', [['Date', 'Director', 'Type', 'Note', 'Method', 'Amount', 'Currency', 'Rate', 'BDT'], ...rows.map(r => [r.invested_on, r.investor_name, r.kind, r.note || '', r.method || '', r.amount, r.currency, r.rate || '', sign(r) * num(r.amount_bdt)]), [], ...people.map(p => ['', p.name, 'net', '', '', '', '', '', p.net]), ['', 'Total', '', '', '', '', '', '', total]]);
+  });
+}
+
+// ------------------------------------------------------------------ ছুটির আবেদন (v56) — everyone applies, only the directors (role 'admin') decide
+const LV_KIND = { casual: 'নৈমিত্তিক ছুটি', sick: 'অসুস্থতার ছুটি', emergency: 'জরুরি / পারিবারিক', annual: 'বার্ষিক ছুটি', other: 'অন্যান্য' };
+const LV_ST = { pending: ['অপেক্ষায়', 'trial'], approved: ['অনুমোদিত', 'paid'], rejected: ['নামঞ্জুর', 'due'], cancelled: ['বাতিল', 'dropped'] };
+const lvDays = (r) => r.half_day ? 0.5 : Math.round((new Date(r.to_date) - new Date(r.from_date)) / 864e5) + 1;
+const lvDaysTxt = (d) => d === 0.5 ? 'আধা দিন' : `${d} দিন`;
+const lvRange = (r) => r.half_day || r.from_date === r.to_date ? fmtD(r.from_date) + (r.half_day ? ' (আধা দিন)' : '') : `${fmtD(r.from_date)} — ${fmtD(r.to_date)}`;
+const lvBadge = (r) => { const [l, c] = LV_ST[r.status] || [r.status, '']; return badge(c, l); };
+const lvErr = (e) => { const m = errMsg(e); return /leave_locked/.test(m) ? 'এই আবেদনের সিদ্ধান্ত হয়ে গেছে — এখন আর বদলানো যায় না। দরকার হলে পরিচালককে বলুন।' : /only_directors_decide/.test(m) ? 'শুধু পরিচালক অনুমোদন করতে পারেন' : /not_own_leave/.test(m) ? 'নিজের ছুটি নিজে অনুমোদন করা যায় না — অন্য একজন পরিচালক করবেন' : /leave_requests|schema cache|does not exist/.test(m) ? 'ছুটির অংশটা চালু করতে ডাটাবেসে আপডেট (v56) লাগবে' : m; };
+const lvPending = () => isDirector() ? (S.leave_requests || []).filter(r => r.status === 'pending' && r.profile_id !== S.profile.id).length : 0;
+function leaveModal(ed) {
+  const v = ed || { kind: 'casual', from_date: todayISO(), to_date: todayISO(), half_day: false, reason: '', cover: '' };
+  openModal(`<h2>${ed ? 'আবেদন বদলান' : 'ছুটির আবেদন'}</h2><form class="form" id="lvf">
+    <label class="f">ছুটির ধরন<select name="kind">${Object.entries(LV_KIND).map(([k, l]) => `<option value="${k}" ${k === v.kind ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    <label class="f"><span>&nbsp;</span><span class="row" style="gap:8px;align-items:center;min-height:42px"><input type="checkbox" name="half_day" id="lvhalf" ${v.half_day ? 'checked' : ''} style="width:auto"> আধা দিনের ছুটি</span></label>
+    <label class="f">শুরু<input name="from_date" id="lvfrom" type="date" required value="${esc(v.from_date)}"></label>
+    <label class="f" id="lvtow">শেষ<input name="to_date" id="lvto" type="date" required value="${esc(v.to_date)}"></label>
+    <label class="f full">কারণ<textarea name="reason" rows="3" required placeholder="যেমন: জ্বর, ডাক্তারের কাছে যেতে হবে / পারিবারিক অনুষ্ঠান">${esc(v.reason || '')}</textarea></label>
+    <label class="f full">এই সময়ে ক্লাস বা কাজ কে দেখবেন<input name="cover" value="${esc(v.cover || '')}" placeholder="যেমন: সকালের N5 ক্লাস নেবেন রিয়াজ স্যার"></label>
+    <p class="full" style="margin:0"><b id="lvn"></b></p>
+    <p class="full small muted" style="margin:0">আবেদনটা পরিচালকের কাছে যাবে। অনুমোদন না হওয়া পর্যন্ত বদলানো বা বাতিল করা যায়।</p>
+    <div class="full row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="lvc">বাতিল</button><button class="btn" type="submit">${ed ? 'সংরক্ষণ করুন' : 'আবেদন পাঠান'}</button></div></form>`);
+  const upd = () => { const h = $('#lvhalf').checked; $('#lvtow').hidden = h; if (h || $('#lvto').value < $('#lvfrom').value) $('#lvto').value = $('#lvfrom').value; const d = { half_day: h, from_date: $('#lvfrom').value, to_date: $('#lvto').value }; $('#lvn').textContent = d.from_date ? 'মোট: ' + lvDaysTxt(lvDays(d)) : ''; };
+  ['#lvhalf', '#lvfrom', '#lvto'].forEach(k => { $(k).onchange = upd; $(k).oninput = upd; }); upd();
+  $('#lvc').onclick = closeModal;
+  $('#lvf').onsubmit = async (e) => {
+    e.preventDefault(); const d = formData(e.target); d.half_day = $('#lvhalf').checked; if (d.half_day) d.to_date = d.from_date;
+    if (!d.from_date || !d.to_date || d.to_date < d.from_date) return toast('তারিখ ঠিক করে দিন — শেষের তারিখ শুরুর আগে হতে পারে না', true);
+    d.reason = String(d.reason || '').trim(); if (!d.reason) return toast('ছুটির কারণ লিখুন', true);
+    d.days = lvDays(d);
+    if (!ed) Object.assign(d, { profile_id: S.profile.id, name: S.profile.name, role: S.profile.role, branch_id: myBranch() || null, status: 'pending' });   // the database fills these itself; set here for demo mode
+    const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true;
+    try { putLocal('leave_requests', ed ? await API.update('leave_requests', ed.id, d) : await API.insert('leave_requests', d));
+      closeModal(); toast(ed ? 'আবেদন বদলানো হয়েছে' : 'আবেদন পাঠানো হয়েছে — পরিচালক দেখে জানাবেন'); render(); }
+    catch (err) { toast(lvErr(err), true); btn.disabled = false; }
+  };
+}
+function leaveDecideModal(r, to) {
+  const ok = to === 'approved';
+  openModal(`<h2>${ok ? 'ছুটি অনুমোদন' : 'ছুটি নামঞ্জুর'}</h2><p><b>${esc(r.name)}</b> · ${esc(ROLE_NAME[r.role] || r.role || '')}<br>${esc(LV_KIND[r.kind] || r.kind)} · ${lvRange(r)} · ${lvDaysTxt(num(r.days) || lvDays(r))}</p><p class="small" style="white-space:pre-wrap">${esc(r.reason)}</p>
+    <form class="form" id="lvdf"><label class="f full">${ok ? 'মন্তব্য (ইচ্ছা হলে)' : 'কারণ (আবেদনকারী দেখতে পাবেন)'}<input name="decision_note" ${ok ? '' : 'required'} placeholder="${ok ? 'যেমন: সুস্থ হয়ে উঠুন' : 'যেমন: ঐ সপ্তাহে পরীক্ষা আছে, অন্য তারিখ দিন'}"></label>
+    <div class="full row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="lvdc">ফিরে যান</button><button class="btn ${ok ? '' : 'red'}" type="submit">${ok ? '✓ অনুমোদন করুন' : '✕ নামঞ্জুর করুন'}</button></div></form>`);
+  $('#lvdc').onclick = closeModal;
+  $('#lvdf').onsubmit = async (e) => { e.preventDefault(); const d = formData(e.target); const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true;
+    try { putLocal('leave_requests', await API.update('leave_requests', r.id, { status: to, decision_note: String(d.decision_note || '').trim(), ...(DEMO ? { decided_by: S.profile.id, decided_by_name: S.profile.name, decided_at: new Date().toISOString() } : {}) }));
+      closeModal(); toast(ok ? 'ছুটি অনুমোদন হয়েছে' : 'আবেদন নামঞ্জুর হয়েছে'); render(); }
+    catch (err) { toast(lvErr(err), true); btn.disabled = false; } };
+}
+function printLeave(r) {
+  const st = stFor(r.branch_id || null); const [sl] = LV_ST[r.status] || [r.status];
+  printWindow('Leave application', `<div style="border:1.5px solid #A3843A">${headHtml(st)}<div style="padding:22px 28px;font-size:14.5px;line-height:1.75">
+    <div style="display:flex;justify-content:space-between"><span>তারিখ: ${r.created_at ? fmtDT(r.created_at).slice(0, 10) : fmtD(todayISO())}</span><span style="font:700 11px 'Shippori Mincho B1';letter-spacing:3px;color:#A3843A">LEAVE APPLICATION</span></div>
+    <p style="margin:16px 0 0">বরাবর,<br>পরিচালক<br>${esc(st.institute_bn || 'সাকুরা ইনস্টিটিউট')}${st.branch_bn ? ', ' + esc(st.branch_bn) : ''}</p>
+    <p><b>বিষয়: ${esc(LV_KIND[r.kind] || 'ছুটি')}র জন্য আবেদন।</b></p>
+    <p>জনাব,<br>বিনীত নিবেদন এই যে, আমি ${esc(r.name || '')}, ${esc(ROLE_NAME[r.role] || '')}, আপনার প্রতিষ্ঠানে কর্মরত আছি। ${esc(String(r.reason || '').trim().replace(/[।.!]+$/, ''))}। এজন্য আমার ${r.half_day ? `${fmtD(r.from_date)} তারিখে আধা দিনের` : r.from_date === r.to_date ? `${fmtD(r.from_date)} তারিখে এক দিনের` : `${fmtD(r.from_date)} থেকে ${fmtD(r.to_date)} পর্যন্ত মোট ${lvDaysTxt(num(r.days) || lvDays(r))}`} ছুটি প্রয়োজন।${r.cover ? ` আমার অনুপস্থিতিতে ${esc(r.cover)}।` : ''}</p>
+    <p>অতএব, মহোদয়ের নিকট বিনীত প্রার্থনা, আমাকে উক্ত ছুটি মঞ্জুর করে বাধিত করবেন।</p>
+    <p style="margin-top:30px">বিনীত নিবেদক<br><span style="display:inline-block;border-top:1px dotted #8A7F6C;min-width:200px;margin-top:34px;padding-top:4px">${esc(r.name || '')}<br>${esc(ROLE_NAME[r.role] || '')}</span></p>
+    <div style="margin-top:22px;border:1px solid #E5DCC8;border-radius:6px;padding:10px 14px;font-size:13.5px;background:#FBF8F1"><b>অফিসের ব্যবহারের জন্য</b> — অবস্থা: <b>${esc(sl)}</b>${r.decided_by_name ? ` · ${esc(r.decided_by_name)}${r.decided_at ? ', ' + fmtDT(r.decided_at) : ''}` : ''}${r.decision_note ? `<br>মন্তব্য: ${esc(r.decision_note)}` : ''}
+    <div style="display:flex;justify-content:flex-end;margin-top:30px"><span style="border-top:1px dotted #8A7F6C;width:40%;padding-top:4px;text-align:center">পরিচালকের স্বাক্ষর</span></div></div></div></div>`);
+}
+function viewLeave(q) {
+  if (!S.leave_requests) S.leave_requests = [];
+  const dir = isDirector(); const me = S.profile.id; const today = todayISO(); const yr = q.get('y') || today.slice(0, 4);
+  const mine = (r) => r.profile_id === me;
+  const all = S.leave_requests.filter(r => dir || mine(r)).sort((a, b) => (b.from_date + (b.created_at || '')).localeCompare(a.from_date + (a.created_at || '')));
+  const pend = dir ? all.filter(r => r.status === 'pending' && !mine(r)) : [];
+  const off = all.filter(r => r.status === 'approved' && r.from_date <= today && r.to_date >= today);
+  const inYear = all.filter(r => r.from_date.slice(0, 4) === yr || r.to_date.slice(0, 4) === yr);
+  const per = {}; inYear.filter(r => r.status === 'approved').forEach(r => { const k = r.name || '—'; per[k] = per[k] || { role: r.role, d: 0, n: 0, kinds: {} }; const d = num(r.days) || lvDays(r); per[k].d += d; per[k].n++; per[k].kinds[r.kind] = (per[k].kinds[r.kind] || 0) + d; });
+  const years = [...new Set([today.slice(0, 4), ...all.map(r => r.from_date.slice(0, 4))])].sort().reverse();
+  const actions = (r) => { const b = [];
+    if (dir && !mine(r) && r.status === 'pending') b.push(`<button class="btn sm" data-lva="${r.id}">✓ অনুমোদন</button><button class="btn sm ghost" data-lvr="${r.id}">✕ নামঞ্জুর</button>`);
+    if (mine(r) && r.status === 'pending') b.push(`<button class="btn sm ghost" data-lve="${r.id}">✏️ বদলান</button>`);
+    if (mine(r) && (r.status === 'pending' || (r.status === 'approved' && r.from_date > today))) b.push(`<button class="btn sm ghost" data-lvx="${r.id}">বাতিল করুন</button>`);
+    if (dir && !mine(r) && (r.status === 'approved' || r.status === 'rejected')) b.push(`<button class="btn sm ghost" data-lvo="${r.id}" title="সিদ্ধান্ত ফিরিয়ে আবার অপেক্ষায় রাখুন">↺</button>`);
+    b.push(`<button class="btn sm ghost" data-lvp="${r.id}" title="দরখাস্ত প্রিন্ট">🖨️</button>`);
+    return `<div class="row" style="gap:6px;justify-content:flex-end">${b.join('')}</div>`; };
+  const card = (r) => `<div class="card" style="margin-bottom:10px"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px"><div style="min-width:0">
+      <b style="font-size:16px">${esc(r.name)}</b> <span class="small muted">· ${esc(ROLE_NAME[r.role] || r.role || '')}${multiBranch() && r.branch_id ? ' · ' + esc(branchName(r.branch_id)) : ''}</span>
+      <div style="margin-top:2px">${esc(LV_KIND[r.kind] || r.kind)} · <b>${lvRange(r)}</b> · ${lvDaysTxt(num(r.days) || lvDays(r))}</div>
+      <div class="small" style="margin-top:4px;white-space:pre-wrap">${esc(r.reason)}</div>${r.cover ? `<div class="small muted" style="margin-top:2px">দায়িত্বে: ${esc(r.cover)}</div>` : ''}
+      <div class="small muted" style="margin-top:2px">আবেদন: ${fmtDT(r.created_at)}</div></div>${actions(r)}</div></div>`;
+  mount('#/leave', `
+  <div class="top"><div><h1>ছুটির আবেদন</h1><p>${dir ? 'সব শিক্ষক ও স্টাফের ছুটির আবেদন — এখান থেকেই অনুমোদন করুন' : 'আপনার আবেদন সরাসরি পরিচালকের কাছে যায়; সিদ্ধান্ত এখানেই দেখবেন'}</p></div>
+    <div class="row">${dir && all.length ? '<button class="btn ghost" id="lvcsv">CSV ডাউনলোড</button>' : ''}<button class="btn" id="lvnew">+ ছুটির আবেদন</button></div></div>
+  ${dir ? `<div class="grid g3" style="margin-bottom:16px">
+    <div class="card stat ${pend.length ? 'red' : ''}"><div class="l">অনুমোদনের অপেক্ষায়</div><div class="v">${pend.length}</div><div class="s">${pend.length ? 'নিচে দেখে সিদ্ধান্ত দিন' : 'কোনো আবেদন বাকি নেই'}</div></div>
+    <div class="card stat"><div class="l">আজ ছুটিতে</div><div class="v">${off.length}</div><div class="s">${off.length ? off.map(r => esc(r.name)).join(', ') : 'সবাই কাজে আছেন'}</div></div>
+    <div class="card stat green"><div class="l">${yr} সালে অনুমোদিত ছুটি</div><div class="v">${Object.values(per).reduce((a, p) => a + p.d, 0)} দিন</div><div class="s">${Object.keys(per).length} জন</div></div></div>` : off.some(mine) ? '<div class="card" style="margin-bottom:16px">🌿 আপনি আজ ছুটিতে আছেন।</div>' : ''}
+  ${pend.length ? `<h2 style="margin:4px 0 10px">অপেক্ষায় আছে</h2>${pend.map(card).join('')}` : ''}
+  ${dir && Object.keys(per).length ? `<div class="card" style="margin:6px 0 16px"><h2>${yr} সালে কে কত দিন ছুটি নিলেন</h2><div class="tw"><table class="stack"><tr><th>নাম</th><th>পদ</th><th class="num">মোট দিন</th><th>ধরন অনুযায়ী</th></tr>${Object.entries(per).sort((a, b) => b[1].d - a[1].d).map(([n, p]) => `<tr><td data-l="নাম"><b>${esc(n)}</b></td><td data-l="পদ">${esc(ROLE_NAME[p.role] || p.role || '')}</td><td class="num" data-l="মোট দিন"><b>${p.d}</b></td><td data-l="ধরন" class="small">${Object.entries(p.kinds).map(([k, d]) => `${esc(LV_KIND[k] || k)} ${d}`).join(' · ')}</td></tr>`).join('')}</table></div></div>` : ''}
+  <div class="row" style="justify-content:space-between;align-items:center;margin:6px 0 10px"><h2 style="margin:0">${dir ? 'সব আবেদন' : 'আমার আবেদন'}</h2>${years.length > 1 ? `<select id="lvyr">${years.map(y => `<option ${y === yr ? 'selected' : ''}>${y}</option>`).join('')}</select>` : ''}</div>
+  <div class="tw">${inYear.length ? `<table class="stack"><tr>${dir ? '<th>নাম</th>' : ''}<th>ধরন</th><th>তারিখ</th><th class="num">দিন</th><th>অবস্থা</th><th></th></tr>${inYear.map(r => `<tr>${dir ? `<td data-l="নাম"><b>${esc(r.name)}</b><div class="small muted">${esc(ROLE_NAME[r.role] || '')}</div></td>` : ''}<td data-l="ধরন">${esc(LV_KIND[r.kind] || r.kind)}<div class="small muted" style="max-width:320px;white-space:normal">${esc(String(r.reason || '').slice(0, 90))}</div></td><td data-l="তারিখ">${lvRange(r)}</td><td class="num" data-l="দিন">${num(r.days) || lvDays(r)}</td><td data-l="অবস্থা">${lvBadge(r)}${r.decided_by_name ? `<div class="small muted">${esc(r.decided_by_name)}</div>` : ''}${r.decision_note ? `<div class="small" style="max-width:260px;white-space:normal">“${esc(r.decision_note)}”</div>` : ''}</td><td>${actions(r)}</td></tr>`).join('')}</table>`
+    : `<div class="card"><div class="empty">${yr} সালে কোনো ছুটির আবেদন নেই। ছুটি লাগলে "+ ছুটির আবেদন" চাপুন — তারিখ, কারণ আর আপনার ক্লাস কে নেবেন লিখে পাঠান।</div></div>`}</div>`,
+  () => {
+    const find = (id) => S.leave_requests.find(x => x.id === id);
+    $('#lvnew').onclick = () => leaveModal();
+    const ys = $('#lvyr'); if (ys) ys.onchange = () => { location.hash = '#/leave?y=' + ys.value; };
+    $$('[data-lva]').forEach(b => b.onclick = () => leaveDecideModal(find(b.dataset.lva), 'approved'));
+    $$('[data-lvr]').forEach(b => b.onclick = () => leaveDecideModal(find(b.dataset.lvr), 'rejected'));
+    $$('[data-lve]').forEach(b => b.onclick = () => leaveModal(find(b.dataset.lve)));
+    $$('[data-lvp]').forEach(b => b.onclick = () => printLeave(find(b.dataset.lvp)));
+    $$('[data-lvx]').forEach(b => b.onclick = async () => { const r = find(b.dataset.lvx); if (!(await confirmBox(`${lvRange(r)} তারিখের ছুটির আবেদনটা বাতিল হবে।`, 'হ্যাঁ, বাতিল করুন'))) return;
+      try { putLocal('leave_requests', await API.update('leave_requests', r.id, { status: 'cancelled' })); toast('আবেদন বাতিল হয়েছে'); render(); } catch (e) { toast(lvErr(e), true); } });
+    $$('[data-lvo]').forEach(b => b.onclick = async () => { const r = find(b.dataset.lvo); if (!(await confirmBox(`${r.name}-এর আবেদনের সিদ্ধান্ত ফিরিয়ে আবার "অপেক্ষায়" রাখা হবে।`, 'হ্যাঁ, ফিরিয়ে নিন'))) return;
+      try { putLocal('leave_requests', await API.update('leave_requests', r.id, { status: 'pending', ...(DEMO ? { decided_by: null, decided_by_name: null, decided_at: null } : {}) })); toast('আবার অপেক্ষায় রাখা হয়েছে'); render(); } catch (e) { toast(lvErr(e), true); } });
+    const c = $('#lvcsv'); if (c) c.onclick = () => csvDownload('sakura-leave.csv', [['Name', 'Role', 'Type', 'From', 'To', 'Days', 'Reason', 'Cover', 'Status', 'Decided by', 'Note', 'Applied'], ...all.map(r => [r.name, ROLE_NAME[r.role] || r.role, LV_KIND[r.kind] || r.kind, r.from_date, r.to_date, num(r.days) || lvDays(r), r.reason, r.cover || '', (LV_ST[r.status] || [r.status])[0], r.decided_by_name || '', r.decision_note || '', r.created_at || ''])]);
   });
 }
 
