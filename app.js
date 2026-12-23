@@ -804,7 +804,7 @@ function needsYouItems() {
     per.forEach(sid => it.push({ ic: '📎', t: `${nm(sid)} কাগজ পাঠিয়েছে`, s: `${fresh.filter(d => d.student_id === sid).length}টি ফাইল দেখা বাকি`, go: '#/docinbox' }));
     S.inquiries.filter(l => ['new', 'contacted', 'trial'].includes(l.status) && l.next_follow_up && l.next_follow_up <= today).slice(0, 3).forEach(l => it.push({ ic: '📞', t: `${l.name}: ফলো-আপ`, s: l.next_follow_up < today ? `${fmtD(l.next_follow_up)} থেকে বাকি` : 'আজ ফোন করার দিন', go: '#/leads' }));
   }
-  if (isDirector()) (S.leave_requests || []).filter(x => x.status === 'pending' && x.profile_id !== S.profile.id).forEach(x => it.push({ ic: '🌿', t: `${x.name}: ছুটির আবেদন`, s: `${lvRange(x)} · ${lvDaysTxt(num(x.days) || lvDays(x))} · অনুমোদন বাকি`, go: '#/leave' }));
+  if (isDirector()) (S.leave_requests || []).filter(x => x.status === 'pending' && x.profile_id !== S.profile.id).forEach(x => it.push({ ic: '🌿', t: `${x.name}: ${LVEN() ? 'leave application' : 'ছুটির আবেদন'}`, s: `${lvRange(x)} · ${lvDaysTxt(num(x.days) || lvDays(x))} · ${LVEN() ? 'waiting for approval' : 'অনুমোদন বাকি'}`, go: '#/leave' }));
   (S.student_questions || []).filter(x => x.status === 'open').forEach(x => it.push({ ic: '💬', t: `${nm(x.student_id)} প্রশ্ন করেছে`, s: String(x.question || x.body || '').slice(0, 70), go: '#/questions' }));
   if (typeof window.officeNeeds === 'function') window.officeNeeds(it);
   const miss = missingAttendance(); if (miss.length) it.push({ ic: '✅', t: `${miss.length}টি ক্লাসের হাজিরা বাকি`, s: miss.slice(0, 2).map(x => `${fmtD(x.date)} ${x.level}`).join(' · '), go: `#/attendance?d=${miss[0].date}&l=${miss[0].level}&b=${miss[0].batch}`, warn: true });
@@ -1918,8 +1918,8 @@ function viewTnotes(lv, id) {
       <p class="tngb">${fx(g.bn)}</p>${g.ex.length ? `<div class="tnex">${g.ex.map(e => `<div><button class="tnsay" type="button" data-tsay="${esc(e[0])}" aria-label="শুনুন" title="শুনুন">🔊</button><span class="jp">${fx(e[0])}</span><small>${esc(e[1] || '')}</small></div>`).join('')}</div>` : ''}
       <div class="tntip"><div><b>⚠️ ছাত্রদের সাধারণ ভুল</b><p>${fx(g.err)}</p></div><div><b>🧑‍🏫 কীভাবে পড়াবেন</b><p>${fx(g.how)}</p></div></div></div>`).join('')}</div>` : ''}
     ${classes}<p class="small muted" style="text-align:center;margin:14px 0 4px">${VOICE_CREDIT}</p>`;
-  mount('#/tnotes', `<div class="top"><div><h1>শিক্ষকের নোট</h1><p>さくら日本語 ${lv} বই · ${TN_BN(L.length)}টি পাঠ · মোট ${TN_BN(all)}টি ক্লাস (${TN_BN(all * 2)} ঘণ্টা) · প্রতি ক্লাস ১২০ মিনিট</p></div><div class="row"><div class="tntabs">${tabs}</div><button class="btn ghost" id="tnprint">🖨 এই পাঠ প্রিন্ট</button><button class="btn ghost" id="tnprintall">🖨 পুরো ${lv} নোট প্রিন্ট</button></div></div>
-  <div class="tngrid"><nav class="card tnlist" aria-label="পাঠের তালিকা">${list}</nav><div class="tnbody">${body}</div></div>`, () => {
+  mount('#/tnotes', `<div class="top"><div><h1>শিক্ষকের নোট</h1><p>${window.SK_LANG === 'en' ? `さくら日本語 ${lv} book · ${L.length} lessons · ${all} classes in all (${all * 2} hours) · 120 minutes per class` : `さくら日本語 ${lv} বই · ${TN_BN(L.length)}টি পাঠ · মোট ${TN_BN(all)}টি ক্লাস (${TN_BN(all * 2)} ঘণ্টা) · প্রতি ক্লাস ১২০ মিনিট`}</p></div><div class="row"><div class="tntabs">${tabs}</div><button class="btn ghost" id="tnprint">🖨 এই পাঠ প্রিন্ট</button><button class="btn ghost" id="tnprintall">${window.SK_LANG === 'en' ? `🖨 Print all ${lv} notes` : `🖨 পুরো ${lv} নোট প্রিন্ট`}</button></div></div>
+  ${window.SK_LANG === 'en' ? '<div class="card" style="margin-bottom:12px">The lesson notes are written in Bangla for our teachers, so they stay in Bangla on the English screen.</div>' : ''}<div class="tngrid" data-noi18n><nav class="card tnlist" aria-label="পাঠের তালিকা">${list}</nav><div class="tnbody">${body}</div></div>`, () => {
     $('#tnprint').onclick = () => printWindow('Teacher notes ' + lv + ' ' + u.no, headHtml() + tnLessonPrint(u, lv));
     $('#tnprintall').onclick = () => printWindow('Teacher notes ' + lv, headHtml() + `<div style="padding:30px 4px"><h1 style="font:800 26px 'Shippori Mincho B1',serif;margin:0">শিক্ষকের নোট · さくら日本語 ${lv}</h1><p>${TN_BN(L.length)}টি পাঠ · মোট ${TN_BN(all)}টি ক্লাস (${TN_BN(all * 2)} ঘণ্টা) · প্রতি ক্লাস ১২০ মিনিট</p><ol style="columns:2;line-height:2">${L.map(x => `<li>${fx(x.title)} <small>(${esc(x.titleBn)})</small></li>`).join('')}</ol></div>` + L.map(x => `<div style="break-before:page">${tnLessonPrint(x, lv)}</div>`).join(''));
     $$('[data-tsay]').forEach(b => b.onclick = () => sayJa(b.dataset.tsay));
@@ -3507,7 +3507,7 @@ async function viewInvest(q) {
   <div class="top"><div><h1>পরিচালকদের বিনিয়োগ</h1><p>🔒 কোন পরিচালক কত টাকা দিলেন — এই পাতা শুধু পরিচালকরা দেখতে পান</p></div>
     <div class="row"><button class="btn ghost" id="ivcsv">CSV ডাউনলোড</button><button class="btn ghost" id="ivlog">${INV.showLog ? 'ইতিহাস লুকান' : 'বদলের ইতিহাস'}</button><button class="btn" id="ivnew">+ বিনিয়োগ যোগ</button></div></div>
   <div class="grid g3" style="margin-bottom:16px">
-    <div class="card stat green"><div class="l">মোট বিনিয়োগ (নিট)</div><div class="v">${tk(total)}</div><div class="s">${people.length} জন · ${rows.length}টি লেনদেন</div></div>
+    <div class="card stat green"><div class="l">মোট বিনিয়োগ (নিট)</div><div class="v">${tk(total)}</div><div class="s">${window.SK_LANG === 'en' ? `${people.length} ${people.length === 1 ? 'person' : 'people'} · ${rows.length} ${rows.length === 1 ? 'entry' : 'entries'}` : `${people.length} জন · ${rows.length}টি লেনদেন`}</div></div>
     <div class="card stat red"><div class="l">এখন পর্যন্ত মোট খরচ</div><div class="v">${tk(spentAll)}</div><div class="s">খরচ ও লাভ পাতার সব খরচ</div></div>
     <div class="card stat"><div class="l">বিনিয়োগ − খরচ</div><div class="v">${tk(total - spentAll)}</div><div class="s">কোর্স ফির আয় এখানে ধরা হয়নি</div></div>
   </div>
@@ -3528,9 +3528,10 @@ async function viewInvest(q) {
 // ------------------------------------------------------------------ ছুটির আবেদন (v56) — everyone applies, only the directors (role 'admin') decide
 const LV_KIND = { casual: 'নৈমিত্তিক ছুটি', sick: 'অসুস্থতার ছুটি', emergency: 'জরুরি / পারিবারিক', annual: 'বার্ষিক ছুটি', other: 'অন্যান্য' };
 const LV_ST = { pending: ['অপেক্ষায়', 'trial'], approved: ['অনুমোদিত', 'paid'], rejected: ['নামঞ্জুর', 'due'], cancelled: ['বাতিল', 'dropped'] };
+const LVEN = () => window.SK_LANG === 'en';   // the English screen: numbers + units are built here, fixed labels come from i18n-en.js
 const lvDays = (r) => r.half_day ? 0.5 : Math.round((new Date(r.to_date) - new Date(r.from_date)) / 864e5) + 1;
-const lvDaysTxt = (d) => d === 0.5 ? 'আধা দিন' : `${d} দিন`;
-const lvRange = (r) => r.half_day || r.from_date === r.to_date ? fmtD(r.from_date) + (r.half_day ? ' (আধা দিন)' : '') : `${fmtD(r.from_date)} — ${fmtD(r.to_date)}`;
+const lvDaysTxt = (d) => LVEN() ? (d === 0.5 ? 'half day' : `${d} day${d === 1 ? '' : 's'}`) : d === 0.5 ? 'আধা দিন' : `${d} দিন`;
+const lvRange = (r) => r.half_day || r.from_date === r.to_date ? fmtD(r.from_date) + (r.half_day ? (LVEN() ? ' (half day)' : ' (আধা দিন)') : '') : `${fmtD(r.from_date)} — ${fmtD(r.to_date)}`;
 const lvBadge = (r) => { const [l, c] = LV_ST[r.status] || [r.status, '']; return badge(c, l); };
 const lvErr = (e) => { const m = errMsg(e); return /leave_locked/.test(m) ? 'এই আবেদনের সিদ্ধান্ত হয়ে গেছে — এখন আর বদলানো যায় না। দরকার হলে পরিচালককে বলুন।' : /only_directors_decide/.test(m) ? 'শুধু পরিচালক অনুমোদন করতে পারেন' : /not_own_leave/.test(m) ? 'নিজের ছুটি নিজে অনুমোদন করা যায় না — অন্য একজন পরিচালক করবেন' : /leave_requests|schema cache|does not exist/.test(m) ? 'ছুটির অংশটা চালু করতে ডাটাবেসে আপডেট (v56) লাগবে' : m; };
 const lvPending = () => isDirector() ? (S.leave_requests || []).filter(r => r.status === 'pending' && r.profile_id !== S.profile.id).length : 0;
@@ -3546,7 +3547,7 @@ function leaveModal(ed) {
     <p class="full" style="margin:0"><b id="lvn"></b></p>
     <p class="full small muted" style="margin:0">আবেদনটা পরিচালকের কাছে যাবে। অনুমোদন না হওয়া পর্যন্ত বদলানো বা বাতিল করা যায়।</p>
     <div class="full row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="lvc">বাতিল</button><button class="btn" type="submit">${ed ? 'সংরক্ষণ করুন' : 'আবেদন পাঠান'}</button></div></form>`);
-  const upd = () => { const h = $('#lvhalf').checked; $('#lvtow').hidden = h; if (h || $('#lvto').value < $('#lvfrom').value) $('#lvto').value = $('#lvfrom').value; const d = { half_day: h, from_date: $('#lvfrom').value, to_date: $('#lvto').value }; $('#lvn').textContent = d.from_date ? 'মোট: ' + lvDaysTxt(lvDays(d)) : ''; };
+  const upd = () => { const h = $('#lvhalf').checked; $('#lvtow').hidden = h; if (h || $('#lvto').value < $('#lvfrom').value) $('#lvto').value = $('#lvfrom').value; const d = { half_day: h, from_date: $('#lvfrom').value, to_date: $('#lvto').value }; $('#lvn').textContent = d.from_date ? (LVEN() ? 'Total: ' : 'মোট: ') + lvDaysTxt(lvDays(d)) : ''; };
   ['#lvhalf', '#lvfrom', '#lvto'].forEach(k => { $(k).onchange = upd; $(k).oninput = upd; }); upd();
   $('#lvc').onclick = closeModal;
   $('#lvf').onsubmit = async (e) => {
@@ -3574,6 +3575,19 @@ function leaveDecideModal(r, to) {
 }
 function printLeave(r) {
   const st = stFor(r.branch_id || null); const [sl] = LV_ST[r.status] || [r.status];
+  if (LVEN()) {
+    const KEN = { casual: 'Casual leave', sick: 'Sick leave', emergency: 'Emergency / family leave', annual: 'Annual leave', other: 'Leave' }, REN = { admin: 'Director', deputy: 'Deputy Director', partner: 'Branch Partner', manager: 'Manager', staff: 'Office Staff', head_teacher: 'Head Teacher', teacher: 'Teacher' }, SEN = { pending: 'Waiting', approved: 'Approved', rejected: 'Not approved', cancelled: 'Cancelled' };
+    const when = r.half_day ? `half a day on ${fmtD(r.from_date)}` : r.from_date === r.to_date ? `one day on ${fmtD(r.from_date)}` : `${lvDaysTxt(num(r.days) || lvDays(r))}, from ${fmtD(r.from_date)} to ${fmtD(r.to_date)}`;
+    return printWindow('Leave application', `<div data-noi18n style="border:1.5px solid #A3843A">${headHtml(st)}<div style="padding:22px 28px;font-size:14.5px;line-height:1.75">
+    <div style="display:flex;justify-content:space-between"><span>Date: ${r.created_at ? fmtDT(r.created_at).slice(0, 10) : fmtD(todayISO())}</span><span style="font:700 11px 'Shippori Mincho B1';letter-spacing:3px;color:#A3843A">LEAVE APPLICATION</span></div>
+    <p style="margin:16px 0 0">To<br>The Director<br>${esc(st.institute_en || 'Sakura Institute')}${st.branch_en ? ', ' + esc(st.branch_en) : ''}</p>
+    <p><b>Subject: Application for ${esc((KEN[r.kind] || 'leave').toLowerCase())}</b></p>
+    <p>Dear Sir / Madam,<br>I, ${esc(r.name || '')}, ${esc(REN[r.role] || '')} at your institute, request ${when}. Reason: ${esc(String(r.reason || '').trim())}${/[.!?]$/.test(String(r.reason || '').trim()) ? '' : '.'}${r.cover ? ` While I am away: ${esc(r.cover)}.` : ''}</p>
+    <p>I would be grateful if you would kindly grant this leave.</p>
+    <p style="margin-top:30px">Yours faithfully<br><span style="display:inline-block;border-top:1px dotted #8A7F6C;min-width:200px;margin-top:34px;padding-top:4px">${esc(r.name || '')}<br>${esc(REN[r.role] || '')}</span></p>
+    <div style="margin-top:22px;border:1px solid #E5DCC8;border-radius:6px;padding:10px 14px;font-size:13.5px;background:#FBF8F1"><b>For office use</b> — Status: <b>${esc(SEN[r.status] || r.status)}</b>${r.decided_by_name ? ` · ${esc(r.decided_by_name)}${r.decided_at ? ', ' + fmtDT(r.decided_at) : ''}` : ''}${r.decision_note ? `<br>Note: ${esc(r.decision_note)}` : ''}
+    <div style="display:flex;justify-content:flex-end;margin-top:30px"><span style="border-top:1px dotted #8A7F6C;width:40%;padding-top:4px;text-align:center">Director's signature</span></div></div></div></div>`);
+  }
   printWindow('Leave application', `<div style="border:1.5px solid #A3843A">${headHtml(st)}<div style="padding:22px 28px;font-size:14.5px;line-height:1.75">
     <div style="display:flex;justify-content:space-between"><span>তারিখ: ${r.created_at ? fmtDT(r.created_at).slice(0, 10) : fmtD(todayISO())}</span><span style="font:700 11px 'Shippori Mincho B1';letter-spacing:3px;color:#A3843A">LEAVE APPLICATION</span></div>
     <p style="margin:16px 0 0">বরাবর,<br>পরিচালক<br>${esc(st.institute_bn || 'সাকুরা ইনস্টিটিউট')}${st.branch_bn ? ', ' + esc(st.branch_bn) : ''}</p>
@@ -3597,27 +3611,27 @@ function viewLeave(q) {
   const actions = (r) => { const b = [];
     if (dir && !mine(r) && r.status === 'pending') b.push(`<button class="btn sm" data-lva="${r.id}">✓ অনুমোদন</button><button class="btn sm ghost" data-lvr="${r.id}">✕ নামঞ্জুর</button>`);
     if (mine(r) && r.status === 'pending') b.push(`<button class="btn sm ghost" data-lve="${r.id}">✏️ বদলান</button>`);
-    if (mine(r) && (r.status === 'pending' || (r.status === 'approved' && r.from_date > today))) b.push(`<button class="btn sm ghost" data-lvx="${r.id}">বাতিল করুন</button>`);
+    if (mine(r) && (r.status === 'pending' || (r.status === 'approved' && r.from_date > today))) b.push(`<button class="btn sm ghost" data-lvx="${r.id}">আবেদন বাতিল</button>`);
     if (dir && !mine(r) && (r.status === 'approved' || r.status === 'rejected')) b.push(`<button class="btn sm ghost" data-lvo="${r.id}" title="সিদ্ধান্ত ফিরিয়ে আবার অপেক্ষায় রাখুন">↺</button>`);
     b.push(`<button class="btn sm ghost" data-lvp="${r.id}" title="দরখাস্ত প্রিন্ট">🖨️</button>`);
     return `<div class="row" style="gap:6px;justify-content:flex-end">${b.join('')}</div>`; };
   const card = (r) => `<div class="card" style="margin-bottom:10px"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px"><div style="min-width:0">
       <b style="font-size:16px">${esc(r.name)}</b> <span class="small muted">· ${esc(ROLE_NAME[r.role] || r.role || '')}${multiBranch() && r.branch_id ? ' · ' + esc(branchName(r.branch_id)) : ''}</span>
       <div style="margin-top:2px">${esc(LV_KIND[r.kind] || r.kind)} · <b>${lvRange(r)}</b> · ${lvDaysTxt(num(r.days) || lvDays(r))}</div>
-      <div class="small" style="margin-top:4px;white-space:pre-wrap">${esc(r.reason)}</div>${r.cover ? `<div class="small muted" style="margin-top:2px">দায়িত্বে: ${esc(r.cover)}</div>` : ''}
-      <div class="small muted" style="margin-top:2px">আবেদন: ${fmtDT(r.created_at)}</div></div>${actions(r)}</div></div>`;
+      <div class="small" style="margin-top:4px;white-space:pre-wrap">${esc(r.reason)}</div>${r.cover ? `<div class="small muted" style="margin-top:2px">${LVEN() ? 'Cover' : 'দায়িত্বে'}: ${esc(r.cover)}</div>` : ''}
+      <div class="small muted" style="margin-top:2px">${LVEN() ? 'Applied' : 'আবেদন'}: ${fmtDT(r.created_at)}</div></div>${actions(r)}</div></div>`;
   mount('#/leave', `
   <div class="top"><div><h1>ছুটির আবেদন</h1><p>${dir ? 'সব শিক্ষক ও স্টাফের ছুটির আবেদন — এখান থেকেই অনুমোদন করুন' : 'আপনার আবেদন সরাসরি পরিচালকের কাছে যায়; সিদ্ধান্ত এখানেই দেখবেন'}</p></div>
     <div class="row">${dir && all.length ? '<button class="btn ghost" id="lvcsv">CSV ডাউনলোড</button>' : ''}<button class="btn" id="lvnew">+ ছুটির আবেদন</button></div></div>
   ${dir ? `<div class="grid g3" style="margin-bottom:16px">
     <div class="card stat ${pend.length ? 'red' : ''}"><div class="l">অনুমোদনের অপেক্ষায়</div><div class="v">${pend.length}</div><div class="s">${pend.length ? 'নিচে দেখে সিদ্ধান্ত দিন' : 'কোনো আবেদন বাকি নেই'}</div></div>
     <div class="card stat"><div class="l">আজ ছুটিতে</div><div class="v">${off.length}</div><div class="s">${off.length ? off.map(r => esc(r.name)).join(', ') : 'সবাই কাজে আছেন'}</div></div>
-    <div class="card stat green"><div class="l">${yr} সালে অনুমোদিত ছুটি</div><div class="v">${Object.values(per).reduce((a, p) => a + p.d, 0)} দিন</div><div class="s">${Object.keys(per).length} জন</div></div></div>` : off.some(mine) ? '<div class="card" style="margin-bottom:16px">🌿 আপনি আজ ছুটিতে আছেন।</div>' : ''}
+    <div class="card stat green"><div class="l">${LVEN() ? `Leave approved in ${yr}` : `${yr} সালে অনুমোদিত ছুটি`}</div><div class="v">${lvDaysTxt(Object.values(per).reduce((a, p) => a + p.d, 0)).replace('half day', '0.5 days')}</div><div class="s">${Object.keys(per).length} ${LVEN() ? (Object.keys(per).length === 1 ? 'person' : 'people') : 'জন'}</div></div></div>` : off.some(mine) ? '<div class="card" style="margin-bottom:16px">🌿 আপনি আজ ছুটিতে আছেন।</div>' : ''}
   ${pend.length ? `<h2 style="margin:4px 0 10px">অপেক্ষায় আছে</h2>${pend.map(card).join('')}` : ''}
-  ${dir && Object.keys(per).length ? `<div class="card" style="margin:6px 0 16px"><h2>${yr} সালে কে কত দিন ছুটি নিলেন</h2><div class="tw"><table class="stack"><tr><th>নাম</th><th>পদ</th><th class="num">মোট দিন</th><th>ধরন অনুযায়ী</th></tr>${Object.entries(per).sort((a, b) => b[1].d - a[1].d).map(([n, p]) => `<tr><td data-l="নাম"><b>${esc(n)}</b></td><td data-l="পদ">${esc(ROLE_NAME[p.role] || p.role || '')}</td><td class="num" data-l="মোট দিন"><b>${p.d}</b></td><td data-l="ধরন" class="small">${Object.entries(p.kinds).map(([k, d]) => `${esc(LV_KIND[k] || k)} ${d}`).join(' · ')}</td></tr>`).join('')}</table></div></div>` : ''}
+  ${dir && Object.keys(per).length ? `<div class="card" style="margin:6px 0 16px"><h2>${LVEN() ? `Days off in ${yr}, person by person` : `${yr} সালে কে কত দিন ছুটি নিলেন`}</h2><div class="tw"><table class="stack"><tr><th>নাম</th><th>পদ</th><th class="num">মোট দিন</th><th>ধরন অনুযায়ী</th></tr>${Object.entries(per).sort((a, b) => b[1].d - a[1].d).map(([n, p]) => `<tr><td data-l="নাম"><b>${esc(n)}</b></td><td data-l="পদ">${esc(ROLE_NAME[p.role] || p.role || '')}</td><td class="num" data-l="মোট দিন"><b>${p.d}</b></td><td data-l="ধরন" class="small">${Object.entries(p.kinds).map(([k, d]) => `${esc(LV_KIND[k] || k)} ${d}`).join(' · ')}</td></tr>`).join('')}</table></div></div>` : ''}
   <div class="row" style="justify-content:space-between;align-items:center;margin:6px 0 10px"><h2 style="margin:0">${dir ? 'সব আবেদন' : 'আমার আবেদন'}</h2>${years.length > 1 ? `<select id="lvyr">${years.map(y => `<option ${y === yr ? 'selected' : ''}>${y}</option>`).join('')}</select>` : ''}</div>
   <div class="tw">${inYear.length ? `<table class="stack"><tr>${dir ? '<th>নাম</th>' : ''}<th>ধরন</th><th>তারিখ</th><th class="num">দিন</th><th>অবস্থা</th><th></th></tr>${inYear.map(r => `<tr>${dir ? `<td data-l="নাম"><b>${esc(r.name)}</b><div class="small muted">${esc(ROLE_NAME[r.role] || '')}</div></td>` : ''}<td data-l="ধরন">${esc(LV_KIND[r.kind] || r.kind)}<div class="small muted" style="max-width:320px;white-space:normal">${esc(String(r.reason || '').slice(0, 90))}</div></td><td data-l="তারিখ">${lvRange(r)}</td><td class="num" data-l="দিন">${num(r.days) || lvDays(r)}</td><td data-l="অবস্থা">${lvBadge(r)}${r.decided_by_name ? `<div class="small muted">${esc(r.decided_by_name)}</div>` : ''}${r.decision_note ? `<div class="small" style="max-width:260px;white-space:normal">“${esc(r.decision_note)}”</div>` : ''}</td><td>${actions(r)}</td></tr>`).join('')}</table>`
-    : `<div class="card"><div class="empty">${yr} সালে কোনো ছুটির আবেদন নেই। ছুটি লাগলে "+ ছুটির আবেদন" চাপুন — তারিখ, কারণ আর আপনার ক্লাস কে নেবেন লিখে পাঠান।</div></div>`}</div>`,
+    : `<div class="card"><div class="empty">${LVEN() ? `No leave applications in ${yr}. Need a day off? Press "+ Apply for leave" and send the dates, the reason and who will take your classes.` : `${yr} সালে কোনো ছুটির আবেদন নেই। ছুটি লাগলে "+ ছুটির আবেদন" চাপুন — তারিখ, কারণ আর আপনার ক্লাস কে নেবেন লিখে পাঠান।`}</div></div>`}</div>`,
   () => {
     const find = (id) => S.leave_requests.find(x => x.id === id);
     $('#lvnew').onclick = () => leaveModal();
@@ -3626,9 +3640,9 @@ function viewLeave(q) {
     $$('[data-lvr]').forEach(b => b.onclick = () => leaveDecideModal(find(b.dataset.lvr), 'rejected'));
     $$('[data-lve]').forEach(b => b.onclick = () => leaveModal(find(b.dataset.lve)));
     $$('[data-lvp]').forEach(b => b.onclick = () => printLeave(find(b.dataset.lvp)));
-    $$('[data-lvx]').forEach(b => b.onclick = async () => { const r = find(b.dataset.lvx); if (!(await confirmBox(`${lvRange(r)} তারিখের ছুটির আবেদনটা বাতিল হবে।`, 'হ্যাঁ, বাতিল করুন'))) return;
+    $$('[data-lvx]').forEach(b => b.onclick = async () => { const r = find(b.dataset.lvx); if (!(await confirmBox(LVEN() ? `Your leave application for ${lvRange(r)} will be cancelled.` : `${lvRange(r)} তারিখের ছুটির আবেদনটা বাতিল হবে।`, 'হ্যাঁ, বাতিল করুন'))) return;
       try { putLocal('leave_requests', await API.update('leave_requests', r.id, { status: 'cancelled' })); toast('আবেদন বাতিল হয়েছে'); render(); } catch (e) { toast(lvErr(e), true); } });
-    $$('[data-lvo]').forEach(b => b.onclick = async () => { const r = find(b.dataset.lvo); if (!(await confirmBox(`${r.name}-এর আবেদনের সিদ্ধান্ত ফিরিয়ে আবার "অপেক্ষায়" রাখা হবে।`, 'হ্যাঁ, ফিরিয়ে নিন'))) return;
+    $$('[data-lvo]').forEach(b => b.onclick = async () => { const r = find(b.dataset.lvo); if (!(await confirmBox(LVEN() ? `The decision on ${r.name}'s application will be undone and it will wait again.` : `${r.name}-এর আবেদনের সিদ্ধান্ত ফিরিয়ে আবার "অপেক্ষায়" রাখা হবে।`, 'হ্যাঁ, ফিরিয়ে নিন'))) return;
       try { putLocal('leave_requests', await API.update('leave_requests', r.id, { status: 'pending', ...(DEMO ? { decided_by: null, decided_by_name: null, decided_at: null } : {}) })); toast('আবার অপেক্ষায় রাখা হয়েছে'); render(); } catch (e) { toast(lvErr(e), true); } });
     const c = $('#lvcsv'); if (c) c.onclick = () => csvDownload('sakura-leave.csv', [['Name', 'Role', 'Type', 'From', 'To', 'Days', 'Reason', 'Cover', 'Status', 'Decided by', 'Note', 'Applied'], ...all.map(r => [r.name, ROLE_NAME[r.role] || r.role, LV_KIND[r.kind] || r.kind, r.from_date, r.to_date, num(r.days) || lvDays(r), r.reason, r.cover || '', (LV_ST[r.status] || [r.status])[0], r.decided_by_name || '', r.decision_note || '', r.created_at || ''])]);
   });
