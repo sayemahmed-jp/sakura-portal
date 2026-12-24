@@ -417,3 +417,4 @@ Object.assign(window.SK_EN, {
   "🔒 বেতনের খরচ এখানে ধরা নেই — বেতনের হিসাব শুধু পরিচালকরা দেখেন": "🔒 Salaries are not included here — only the directors see salaries",
   "🔒 ক্যাশে দেওয়া বেতন এই হিসাবে ধরা নেই — সেটা পরিচালকরা দেখেন।": "🔒 Salaries paid in cash are not included here — the directors see those."
 });
+Object.assign(window.SK_EN, { "টি বেতন একসাথে — কে কত পেলেন শুধু পরিচালকরা দেখেন": " salaries together — only the directors see who got how much" });

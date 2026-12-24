@@ -147,7 +147,7 @@ function viewCash() {
   const c = cashOnHand(); const lim = cashLimit(); const over = c.onHand >= lim;
   const deps = S.cash_deposits.slice().sort((a, b) => String(b.deposited_on).localeCompare(String(a.deposited_on)));
   mount('#/cash', `
-  <div class="top"><div><h1>নগদ ও ব্যাংকে জমা</h1><p>ক্যাশে নেওয়া সব ফি থেকে ব্যাংকে জমা${isAdmin() ? ' আর ক্যাশ খরচ' : ''} বাদ দিলে অফিসে কত নগদ থাকার কথা, সেটা এখানে। ${tk(lim)} হলেই ব্যাংকে জমা দিন।${isAdmin() && !isDirector() ? ' 🔒 ক্যাশে দেওয়া বেতন এই হিসাবে ধরা নেই — সেটা পরিচালকরা দেখেন।' : ''}</p></div><button class="btn" id="cdadd">+ ব্যাংকে জমা</button></div>
+  <div class="top"><div><h1>নগদ ও ব্যাংকে জমা</h1><p>ক্যাশে নেওয়া সব ফি থেকে ব্যাংকে জমা${isAdmin() ? ' আর ক্যাশ খরচ' : ''} বাদ দিলে অফিসে কত নগদ থাকার কথা, সেটা এখানে। ${tk(lim)} হলেই ব্যাংকে জমা দিন।</p></div><button class="btn" id="cdadd">+ ব্যাংকে জমা</button></div>
   <div class="grid g4" style="margin-bottom:14px"><div class="card stat ${over ? 'red' : 'green'}"><div class="l">অফিসে নগদ থাকার কথা</div><div class="v">${tk(c.onHand)}</div><div class="s">${over ? 'ব্যাংকে জমা দেওয়ার সময় হয়েছে' : `সীমা ${tk(lim)}`}</div></div>
   <div class="card stat"><div class="l">মোট ক্যাশে নেওয়া ফি</div><div class="v">${tk(c.inCash)}</div></div><div class="card stat"><div class="l">মোট ব্যাংকে জমা</div><div class="v">${tk(c.banked)}</div></div>${isAdmin() ? `<div class="card stat"><div class="l">ক্যাশ খরচ</div><div class="v">${tk(c.spent)}</div></div>` : ''}</div>
   ${!isAdmin() ? '<p class="small muted">অফিসের ছোটখাটো খরচ খাতায় লিখে রাখুন; পরিচালক হিসাব মিলিয়ে নেবেন। গুনে দেখা নগদের সাথে না মিললে পরিচালককে জানান।</p>' : ''}
