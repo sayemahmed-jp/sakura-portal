@@ -103,7 +103,17 @@ function printVerify(s) { const { v } = verifySummary(s); const c = v.checks || 
   ${v.director_note ? `<p><b>পরিচালকের মন্তব্য:</b> ${esc(v.director_note)}</p>` : ''}<p class="m" style="margin-top:30px">অফিসের সই: ____________ &nbsp;&nbsp; অভিভাবকের সই: ____________ &nbsp;&nbsp; তারিখ: ________</p>
   <script>setTimeout(()=>print(),600)<\/script></body></html>`); w.document.close(); }
 
-const EXP_CAT = { rent: 'ঘর ভাড়া', salary: 'বেতন (শিক্ষক/স্টাফ)', utilities: 'বিদ্যুৎ, পানি, গ্যাস', internet: 'ইন্টারনেট ও ফোন', books: 'বই ও উপকরণ', marketing: 'বিজ্ঞাপন ও প্রচার', office: 'অফিস সামগ্রী ও আসবাব', japan: 'জাপান প্রসেসিং খরচ', other: 'অন্যান্য' };
+const EXP_CAT = { rent: 'ঘর ভাড়া', salary: 'বেতন (শিক্ষক/স্টাফ)', utilities: 'বিদ্যুৎ, পানি, গ্যাস', internet: 'ইন্টারনেট ও ফোন', books: 'বই ও উপকরণ', marketing: 'বিজ্ঞাপন ও প্রচার', office: 'অফিস সামগ্রী ও আসবাব', japan: 'জাপান প্রসেসিং খরচ', other: 'অন্যান্য',
+  repair: 'পরিষ্কার ও মেরামত', tea: 'আপ্যায়ন ও চা-নাশতা', transport: 'যাতায়াত ও কুরিয়ার', printing: 'প্রিন্ট ও ফটোকপি', classroom: 'ক্লাসের সরঞ্জাম (বোর্ড, মার্কার…)', exam_fee: 'পরীক্ষার ফি (JLPT, NAT…)', events: 'ছাত্রদের অনুষ্ঠান ও পুরস্কার', referral: 'রেফারেল ও এজেন্ট কমিশন', docs: 'কাগজপত্র, অনুবাদ ও সত্যায়ন', license: 'লাইসেন্স, ট্যাক্স ও ব্যাংক চার্জ' };
+// expense groups (v-grouped): every category belongs to exactly one group, shown as separate sections
+const EXP_GROUPS = [
+  ['salary', '💼', 'বেতন', ['salary']],
+  ['office', '🏢', 'অফিস চালানো', ['rent', 'utilities', 'internet', 'office', 'repair', 'tea', 'transport']],
+  ['study', '📚', 'ছাত্রদের পড়াশোনা', ['books', 'printing', 'classroom', 'exam_fee', 'events']],
+  ['promo', '📣', 'প্রচার ও ভর্তি', ['marketing', 'referral']],
+  ['japan', '✈️', 'জাপান প্রসেসিং', ['japan', 'docs']],
+  ['other', '📦', 'অন্যান্য', ['license', 'other']]];
+const expGroupOf = (cat) => (EXP_GROUPS.find(g => g[3].includes(cat)) || EXP_GROUPS[EXP_GROUPS.length - 1])[0];
 const LEAD_SRC = { facebook: 'ফেসবুক', walkin: 'সরাসরি অফিসে', phone: 'ফোন কল', whatsapp: 'WhatsApp', referral: 'পরিচিতের মাধ্যমে', website: 'ওয়েবসাইট', other: 'অন্যান্য' };
 const LEAD_ST = { new: 'নতুন', contacted: 'কথা হয়েছে', trial: 'ট্রায়াল ক্লাসে', joined: 'ভর্তি হয়েছে', lost: 'আগ্রহ নেই' };
 const LEAD_ST_CLS = { new: 'trial', contacted: 'completed', trial: 'trial', joined: 'active', lost: 'dropped' };
@@ -842,8 +852,8 @@ function viewDashboard() {
   const lastAbsent = (sid) => { const r = S.attendance.filter(x => x.student_id === sid && x.status === 'absent' && smap.has(x.session_id)).map(x => smap.get(x.session_id).class_date).sort(); return r[r.length - 1] || today; };
   const todayOff = dayInfo(today); const missAtt = missingAttendance();
   const jpSoon = S.applications.filter(a => appOpen(a) && appNext(a) && appNext(a)[0] <= isoPlus(21)).sort((a, b) => appNext(a)[0].localeCompare(appNext(b)[0]));
-  const expByCat = {}; S.expenses.filter(e => (e.spent_on || '').startsWith(m)).forEach(e => { expByCat[e.category] = (expByCat[e.category] || 0) + num(e.amount); });
-  const expCard = `<div class="card"><h2>এ মাসের খরচ</h2>${Object.keys(expByCat).length ? `<div class="tw"><table><tr><th>খাত</th><th class="num">টাকা</th></tr>${Object.entries(expByCat).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr class="click" data-go="#/expenses"><td>${esc(EXP_CAT[k] || k)}</td><td class="num">${tk(v)}</td></tr>`).join('')}</table></div>` : '<div class="empty">এ মাসে কোনো খরচ লেখা হয়নি</div>'}</div>`;
+  const expByCat = {}; S.expenses.filter(e => (e.spent_on || '').startsWith(m)).forEach(e => { const k = expGroupOf(e.category); expByCat[k] = (expByCat[k] || 0) + num(e.amount); });
+  const expCard = `<div class="card"><h2>এ মাসের খরচ</h2>${Object.keys(expByCat).length ? `<div class="tw"><table><tr><th>খাত</th><th class="num">টাকা</th></tr>${EXP_GROUPS.filter(([k]) => expByCat[k]).sort((a, b) => expByCat[b[0]] - expByCat[a[0]]).map(([k, ic, lab]) => `<tr class="click" data-go="#/expenses?g=${k}"><td>${ic} ${lab}</td><td class="num">${tk(expByCat[k])}</td></tr>`).join('')}</table></div>` : '<div class="empty">এ মাসে কোনো খরচ লেখা হয়নি</div>'}</div>`;
   // numbers for the trend lines and charts
   const m6 = monthsUpTo(6);
   const inc6 = m6.map(incomeOf), exp6 = m6.map(x => monthSum(S.expenses, 'spent_on', x));
@@ -1279,7 +1289,7 @@ function expenseModal(ed) {
   openModal(`<h2>${ed ? 'খরচ সম্পাদনা' : 'খরচ যোগ করুন'}</h2><form class="form" id="ef">
     <label class="f">তারিখ<input name="spent_on" type="date" required value="${esc(v.spent_on || todayISO())}"></label>
     <label class="f">টাকার পরিমাণ (৳)<input name="amount" type="number" min="1" step="1" required value="${ed ? esc(v.amount) : ''}"></label>
-    <label class="f">খাত<select name="category">${opt(isDirector() ? EXP_CAT : Object.fromEntries(Object.entries(EXP_CAT).filter(([k]) => k !== 'salary')), v.category)}</select></label>
+    <label class="f">খাত<select name="category">${EXP_GROUPS.filter(g => g[0] !== 'salary' || isDirector()).map(([, ic, gl, ks]) => `<optgroup label="${ic} ${gl}">${ks.map(k => `<option value="${k}" ${k === v.category ? 'selected' : ''}>${EXP_CAT[k]}</option>`).join('')}</optgroup>`).join('')}</select></label>
     <label class="f">মাধ্যম<select name="method">${opt(METHOD, v.method)}</select></label>
     <label class="f full">কাকে দেওয়া হলো<input name="paid_to" value="${esc(v.paid_to || '')}" placeholder="যেমন: বাড়িওয়ালা, শিক্ষকের নাম, দোকানের নাম"></label>
     <label class="f full">বিবরণ<input name="note" value="${esc(v.note || '')}" placeholder="যেমন: নভেম্বরের ভাড়া"></label>
@@ -1333,8 +1343,20 @@ function viewExpenses(q) {
   const salRows = isDirector() ? [] : list.filter(x => x.category === 'salary');
   const shown = salRows.length ? [...list.filter(x => x.category !== 'salary'), { id: '_sal', _agg: true, spent_on: salRows.map(x => x.spent_on).sort().pop(), category: 'salary', paid_to: '', note: `${salRows.length}টি বেতন একসাথে — কে কত পেলেন শুধু পরিচালকরা দেখেন`, method: [...new Set(salRows.map(x => x.method))].length === 1 ? salRows[0].method : '', amount: salRows.reduce((t, x) => t + num(x.amount), 0) }].sort((p, q) => (q.spent_on || '').localeCompare(p.spent_on || '')) : list;
   const income = incomeOf(m); const spent = list.reduce((a, x) => a + num(x.amount), 0); const profit = income - spent;
-  const byCat = {}; list.forEach(x => { byCat[x.category] = (byCat[x.category] || 0) + num(x.amount); });
-  const cats = Object.entries(byCat).sort((a, b) => b[1] - a[1]); const maxCat = Math.max(1, ...cats.map(c => c[1]));
+  // expense groups: each its own section — salary, running the office, students' studies, promotion, Japan processing, other
+  const g = q.get('g') || ''; const prevM = lastMonths(2, m)[1];
+  const pct = (v, t) => t && v ? Math.round(v * 100 / t) + '%' : '';
+  const gSum = (mm) => { const o = {}; S.expenses.filter(x => (x.spent_on || '').startsWith(mm)).forEach(x => { const k = expGroupOf(x.category); o[k] = (o[k] || 0) + num(x.amount); }); return o; };
+  const gNow = gSum(m), gPrev = gSum(prevM);
+  const catIn = (gk) => { const o = {}; list.filter(x => expGroupOf(x.category) === gk).forEach(x => { o[x.category] = (o[x.category] || 0) + num(x.amount); }); return Object.entries(o).sort((p, q2) => q2[1] - p[1]); };
+  const months6 = lastMonths(6, m).reverse(); const g6 = months6.map(gSum);
+  const gCard = ([k, ic, lab]) => { const v = gNow[k] || 0, pv = gPrev[k] || 0, d = v - pv; const cs = catIn(k);
+    return `<div class="card click" data-g="${k}" style="padding:14px 16px;${g === k ? 'outline:2px solid var(--gold);' : ''}${v ? '' : 'opacity:.72'}">
+      <div class="row" style="justify-content:space-between;align-items:baseline;gap:8px"><b>${ic} ${lab}</b><span class="small muted">${pct(v, spent)}</span></div>
+      <div style="font-size:22px;font-weight:700;margin:4px 0 2px">${tk(v)}${k === 'salary' && !isDirector() && v ? ' <span class="small">🔒</span>' : ''}</div>
+      <div class="small muted">${pv || v ? (d === 0 ? 'গত মাসের সমান' : (window.SK_LANG === 'en' ? `${d > 0 ? '▲ ' + tk(d) + ' more' : '▼ ' + tk(-d) + ' less'} than last month` : `গত মাসের চেয়ে ${d > 0 ? '▲ ' + tk(d) + ' বেশি' : '▼ ' + tk(-d) + ' কম'}`)) : 'এ মাসে কিছু নেই'}</div>
+      ${cs.length && k !== 'salary' ? `<div class="small" style="margin-top:8px;line-height:1.6">${cs.slice(0, 4).map(([c, x]) => `<div class="row" style="justify-content:space-between;gap:8px"><span>${esc(EXP_CAT[c] || c)}</span><span>${tk(x)}</span></div>`).join('')}${cs.length > 4 ? `<div class="muted">+ আরও ${cs.length - 4}টি খাত</div>` : ''}</div>` : ''}</div>`; };
+  const shownG = g ? shown.filter(x => expGroupOf(x.category) === g) : shown; const gl = EXP_GROUPS.find(x => x[0] === g);
   mount('#/expenses', `
   <div class="top"><div><h1>খরচ ও লাভ</h1><p>মাস অনুযায়ী আয়, খরচ আর লাভ-ক্ষতি</p></div><div class="row"><input type="month" id="mon" value="${esc(m)}"><button class="btn ghost" id="csv">CSV ডাউনলোড</button><button class="btn" id="ne">+ খরচ যোগ</button></div></div>
   <div class="grid g3" style="margin-bottom:16px">
@@ -1342,12 +1364,17 @@ function viewExpenses(q) {
     <div class="card stat red"><div class="l">খরচ</div><div class="v">${tk(spent)}</div><div class="s">${list.length}টি খরচ</div></div>
     <div class="card stat ${profit < 0 ? 'red' : 'green'}"><div class="l">${profit < 0 ? 'ক্ষতি' : 'লাভ'}</div><div class="v">${tk(Math.abs(profit))}</div><div class="s">আয় − খরচ</div></div>
   </div>
-  ${cats.length ? `<div class="card" style="margin-bottom:16px"><h2>খাত অনুযায়ী খরচ</h2><div class="catbars">${cats.map(([k, v]) => `<div class="cb"><span>${esc(EXP_CAT[k] || k)}</span><div class="bar"><i style="width:${Math.round(v * 100 / maxCat)}%;background:var(--red)"></i></div><b>${tk(v)}</b></div>`).join('')}</div></div>` : ''}
-  <div class="tw">${shown.length ? `<table class="stack"><tr><th>তারিখ</th><th>খাত</th><th>বিবরণ</th><th>মাধ্যম</th><th class="num">টাকা</th><th></th></tr>${shown.map(x => `<tr><td data-l="তারিখ">${fmtD(x.spent_on)}</td><td data-l="খাত">${esc(EXP_CAT[x.category] || x.category)}</td><td data-l="বিবরণ">${x.teacher_id && byId(S.teachers, x.teacher_id) ? `<a href="#/teacher/${x.teacher_id}?m=${esc(x.period || '')}">${esc(x.paid_to)}</a>${x.note ? ' · ' + esc(x.note) : ''}` : esc([x.paid_to, x.note].filter(Boolean).join(' · ') || '—')}</td><td data-l="মাধ্যম">${esc(METHOD[x.method] || x.method || '—')}</td><td class="num" data-l="টাকা"><b>${tk(x.amount)}</b></td><td class="num" data-l=""><div class="row" style="gap:6px;justify-content:flex-end;flex-wrap:nowrap">${x._agg ? '🔒' : x.receipt_path ? `<button class="btn sm ghost" data-rc="${x.id}" title="রসিদ দেখুন">🧾 রসিদ</button>` : isAdmin() ? `<button class="btn sm ghost" data-ra="${x.id}" title="রসিদের ছবি বা PDF যোগ করুন">📎 রসিদ যোগ</button>` : ''}${isAdmin() && !x._agg ? `<button class="btn sm ghost" data-ee="${x.id}" title="খরচ সম্পাদনা">✏️ সম্পাদনা</button><button class="btn sm ghost" data-de="${x.id}" style="color:var(--red)">মুছুন</button>` : ''}</div></td></tr>`).join('')}</table>` : '<div class="empty">এই মাসে কোনো খরচ লেখা হয়নি। উপরের "+ খরচ যোগ" দিয়ে শুরু করুন।</div>'}</div>`, () => {
-    $('#mon').onchange = (e) => { location.hash = '#/expenses?m=' + e.target.value; };
+  <h2 style="margin:4px 0 10px">খরচ কোন খাতে গেল</h2>
+  <div class="grid g3" style="margin-bottom:16px">${EXP_GROUPS.map(gCard).join('')}</div>
+  ${S.expenses.length ? `<div class="card" style="margin-bottom:16px"><h2>গত ৬ মাস — খাত অনুযায়ী</h2><div class="tw"><table><tr><th>খাত</th>${months6.map(x => `<th class="num">${monthLabel(x)}</th>`).join('')}</tr>${EXP_GROUPS.map(([k, ic, lab]) => `<tr class="click" data-g="${k}"><td>${ic} ${lab}</td>${g6.map(o => `<td class="num">${o[k] ? tk(o[k]) : '—'}</td>`).join('')}</tr>`).join('')}<tr><td><b>মোট</b></td>${g6.map(o => { const t = Object.values(o).reduce((p, x) => p + x, 0); return `<td class="num"><b>${t ? tk(t) : '—'}</b></td>`; }).join('')}</tr></table></div></div>` : ''}
+  <div class="tabs" role="tablist"><button data-g="" class="${g ? '' : 'on'}">সব খরচ</button>${EXP_GROUPS.map(([k, ic, lab]) => `<button data-g="${k}" class="${g === k ? 'on' : ''}">${ic} ${lab}</button>`).join('')}</div>
+  ${gl ? `<p class="small muted" style="margin:-8px 0 10px">${gl[1]} ${gl[2]}: ${gl[3].map(c => EXP_CAT[c]).join(' · ')}</p>` : ''}
+  <div class="tw">${shownG.length ? `<table class="stack"><tr><th>তারিখ</th><th>খাত</th><th>বিবরণ</th><th>মাধ্যম</th><th class="num">টাকা</th><th></th></tr>${shownG.map(x => `<tr><td data-l="তারিখ">${fmtD(x.spent_on)}</td><td data-l="খাত">${esc(EXP_CAT[x.category] || x.category)}</td><td data-l="বিবরণ">${x.teacher_id && byId(S.teachers, x.teacher_id) ? `<a href="#/teacher/${x.teacher_id}?m=${esc(x.period || '')}">${esc(x.paid_to)}</a>${x.note ? ' · ' + esc(x.note) : ''}` : esc([x.paid_to, x.note].filter(Boolean).join(' · ') || '—')}</td><td data-l="মাধ্যম">${esc(METHOD[x.method] || x.method || '—')}</td><td class="num" data-l="টাকা"><b>${tk(x.amount)}</b></td><td class="num" data-l=""><div class="row" style="gap:6px;justify-content:flex-end;flex-wrap:nowrap">${x._agg ? '🔒' : x.receipt_path ? `<button class="btn sm ghost" data-rc="${x.id}" title="রসিদ দেখুন">🧾 রসিদ</button>` : isAdmin() ? `<button class="btn sm ghost" data-ra="${x.id}" title="রসিদের ছবি বা PDF যোগ করুন">📎 রসিদ যোগ</button>` : ''}${isAdmin() && !x._agg ? `<button class="btn sm ghost" data-ee="${x.id}" title="খরচ সম্পাদনা">✏️ সম্পাদনা</button><button class="btn sm ghost" data-de="${x.id}" style="color:var(--red)">মুছুন</button>` : ''}</div></td></tr>`).join('')}</table>` : (g ? `<div class="empty">এই মাসে ${esc(gl ? gl[2] : '')} খাতে কোনো খরচ নেই।</div>` : '<div class="empty">এই মাসে কোনো খরচ লেখা হয়নি। উপরের "+ খরচ যোগ" দিয়ে শুরু করুন।</div>')}</div>`, () => {
+    $('#mon').onchange = (e) => { location.hash = '#/expenses?m=' + e.target.value + (g ? '&g=' + g : ''); };
+    $$('[data-g]').forEach(el => el.onclick = () => { const k = el.dataset.g; location.hash = '#/expenses?m=' + m + (k && k !== g ? '&g=' + k : ''); });
     $('#ne').onclick = () => expenseModal();
     $$('[data-ee]').forEach(btn => btn.onclick = () => { const x = byId(S.expenses, btn.dataset.ee); if (x) expenseModal(x); });
-    $('#csv').onclick = () => csvDownload(`sakura-expenses-${m}.csv`, [['Date', 'Category', 'Paid to', 'Note', 'Method', 'Amount'], ...shown.map(x => [x.spent_on, EXP_CAT[x.category] || x.category, x.paid_to, x.note, METHOD[x.method] || x.method, x.amount]), [], ['Income (fees)', '', '', '', '', income], ['Expenses', '', '', '', '', spent], ['Profit', '', '', '', '', profit]]);
+    $('#csv').onclick = () => csvDownload(`sakura-expenses-${m}${g ? '-' + g : ''}.csv`, [['Date', 'Group', 'Category', 'Paid to', 'Note', 'Method', 'Amount'], ...shownG.map(x => [x.spent_on, (EXP_GROUPS.find(y => y[0] === expGroupOf(x.category)) || [])[2] || '', EXP_CAT[x.category] || x.category, x.paid_to, x.note, METHOD[x.method] || x.method, x.amount]), [], ['Income (fees)', '', '', '', '', income], ['Expenses', '', '', '', '', spent], ['Profit', '', '', '', '', profit]]);
     $$('[data-rc]').forEach(b => b.onclick = () => { const x = byId(S.expenses, b.dataset.rc); if (x && x.receipt_path) openReceipt(x.receipt_path); });
     $$('[data-ra]').forEach(b => b.onclick = () => { const x = byId(S.expenses, b.dataset.ra); if (!x) return;
       const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*,application/pdf';

@@ -418,3 +418,25 @@ Object.assign(window.SK_EN, {
   "🔒 ক্যাশে দেওয়া বেতন এই হিসাবে ধরা নেই — সেটা পরিচালকরা দেখেন।": "🔒 Salaries paid in cash are not included here — the directors see those."
 });
 Object.assign(window.SK_EN, { "টি বেতন একসাথে — কে কত পেলেন শুধু পরিচালকরা দেখেন": " salaries together — only the directors see who got how much" });
+/* added December 2026: expense groups */
+Object.assign(window.SK_EN, {
+  "অফিস চালানো": "Running the office",
+  "ছাত্রদের পড়াশোনা": "Students' studies",
+  "প্রচার ও ভর্তি": "Promotion & admissions",
+  "জাপান প্রসেসিং": "Japan processing",
+  "পরিষ্কার ও মেরামত": "Cleaning & repairs",
+  "আপ্যায়ন ও চা-নাশতা": "Guests, tea & snacks",
+  "যাতায়াত ও কুরিয়ার": "Travel & courier",
+  "প্রিন্ট ও ফটোকপি": "Printing & photocopies",
+  "ক্লাসের সরঞ্জাম (বোর্ড, মার্কার…)": "Classroom supplies (board, markers…)",
+  "পরীক্ষার ফি (JLPT, NAT…)": "Exam fees (JLPT, NAT…)",
+  "ছাত্রদের অনুষ্ঠান ও পুরস্কার": "Student events & prizes",
+  "রেফারেল ও এজেন্ট কমিশন": "Referral & agent commission",
+  "কাগজপত্র, অনুবাদ ও সত্যায়ন": "Documents, translation & attestation",
+  "লাইসেন্স, ট্যাক্স ও ব্যাংক চার্জ": "Licence, tax & bank charges",
+  "খরচ কোন খাতে গেল": "Where the money went",
+  "গত ৬ মাস — খাত অনুযায়ী": "Last 6 months — by area",
+  "সব খরচ": "All expenses",
+  "গত মাসের সমান": "Same as last month",
+  "এ মাসে কিছু নেই": "Nothing this month"
+});
