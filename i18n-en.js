@@ -442,3 +442,14 @@ Object.assign(window.SK_EN, {
 });
 Object.assign(window.SK_EN, { "বেতন পাঠানোর নম্বর (বিকাশ / নগদ)": "Number to send salary to (bKash / Nagad)", "বেতন পাঠানোর নম্বর": "Salary number (bKash / Nagad)", "যেমন: 01XXXXXXXXX (বিকাশ)": "e.g. 01XXXXXXXXX (bKash)" });
 Object.assign(window.SK_EN, { "ব্যাংক অ্যাকাউন্ট": "Bank account", "যেমন: DBBL · 147.103.1031406": "e.g. DBBL · 147.103.1031406", "বিকাশ/নগদ": "bKash/Nagad", "ব্যাংক": "Bank" });
+Object.assign(window.SK_EN, {
+  "মেয়াদ — কোন দিন পর্যন্ত দেখাবে": "Expiry — show until",
+  "আজই": "Today only", "৩ দিন": "3 days", "১ সপ্তাহ": "1 week", "১৫ দিন": "15 days", "১ মাস": "1 month", "সবসময়": "Always",
+  "মেয়াদ নেই — নিজে না সরানো পর্যন্ত দেখাবে।": "No expiry — shows until you remove it.",
+  "মেয়াদ নেই — সবসময় দেখাবে": "No expiry — always shown",
+  "আজ শেষ দিন": "Last day today",
+  "↻ আবার চালু": "↻ Show again",
+  "নোটিশ আবার চালু হয়েছে": "Notice is showing again",
+  "লুকানো": "Hidden",
+  "মেয়াদ শেষ হলে নোটিশ ছাত্রদের সাইট থেকে নিজে থেকেই সরে যায় আর এখানে জমা থাকে। \"↻ আবার চালু\" দিয়ে আবার দেখানো যায়।": "When a notice expires it leaves the student site by itself and is kept here. Use \"↻ Show again\" to bring it back."
+});

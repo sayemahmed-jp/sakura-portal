@@ -3746,42 +3746,52 @@ function viewLeave(q) {
 
 function viewNotices() {
   const list = (S.notices || []).slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || String(b.created_at || '').localeCompare(String(a.created_at || '')));
-  const live = list.filter(noticeLive), old = list.filter(n => !noticeLive(n));
+  const live = list.filter(noticeLive);
+  // expired notices are not deleted: they move to the history (newest first), hidden ones stay apart
+  const expired = list.filter(n => n.published !== false && n.ends_on && n.ends_on < todayISO()).sort((x, y) => (y.ends_on || '').localeCompare(x.ends_on || ''));
+  const hidden = list.filter(n => n.published === false);
+  const left = (n) => { if (!n.ends_on) return 'মেয়াদ নেই — সবসময় দেখাবে'; const d = Math.round((new Date(n.ends_on) - new Date(todayISO())) / 864e5); return d === 0 ? 'আজ শেষ দিন' : `আর ${d} দিন দেখাবে (${fmtD(n.ends_on)} পর্যন্ত)`; };
+  const byMonth = {}; expired.forEach(n => { const k = n.ends_on.slice(0, 7); (byMonth[k] = byMonth[k] || []).push(n); });
   const card = (n) => `<div class="card click notice ${noticeLive(n) ? '' : 'off'}" data-nt="${n.id}"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px">
-      <div style="min-width:0"><b style="font-size:16px">${n.pinned ? '📌 ' : ''}${esc(n.title)}</b><div class="small muted" style="margin-top:2px">${esc(NOTICE_LV[n.level] || n.level)} · ${esc(NOTICE_BATCH[n.batch] || n.batch)} · ${fmtDT(n.created_at)}${n.author ? ' · ' + esc(n.author) : ''}${n.ends_on ? ' · শেষ ' + fmtD(n.ends_on) : ''}</div></div>
-      <div class="row" style="gap:6px;flex:none">${n.published === false ? badge('dropped', 'লুকানো') : !noticeLive(n) ? badge('dropped', 'মেয়াদ শেষ') : badge('active', 'ছাত্ররা দেখে')}<button class="btn sm ghost" data-nwa="${n.id}" data-stop>WhatsApp</button></div></div>
+      <div style="min-width:0"><b style="font-size:16px">${n.pinned ? '📌 ' : ''}${esc(n.title)}</b><div class="small muted" style="margin-top:2px">${esc(NOTICE_LV[n.level] || n.level)} · ${esc(NOTICE_BATCH[n.batch] || n.batch)} · ${fmtDT(n.created_at)}${n.author ? ' · ' + esc(n.author) : ''}</div>${noticeLive(n) ? `<div class="small" style="margin-top:4px;color:${n.ends_on && n.ends_on <= todayISO() ? 'var(--red)' : 'var(--muted)'}">⏳ ${left(n)}</div>` : n.ends_on && n.ends_on < todayISO() ? `<div class="small muted" style="margin-top:4px">🗂 মেয়াদ শেষ হয়েছে ${fmtD(n.ends_on)}</div>` : ''}</div>
+      <div class="row" style="gap:6px;flex:none">${n.published === false ? badge('dropped', 'লুকানো') : !noticeLive(n) ? badge('dropped', 'মেয়াদ শেষ') : badge('active', 'ছাত্ররা দেখে')}${!noticeLive(n) && n.published !== false ? `<button class="btn sm ghost" data-nre="${n.id}">↻ আবার চালু</button>` : ''}<button class="btn sm ghost" data-nwa="${n.id}" data-stop>WhatsApp</button></div></div>
       ${n.body ? `<div style="white-space:pre-line;margin-top:8px;line-height:1.7">${esc(n.body)}</div>` : ''}</div>`;
   mount('#/notices', `
   <div class="top"><div><h1>নোটিশ বোর্ড</h1><p>এখানে লেখা নোটিশ ছাত্রদের সাইটে উপরে দেখায় — সবাইকে, অথবা শুধু একটা লেভেল বা ব্যাচকে।</p></div>
     <div class="row"><button class="btn" id="nadd">+ নতুন নোটিশ</button></div></div>
   ${live.length ? live.map(card).join('') : '<div class="card"><div class="empty">এখন কোনো চালু নোটিশ নেই। "+ নতুন নোটিশ" দিয়ে লিখুন — যেমন ছুটি, পরীক্ষার তারিখ বা ক্লাসের সময় বদল।</div></div>'}
-  ${old.length ? `<h2 style="margin:22px 0 8px">পুরনো / লুকানো (${old.length})</h2>${old.map(card).join('')}` : ''}`, () => {
+  ${hidden.length ? `<h2 style="margin:22px 0 8px">লুকানো (${hidden.length})</h2>${hidden.map(card).join('')}` : ''}
+  ${expired.length ? `<details class="card" style="margin-top:22px"><summary style="cursor:pointer;font-weight:700;font-size:17px">🗂 নোটিশের ইতিহাস — মেয়াদ শেষ হওয়া ${expired.length}টি নোটিশ</summary><p class="small muted" style="margin:6px 0 12px">মেয়াদ শেষ হলে নোটিশ ছাত্রদের সাইট থেকে নিজে থেকেই সরে যায় আর এখানে জমা থাকে। "↻ আবার চালু" দিয়ে আবার দেখানো যায়।</p>${Object.entries(byMonth).map(([mo, ns]) => `<h3 style="margin:14px 0 8px;font-size:14px" class="muted">${monthLabel(mo)}</h3>${ns.map(card).join('')}`).join('')}</details>` : ''}`, () => {
     $('#nadd').onclick = () => noticeModal(null);
+    $$('[data-nre]').forEach(b => b.onclick = (e) => { e.stopPropagation(); noticeModal(byId(S.notices, b.dataset.nre), true); });
     $$('[data-nt]').forEach(c => c.onclick = () => noticeModal(byId(S.notices, c.dataset.nt)));
     $$('[data-nwa]').forEach(b => b.onclick = (e) => { e.stopPropagation(); const n = byId(S.notices, b.dataset.nwa);
       const text = `📢 ${S.settings.institute_bn}\n*${n.title}*\n\n${n.body || ''}\n\nছাত্রদের সাইট: ${studentSiteUrl()}`;
       window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener'); });
   });
 }
-function noticeModal(n) {
-  const v = n || { level: 'all', batch: 'all', pinned: false, published: true };
+function noticeModal(n, renew) {
+  const addDays = (k) => { const d = new Date(todayISO()); d.setDate(d.getDate() + k); return d.toISOString().slice(0, 10); };
+  const v = n ? (renew ? { ...n, ends_on: addDays(7), published: true } : n) : { level: 'all', batch: 'all', pinned: false, published: true, ends_on: addDays(7) };
   openModal(`<h2>${n ? 'নোটিশ বদলান' : 'নতুন নোটিশ'}</h2>
   <form id="nf" class="form">
     <label class="f full">শিরোনাম<input name="title" required maxlength="120" value="${esc(v.title || '')}" placeholder="যেমন: আগামী শুক্রবার ক্লাস বন্ধ"></label>
     <label class="f full">বিস্তারিত<textarea name="body" maxlength="2000" rows="5" placeholder="যা জানাতে চান…">${esc(v.body || '')}</textarea></label>
     <label class="f">কারা দেখবে — লেভেল<select name="level">${Object.entries(NOTICE_LV).map(([k, l]) => `<option value="${k}" ${v.level === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
     <label class="f">ব্যাচ<select name="batch">${Object.entries(NOTICE_BATCH).map(([k, l]) => `<option value="${k}" ${v.batch === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
-    <label class="f">কোন দিন পর্যন্ত দেখাবে (খালি = সবসময়)<input name="ends_on" type="date" value="${esc(v.ends_on || '')}"></label>
+    <label class="f full">মেয়াদ — কোন দিন পর্যন্ত দেখাবে<span class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">${[['আজই', 0], ['৩ দিন', 3], ['১ সপ্তাহ', 7], ['১৫ দিন', 15], ['১ মাস', 30], ['সবসময়', -1]].map(([l, k]) => `<button type="button" class="btn sm ghost" data-nexp="${k}">${l}</button>`).join('')}<input name="ends_on" type="date" value="${esc(v.ends_on || '')}" style="max-width:180px"></span><small class="muted" id="nexpl"></small></label>
     <label class="f" style="flex-direction:row;align-items:center;gap:8px;margin-top:22px"><input name="pinned" type="checkbox" ${v.pinned ? 'checked' : ''} style="width:auto"> 📌 সবার উপরে রাখুন</label>
     <label class="f full" style="flex-direction:row;align-items:center;gap:8px"><input name="published" type="checkbox" ${v.published === false ? '' : 'checked'} style="width:auto"> ছাত্ররা দেখতে পাবে</label>
     <div class="full row" style="justify-content:flex-end">${n ? '<button type="button" class="btn ghost" id="ndel" style="color:var(--red);margin-right:auto">মুছুন</button>' : ''}<button type="button" class="btn ghost" id="ncc">বাতিল</button><button class="btn" type="submit">${n ? 'সংরক্ষণ' : 'প্রকাশ করুন'}</button></div>
   </form>`);
   const f = $('#nf'); $('#ncc').onclick = closeModal;
+  const expl = () => { const e = f.ends_on.value; $('#nexpl').textContent = e ? `${fmtD(e)}-এর পর নোটিশটা ছাত্রদের সাইট থেকে নিজে থেকে সরে যাবে, আর "নোটিশের ইতিহাস"-এ জমা থাকবে।` : 'মেয়াদ নেই — নিজে না সরানো পর্যন্ত দেখাবে।'; };
+  $$('[data-nexp]').forEach(b => b.onclick = () => { const k = +b.dataset.nexp; f.ends_on.value = k < 0 ? '' : addDays(k); expl(); }); f.ends_on.onchange = expl; expl();
   f.onsubmit = async (e) => {
     e.preventDefault(); const btn = f.querySelector('button[type=submit]'); btn.disabled = true;
     const d = { title: f.title.value.trim(), body: f.body.value.trim(), level: f.level.value, batch: f.batch.value, ends_on: f.ends_on.value || null, pinned: f.pinned.checked, published: f.published.checked, updated_at: new Date().toISOString() };
     if (!n) d.author = S.profile.name || '';
-    try { const row = n ? await API.update('notices', n.id, d) : await API.insert('notices', d); putLocal('notices', row); closeModal(); toast(n ? 'সংরক্ষণ হয়েছে' : 'নোটিশ প্রকাশ হয়েছে'); render(); }
+    try { const row = n ? await API.update('notices', n.id, d) : await API.insert('notices', d); putLocal('notices', row); closeModal(); toast(renew ? 'নোটিশ আবার চালু হয়েছে' : n ? 'সংরক্ষণ হয়েছে' : 'নোটিশ প্রকাশ হয়েছে'); render(); }
     catch (err) { btn.disabled = false; toast(errMsg(err), true); }
   };
   const del = $('#ndel'); if (del) del.onclick = async () => {
