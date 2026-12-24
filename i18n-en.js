@@ -440,3 +440,4 @@ Object.assign(window.SK_EN, {
   "গত মাসের সমান": "Same as last month",
   "এ মাসে কিছু নেই": "Nothing this month"
 });
+Object.assign(window.SK_EN, { "বেতন পাঠানোর নম্বর (বিকাশ / নগদ)": "Number to send salary to (bKash / Nagad)", "বেতন পাঠানোর নম্বর": "Salary number (bKash / Nagad)", "যেমন: 01XXXXXXXXX (বিকাশ)": "e.g. 01XXXXXXXXX (bKash)" });

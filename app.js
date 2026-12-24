@@ -1853,6 +1853,7 @@ function teacherModal(t, kind) {
     <label class="f">ধরন<select name="kind"><option value="teacher" ${!staff ? 'selected' : ''}>শিক্ষক (ক্লাস নেন)</option><option value="staff" ${staff ? 'selected' : ''}>অফিস স্টাফ</option></select></label>
     <label class="f">পদবি<input name="designation" value="${esc(v.designation || '')}" placeholder="যেমন: ম্যানেজার, উপ-পরিচালক, জাপানি ভাষা শিক্ষক"></label>
     <label class="f">মোবাইল / WhatsApp<input name="phone" type="tel" value="${esc(v.phone || '')}"></label>
+    <label class="f">বেতন পাঠানোর নম্বর (বিকাশ / নগদ)<input name="pay_number" type="tel" value="${esc(v.pay_number || '')}" placeholder="যেমন: 01XXXXXXXXX (বিকাশ)"></label>
     <label class="f">ইমেইল (পোর্টালে লগইনের ইমেইল)<input name="email" type="email" value="${esc(v.email || '')}" placeholder="মিললে সে নিজের বেতন দেখতে পাবে"></label>
     <label class="f">NID<input name="nid" value="${esc(v.nid || '')}"></label>
     <label class="f full">ঠিকানা<input name="address" value="${esc(v.address || '')}"></label>
@@ -1887,6 +1888,7 @@ function salaryModal(t, m) {
   const months = [...new Set([nextM, ...lastMonths(7), m])].sort().reverse();
   openModal(`<h2>বেতন দিন — ${esc(t.name)}</h2>
     <div class="card" style="margin-bottom:12px;padding:12px"><dl class="kv" style="margin:0" id="smk"></dl></div>
+    ${t.pay_number ? `<p class="small" style="margin:-4px 0 10px">📱 বেতন পাঠানোর নম্বর: <b>${esc(t.pay_number)}</b></p>` : ''}
     <form class="form" id="sf">
     <label class="f">কোন মাসের বেতন<select name="period">${months.map(x => `<option value="${x}" ${x === m ? 'selected' : ''}>${monthLabel(x)}${x > monthISO() ? ' (অগ্রিম)' : ''}</option>`).join('')}</select></label>
     <label class="f">তারিখ<input name="spent_on" type="date" required value="${todayISO()}"></label>
@@ -1992,7 +1994,7 @@ function viewTeacher(id, q) {
   const m = q.get('m') || monthISO(); const tm = teacherMonth(t, m);
   const hist = lastMonths(12).map(x => ({ m: x, ...teacherMonth(t, x) })).filter(r => r.classes || r.earned || r.paid);
   const pays = S.expenses.filter(x => x.teacher_id === t.id).sort((a, b) => (b.spent_on || '').localeCompare(a.spent_on || ''));
-  const kv = [['মোবাইল', t.phone], ['ইমেইল', t.email], ['NID', t.nid], ['ঠিকানা', t.address], ...(t.kind === 'staff' ? [['পদবি', t.designation || 'অফিস স্টাফ']] : [['পদবি', t.designation], ['লেভেল', t.levels], ['যোগ্যতা', t.qualification]]), ['বেতন', `${PAY_TYPE[t.pay_type] || ''} · ${tk(t.rate)} ${PAY_UNIT[t.pay_type] || ''}`], ['যোগদান', fmtD(t.joined_on)], ['নোট', t.notes]];
+  const kv = [['মোবাইল', t.phone], ['ইমেইল', t.email], ['NID', t.nid], ['ঠিকানা', t.address], ['বেতন পাঠানোর নম্বর', t.pay_number], ...(t.kind === 'staff' ? [['পদবি', t.designation || 'অফিস স্টাফ']] : [['পদবি', t.designation], ['লেভেল', t.levels], ['যোগ্যতা', t.qualification]]), ['বেতন', `${PAY_TYPE[t.pay_type] || ''} · ${tk(t.rate)} ${PAY_UNIT[t.pay_type] || ''}`], ['যোগদান', fmtD(t.joined_on)], ['নোট', t.notes]];
   mount('#/teachers', `
   <div class="top"><div><h1>${esc(t.name)}</h1><p>${t.kind === 'staff' ? '🏢 ' + esc(t.designation || 'অফিস স্টাফ') : '🧑‍🏫 ' + esc([t.designation, t.levels].filter(Boolean).join(' · ') || 'শিক্ষক')}${t.active === false ? ' · এখন নেই' : ''}</p></div><div class="row">${t.phone ? waBtn(t.phone, `আসসালামু আলাইকুম ${t.name}। ${S.settings.institute_bn} থেকে বলছি। `, 'WhatsApp') : ''}${isAdmin() ? '<button class="btn ghost" id="te">সম্পাদনা</button>' : ''}<input type="month" id="mon" value="${esc(m)}">${isAdmin() ? '<button class="btn gold" id="tp">বেতন দিন</button>' : ''}</div></div>
   <div class="grid g4" style="margin-bottom:16px">
