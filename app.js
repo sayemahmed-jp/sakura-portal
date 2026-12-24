@@ -186,7 +186,7 @@ function branchSwitchHtml() {
 }
 const ROLE_NAME = { admin: 'পরিচালক', deputy: 'উপ-পরিচালক', partner: 'শাখা পার্টনার', manager: 'ম্যানেজার', staff: 'অফিস স্টাফ', head_teacher: 'প্রধান শিক্ষক', teacher: 'শিক্ষক' };
 // teachers see class work only — the database (migration v16) gives them nothing else
-const TEACHER_ROUTES = ['', 'board', 'leave', 'scan', 'students', 'student', 'attendance', 'calendar', 'exams', 'exam', 'tnotes', 'materials', 'mocks', 'mock', 'notices', 'homework', 'questions'];
+const TEACHER_ROUTES = ['', 'board', 'leave', 'mypay', 'scan', 'students', 'student', 'attendance', 'calendar', 'exams', 'exam', 'tnotes', 'materials', 'mocks', 'mock', 'notices', 'homework', 'questions'];
 const HEAD_TEACHER_ROUTES = TEACHER_ROUTES.concat(['feedback']);   // the head teacher also reads the students' class feedback
 const teacherRoutes = () => isHeadTeacher() ? HEAD_TEACHER_ROUTES : TEACHER_ROUTES;
 const TEACHER_ONLY_MSG = '<div class="empty">🔒 এই অংশটি অফিস আর পরিচালকের জন্য।</div>';
@@ -597,15 +597,15 @@ const ICON = {
   pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'
 };
-const NAV = [['#/scan', 'আইডি / QR দিয়ে খুঁজুন', 'key'], ['#/leave', 'ছুটির আবেদন', 'cal'], ['#/tnotes', 'শিক্ষকের নোট', 'book'], ['#/docinbox', 'ছাত্রদের পাঠানো কাগজ', 'log'], ['#/feedback', 'ছাত্রদের মতামত', 'chart'], ['#/proofs', 'অনলাইন পেমেন্ট যাচাই', 'money'], ['#/requests', 'সার্টিফিকেটের আবেদন', 'log'], ['#/questions', 'ছাত্রদের প্রশ্ন', 'chat'], ['#/homework', 'বাড়ির কাজ', 'pen'], ['#/notices', 'নোটিশ বোর্ড', 'mega'], ['#/', 'ড্যাশবোর্ড', 'home'], ['#/weekly', 'সাপ্তাহিক সারাংশ', 'trend'], ['#/alerts', 'সতর্কতা', 'bell'], ['#/students', 'ছাত্র-ছাত্রী', 'users'], ['#/leads', 'আগ্রহী ছাত্র', 'chat'], ['#/pending', 'উত্তর বাকি প্রশ্ন', 'chat'], ['#/examregs', 'পরীক্ষার রেজিস্ট্রেশন', 'pen'], ['#/cash', 'নগদ ও ব্যাংকে জমা', 'wallet'], ['#/payments', 'ফি ও হিসাব', 'money'], ['#/expenses', 'খরচ ও লাভ', 'wallet'], ['#/invest', 'পরিচালকদের বিনিয়োগ', 'trend'], ['#/attendance', 'হাজিরা', 'check'], ['#/calendar', 'ক্যালেন্ডার ও রুটিন', 'cal'], ['#/teachers', 'শিক্ষক ও বেতন', 'teacher'], ['#/exams', 'পরীক্ষা ও রেজাল্ট', 'pen'], ['#/materials', 'পড়ার উপকরণ', 'book'], ['#/board', 'ক্লাসে দেখানোর বোর্ড', 'teacher'], ['#/mocks', 'মক টেস্ট', 'quiz'], ['#/japan', 'জাপান আবেদন', 'plane'], ['#/reports', 'রিপোর্ট', 'chart'], ['#/audit', 'কাজের রেকর্ড', 'log'], ['#/people', 'স্টাফ ও শিক্ষক', 'key'], ['#/settings', 'সেটিংস', 'gear']];
+const NAV = [['#/scan', 'আইডি / QR দিয়ে খুঁজুন', 'key'], ['#/leave', 'ছুটির আবেদন', 'cal'], ['#/tnotes', 'শিক্ষকের নোট', 'book'], ['#/docinbox', 'ছাত্রদের পাঠানো কাগজ', 'log'], ['#/feedback', 'ছাত্রদের মতামত', 'chart'], ['#/proofs', 'অনলাইন পেমেন্ট যাচাই', 'money'], ['#/requests', 'সার্টিফিকেটের আবেদন', 'log'], ['#/questions', 'ছাত্রদের প্রশ্ন', 'chat'], ['#/homework', 'বাড়ির কাজ', 'pen'], ['#/notices', 'নোটিশ বোর্ড', 'mega'], ['#/', 'ড্যাশবোর্ড', 'home'], ['#/weekly', 'সাপ্তাহিক সারাংশ', 'trend'], ['#/alerts', 'সতর্কতা', 'bell'], ['#/students', 'ছাত্র-ছাত্রী', 'users'], ['#/leads', 'আগ্রহী ছাত্র', 'chat'], ['#/pending', 'উত্তর বাকি প্রশ্ন', 'chat'], ['#/examregs', 'পরীক্ষার রেজিস্ট্রেশন', 'pen'], ['#/cash', 'নগদ ও ব্যাংকে জমা', 'wallet'], ['#/payments', 'ফি ও হিসাব', 'money'], ['#/expenses', 'খরচ ও লাভ', 'wallet'], ['#/invest', 'পরিচালকদের বিনিয়োগ', 'trend'], ['#/attendance', 'হাজিরা', 'check'], ['#/calendar', 'ক্যালেন্ডার ও রুটিন', 'cal'], ['#/teachers', 'স্টাফ ও শিক্ষকের বেতন', 'teacher'], ['#/mypay', 'আমার বেতন', 'money'], ['#/exams', 'পরীক্ষা ও রেজাল্ট', 'pen'], ['#/materials', 'পড়ার উপকরণ', 'book'], ['#/board', 'ক্লাসে দেখানোর বোর্ড', 'teacher'], ['#/mocks', 'মক টেস্ট', 'quiz'], ['#/japan', 'জাপান আবেদন', 'plane'], ['#/reports', 'রিপোর্ট', 'chart'], ['#/audit', 'কাজের রেকর্ড', 'log'], ['#/people', 'স্টাফ ও শিক্ষক', 'key'], ['#/settings', 'সেটিংস', 'gear']];
 // menu sections — each page sits in one, and the page header shows "section › page"
-const NAV_GROUPS = [['প্রতিদিনের কাজ', ['#/scan', '#/', '#/alerts', '#/attendance', '#/calendar', '#/leave', '#/weekly']], ['ছাত্র ও ভর্তি', ['#/students', '#/docinbox', '#/requests', '#/leads', '#/pending', '#/japan']], ['পড়াশোনা', ['#/board', '#/tnotes', '#/exams', '#/examregs', '#/homework', '#/questions', '#/feedback', '#/materials', '#/mocks', '#/notices']], ['টাকা-পয়সা', ['#/payments', '#/proofs', '#/cash', '#/expenses', '#/invest', '#/teachers', '#/reports']], ['প্রশাসন', ['#/people', '#/audit', '#/settings']]];
+const NAV_GROUPS = [['প্রতিদিনের কাজ', ['#/scan', '#/', '#/alerts', '#/attendance', '#/calendar', '#/leave', '#/weekly']], ['ছাত্র ও ভর্তি', ['#/students', '#/docinbox', '#/requests', '#/leads', '#/pending', '#/japan']], ['পড়াশোনা', ['#/board', '#/tnotes', '#/exams', '#/examregs', '#/homework', '#/questions', '#/feedback', '#/materials', '#/mocks', '#/notices']], ['টাকা-পয়সা', ['#/payments', '#/proofs', '#/cash', '#/expenses', '#/invest', '#/teachers', '#/mypay', '#/reports']], ['প্রশাসন', ['#/people', '#/audit', '#/settings']]];
 // the most-used pages sit in a bar across the top; everything else is in the side menu, folded by topic
 const TOP_NAV = ['#/', '#/attendance', '#/students', '#/payments', '#/alerts', '#/scan'];
 const SIDE_ICON = { 'প্রতিদিনের কাজ': 'cal', 'ছাত্র ও ভর্তি': 'users', 'পড়াশোনা': 'book', 'টাকা-পয়সা': 'money', 'প্রশাসন': 'gear' };
 const navOpenGet = () => { try { return JSON.parse(localStorage.getItem('sakura_nav_open') || '{}'); } catch (_) { return {}; } };
 const navOpenSet = (o) => { try { localStorage.setItem('sakura_nav_open', JSON.stringify(o)); } catch (_) {} };
-const navAllowed = (h) => isTeacher() ? teacherRoutes().includes(h.slice(2)) : (h === '#/people' || h === '#/invest') ? isDirector() : (h === '#/settings' || h === '#/audit') ? isTop() : (isAdmin() || !ADMIN_ROUTES.includes(h.slice(2)));
+const navAllowed = (h) => isTeacher() ? teacherRoutes().includes(h.slice(2)) : h === '#/mypay' ? !isDirector() : (h === '#/people' || h === '#/invest') ? isDirector() : (h === '#/settings' || h === '#/audit') ? isTop() : (isAdmin() || !ADMIN_ROUTES.includes(h.slice(2)));
 const WDAY_LONG = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
 function shell(active, inner) {
   const al = isTeacher() ? [] : computeAlerts(); const red = al.filter(a => a.level === 'red').length;
@@ -741,6 +741,7 @@ function render() {
   if (p[0] === 'reports') return viewReports();
   if (p[0] === 'board') return viewBoard(q);
   if (p[0] === 'leave') return viewLeave(q);
+  if (p[0] === 'mypay') return viewMyPay();
   if (p[0] === 'invest') return isDirector() ? viewInvest(q) : mount('#/', ADMIN_ONLY_MSG);
   if (p[0] === 'materials') return viewMaterials(q);
   if (p[0] === 'notices') return viewNotices(q);
@@ -1239,7 +1240,7 @@ function viewAttendance(q) {
     <label class="f">ক্লাস নম্বর<input name="class_no" type="number" min="1" value="${esc(session ? session.class_no ?? '' : prevCount + 1)}"></label>
     <label class="f">ঘণ্টা<input name="hours" type="number" min="0.5" step="0.5" value="${esc(session ? session.hours : S.settings.hours_per_class)}" required></label>
     <label class="f">আজকের পাঠ / বিষয়<input name="topic" value="${esc(session ? session.topic : '')}" placeholder="যেমন: পাঠ ৩ — ここ／そこ"></label>
-    ${(() => { const act = S.teachers.filter(t => t.active !== false || (session && session.teacher_id === t.id)).sort((a, b) => (a.name || '').localeCompare(b.name || '')); if (!act.length) return `<label class="f">শিক্ষক<input name="teacher" value="${esc(session ? session.teacher : '')}" placeholder="শিক্ষক ও বেতন পাতায় শিক্ষক যোগ করলে এখানে বেছে নেওয়া যাবে"></label>`; const prev = [...S.sessions].filter(x => x.level === level && x.batch === batch && x.teacher_id && x.class_date <= date).sort((a, b) => b.class_date.localeCompare(a.class_date))[0]; const cur = session ? session.teacher_id : prev && prev.teacher_id; return `<label class="f">শিক্ষক<select name="teacher_id"><option value="">— বেছে নিন —</option>${act.map(t => `<option value="${t.id}" ${cur === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label>`; })()}
+    ${(() => { const act = S.teachers.filter(t => t.kind !== 'staff' && (t.active !== false || (session && session.teacher_id === t.id))).sort((a, b) => (a.name || '').localeCompare(b.name || '')); if (!act.length) return `<label class="f">শিক্ষক<input name="teacher" value="${esc(session ? session.teacher : '')}" placeholder="শিক্ষক ও বেতন পাতায় শিক্ষক যোগ করলে এখানে বেছে নেওয়া যাবে"></label>`; const prev = [...S.sessions].filter(x => x.level === level && x.batch === batch && x.teacher_id && x.class_date <= date).sort((a, b) => b.class_date.localeCompare(a.class_date))[0]; const cur = session ? session.teacher_id : prev && prev.teacher_id; return `<label class="f">শিক্ষক<select name="teacher_id"><option value="">— বেছে নিন —</option>${act.map(t => `<option value="${t.id}" ${cur === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label>`; })()}
   </div>
   <div class="row" style="margin-bottom:10px"><b>${roster.length} জন</b><span class="spacer"></span><button type="button" class="btn sm ghost" id="allp">সবাই উপস্থিত</button></div>
   <div class="tw">${roster.length ? `<table class="stack att-m"><tr><th>ছাত্র</th><th>হাজিরা</th></tr>${roster.map(s => { const st = marks.get(s.id) || ''; return `<tr data-sid="${s.id}"><td data-l=""><b>${esc(s.name_bn || s.name_en)}</b><div class="small muted">${esc(s.admission_no)} · ${esc(s.name_en)}</div></td><td data-l=""><div class="row" style="gap:8px;flex-wrap:nowrap"><div class="mk">${Object.entries(ATT).map(([k, l]) => `<button type="button" data-st="${k}" class="${k} ${st === k ? 'on' : ''}">${l}</button>`).join('')}</div>${st === 'absent' ? waBtn(guardianPhone(s), absentMsg(s, date, attOf(s.id)), '') : ''}</div></td></tr>`; }).join('')}</table>` : `<div class="empty">${level} · ${BATCH[batch]} ব্যাচে কোনো চলমান ছাত্র নেই</div>`}</div>
@@ -1797,20 +1798,25 @@ function teacherMonth(t, m) {
   const earned = t.pay_type === 'hourly' ? Math.round(hours * num(t.rate)) : t.pay_type === 'per_class' ? ss.length * num(t.rate) : (worked && (t.active !== false || ss.length) ? num(t.rate) : 0);
   const pays = S.expenses.filter(x => x.teacher_id === t.id && x.period === m);
   const paid = pays.reduce((a, x) => a + num(x.amount), 0);
-  return { ss, classes: ss.length, hours: Math.round(hours * 10) / 10, earned, paid, due: Math.max(0, earned - paid), pays };
+  const bonus = pays.reduce((a, x) => a + num(x.bonus), 0), deduction = pays.reduce((a, x) => a + num(x.deduction), 0);   // v57
+  const base = earned; const owed = Math.max(0, base + bonus - deduction);
+  return { ss, classes: ss.length, hours: Math.round(hours * 10) / 10, base, bonus, deduction, earned: owed, paid, due: Math.max(0, owed - paid), pays };
 }
 const lastMonths = (n, from = monthISO()) => { const out = []; const [y, mo] = from.split('-').map(Number); for (let i = 0; i < n; i++) { const d = new Date(y, mo - 1 - i, 1); out.push(`${d.getFullYear()}-${pad(d.getMonth() + 1, 2)}`); } return out; };
 
-function teacherModal(t) {
-  const v = t || { pay_type: 'hourly', joined_on: todayISO(), active: true, levels: 'N5' };
-  openModal(`<h2>${t ? 'শিক্ষকের তথ্য' : 'নতুন শিক্ষক'}</h2><form class="form" id="tf">
+function teacherModal(t, kind) {
+  const v = t || (kind === 'staff' ? { kind: 'staff', pay_type: 'monthly', joined_on: todayISO(), active: true } : { kind: 'teacher', pay_type: 'hourly', joined_on: todayISO(), active: true, levels: 'N5' });
+  const staff = (v.kind || 'teacher') === 'staff';
+  openModal(`<h2>${t ? (staff ? 'স্টাফের তথ্য' : 'শিক্ষকের তথ্য') : (staff ? 'নতুন স্টাফ' : 'নতুন শিক্ষক')}</h2><form class="form" id="tf">
     <label class="f">নাম<input name="name" required value="${esc(v.name || '')}"></label>
+    <label class="f">ধরন<select name="kind"><option value="teacher" ${!staff ? 'selected' : ''}>শিক্ষক (ক্লাস নেন)</option><option value="staff" ${staff ? 'selected' : ''}>অফিস স্টাফ</option></select></label>
+    <label class="f">পদবি<input name="designation" value="${esc(v.designation || '')}" placeholder="যেমন: ম্যানেজার, উপ-পরিচালক, জাপানি ভাষা শিক্ষক"></label>
     <label class="f">মোবাইল / WhatsApp<input name="phone" type="tel" value="${esc(v.phone || '')}"></label>
-    <label class="f">ইমেইল<input name="email" type="email" value="${esc(v.email || '')}"></label>
+    <label class="f">ইমেইল (পোর্টালে লগইনের ইমেইল)<input name="email" type="email" value="${esc(v.email || '')}" placeholder="মিললে সে নিজের বেতন দেখতে পাবে"></label>
     <label class="f">NID<input name="nid" value="${esc(v.nid || '')}"></label>
     <label class="f full">ঠিকানা<input name="address" value="${esc(v.address || '')}"></label>
-    <label class="f">কোন লেভেল পড়ান<input name="levels" value="${esc(v.levels || '')}" placeholder="N5, N4"></label>
-    <label class="f">যোগ্যতা<input name="qualification" value="${esc(v.qualification || '')}" placeholder="যেমন: JLPT N2, জাপানে ৫ বছর"></label>
+    <label class="f tonly">কোন লেভেল পড়ান<input name="levels" value="${esc(v.levels || '')}" placeholder="N5, N4"></label>
+    <label class="f tonly">যোগ্যতা<input name="qualification" value="${esc(v.qualification || '')}" placeholder="যেমন: JLPT N2, জাপানে ৫ বছর"></label>
     <label class="f">বেতনের ধরন<select name="pay_type">${Object.entries(PAY_TYPE).map(([k, l]) => `<option value="${k}" ${v.pay_type === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     <label class="f"><span id="rl">হার (৳ ${PAY_UNIT[v.pay_type]})</span><input name="rate" type="number" min="0" step="1" required value="${esc(v.rate ?? '')}"></label>
     <label class="f">যোগদানের তারিখ<input name="joined_on" type="date" value="${esc(v.joined_on || '')}"></label>
@@ -1819,8 +1825,10 @@ function teacherModal(t) {
     <div class="full row" style="justify-content:flex-end">${t && isAdmin() ? '<button type="button" class="btn ghost" id="td" style="color:var(--red);margin-right:auto">মুছুন</button>' : ''}<button type="button" class="btn ghost" id="tc">বাতিল</button><button class="btn" type="submit">সংরক্ষণ</button></div></form>`);
   const f = $('#tf'); $('#tc').onclick = closeModal;
   f.pay_type.onchange = () => { $('#rl').textContent = `হার (৳ ${PAY_UNIT[f.pay_type.value]})`; };
+  const kindUpd = () => { const st = f.kind.value === 'staff'; $$('#tf .tonly').forEach(x => { x.hidden = st; }); if (st && !t && f.pay_type.value !== 'monthly') { f.pay_type.value = 'monthly'; f.pay_type.onchange(); } };
+  f.kind.onchange = kindUpd; kindUpd();
   const del = $('#td'); if (del) del.onclick = async () => {
-    if (S.sessions.some(s => s.teacher_id === t.id) || S.expenses.some(x => x.teacher_id === t.id)) { closeModal(); return toast('এই শিক্ষকের ক্লাস বা বেতনের রেকর্ড আছে, তাই মোছা যাবে না। অবস্থা "এখন নেই" করে দিন।', true); }
+    if (S.sessions.some(s => s.teacher_id === t.id) || S.expenses.some(x => x.teacher_id === t.id)) { closeModal(); return toast('এর ক্লাস বা বেতনের রেকর্ড আছে, তাই মোছা যাবে না। অবস্থা "এখন নেই" করে দিন।', true); }
     closeModal(); if (!(await confirmBox(`${t.name}-এর তথ্য মুছে যাবে।`))) return;
     try { await API.remove('teachers', t.id); S.teachers = S.teachers.filter(x => x.id !== t.id); toast('মুছে ফেলা হয়েছে'); location.hash = '#/teachers'; } catch (e) { toast(errMsg(e), true); }
   };
@@ -1834,35 +1842,46 @@ function teacherModal(t) {
 }
 
 function salaryModal(t, m) {
-  const tm = teacherMonth(t, m);
+  const nextM = (() => { const [y, mo] = monthISO().split('-').map(Number); const d = new Date(y, mo, 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1, 2)}`; })();
+  const months = [...new Set([nextM, ...lastMonths(7), m])].sort().reverse();
   openModal(`<h2>বেতন দিন — ${esc(t.name)}</h2>
-    <div class="card" style="margin-bottom:12px;padding:12px"><dl class="kv" style="margin:0"><dt>মাস</dt><dd>${monthLabel(m)}</dd><dt>হিসাব</dt><dd>${t.pay_type === 'monthly' ? 'মাসিক ' + tk(t.rate) : `${tm.classes}টি ক্লাস · ${tm.hours} ঘণ্টা × ${tk(t.rate)} ${PAY_UNIT[t.pay_type]}`}</dd><dt>মোট পাওনা</dt><dd><b>${tk(tm.earned)}</b></dd><dt>আগে দেওয়া</dt><dd>${tk(tm.paid)}</dd><dt>বাকি</dt><dd><b style="color:var(--red)">${tk(tm.due)}</b></dd></dl></div>
+    <div class="card" style="margin-bottom:12px;padding:12px"><dl class="kv" style="margin:0" id="smk"></dl></div>
     <form class="form" id="sf">
-    <label class="f">টাকার পরিমাণ (৳)<input name="amount" type="number" min="1" step="1" required value="${tm.due || ''}"></label>
+    <label class="f">কোন মাসের বেতন<select name="period">${months.map(x => `<option value="${x}" ${x === m ? 'selected' : ''}>${monthLabel(x)}${x > monthISO() ? ' (অগ্রিম)' : ''}</option>`).join('')}</select></label>
     <label class="f">তারিখ<input name="spent_on" type="date" required value="${todayISO()}"></label>
+    <label class="f">বোনাস (৳, ইচ্ছা হলে)<input name="bonus" type="number" min="0" step="1" placeholder="যেমন: ঈদ বোনাস"></label>
+    <label class="f">কাটা (৳, ইচ্ছা হলে)<input name="deduction" type="number" min="0" step="1" placeholder="যেমন: বিনা বেতনে ছুটি"></label>
+    <label class="f">এখন দিচ্ছেন (৳)<input name="amount" type="number" min="0" step="1" required></label>
     <label class="f">মাধ্যম<select name="method">${Object.entries(METHOD).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
-    <label class="f">নোট<input name="note" value="${esc(monthLabel(m))} মাসের বেতন"></label>
-    <p class="full small muted" style="margin:0">এটা "খরচ ও লাভ"-এ বেতন হিসেবে উঠবে। ভুল হলে খরচের পাতা থেকে অ্যাডমিন মুছতে পারবেন।</p>
+    <label class="f full">নোট<input name="note"></label>
+    <p class="full small muted" style="margin:0">এটা "খরচ ও লাভ"-এ বেতন হিসেবে উঠবে। একই মাসের বেতন কয়েক ভাগে দিলে প্রতিবার এখান থেকেই দিন — বাকি নিজে থেকে কমবে।</p>
     <div class="full row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="sc">বাতিল</button><button class="btn" type="submit">বেতন দিন ও রশিদ প্রিন্ট</button></div></form>`);
+  const f = $('#sf'); let touched = false, noteEdited = false;
+  const upd = () => { const per = f.period.value; const cur = teacherMonth(t, per); const bo = num(f.bonus.value), de = num(f.deduction.value);
+    const owe = Math.max(0, cur.base + cur.bonus + bo - cur.deduction - de); const left = Math.max(0, owe - cur.paid);
+    $('#smk').innerHTML = `<dt>হিসাব</dt><dd>${t.pay_type === 'monthly' ? 'মাসিক ' + tk(t.rate) : `${cur.classes}টি ক্লাস · ${cur.hours} ঘণ্টা × ${tk(t.rate)} ${PAY_UNIT[t.pay_type] || ''} = ${tk(cur.base)}`}</dd>${cur.bonus + bo ? `<dt>বোনাস</dt><dd>+ ${tk(cur.bonus + bo)}</dd>` : ''}${cur.deduction + de ? `<dt>কাটা</dt><dd>− ${tk(cur.deduction + de)}</dd>` : ''}<dt>মোট পাওনা</dt><dd><b>${tk(owe)}</b></dd><dt>আগে দেওয়া</dt><dd>${tk(cur.paid)}</dd><dt>বাকি</dt><dd><b style="color:var(--red)">${tk(left)}</b></dd>`;
+    if (!touched) f.amount.value = left || ''; if (!noteEdited) f.note.value = `${monthLabel(per)} মাসের বেতন${bo ? ' + বোনাস' : ''}`; return left; };
+  f.period.onchange = upd; f.bonus.oninput = upd; f.deduction.oninput = upd; f.amount.oninput = () => { touched = true; }; f.note.oninput = () => { noteEdited = true; }; upd();
   $('#sc').onclick = closeModal;
-  $('#sf').onsubmit = async (e) => {
-    e.preventDefault(); const d = formData(e.target);
-    if (!(d.amount > 0)) return toast('সঠিক টাকার পরিমাণ দিন', true);
-    if (d.amount > tm.due && tm.due > 0 && !(await confirmBox(`বাকি ${tk(tm.due)}, কিন্তু দিচ্ছেন ${tk(d.amount)}। তবুও দেবেন?`, 'হ্যাঁ, দিন'))) return;
-    const btn = e.target.querySelector('button[type=submit]'); if (btn) btn.disabled = true;
-    try { const x = await API.insert('expenses', { ...d, category: 'salary', paid_to: t.name, teacher_id: t.id, period: m }); putLocal('expenses', x); closeModal(); toast('বেতন দেওয়া হয়েছে'); render(); printSalarySlip(x); }
-    catch (err) { toast(errMsg(err), true); if (btn) btn.disabled = false; }
+  f.onsubmit = async (e) => {
+    e.preventDefault(); const d = formData(f); d.bonus = num(d.bonus) || 0; d.deduction = num(d.deduction) || 0; d.amount = num(d.amount) || 0;
+    if (!(d.amount > 0) && !d.bonus && !d.deduction) return toast('সঠিক টাকার পরিমাণ দিন', true);
+    const left = upd();
+    if (d.amount > left && !(await confirmBox(`বাকি ${tk(left)}, কিন্তু দিচ্ছেন ${tk(d.amount)}। তবুও দেবেন?`, 'হ্যাঁ, দিন'))) return;
+    const btn = f.querySelector('button[type=submit]'); if (btn) btn.disabled = true;
+    try { const x = await API.insert('expenses', { ...d, category: 'salary', paid_to: t.name, teacher_id: t.id }); putLocal('expenses', x); closeModal(); toast('বেতন দেওয়া হয়েছে'); render(); if (num(x.amount) > 0) printSalarySlip(x); }
+    catch (err) { toast(/bonus|deduction|schema cache/.test(errMsg(err)) ? 'বোনাস/কাটার জন্য ডাটাবেসে আপডেট (v57) লাগবে' : errMsg(err), true); if (btn) btn.disabled = false; }
   };
 }
 
 function viewTeachers(q) {
   const m = q.get('m') || monthISO(); const showAll = q.get('all') === '1';
-  const list = S.teachers.filter(t => showAll || t.active !== false || teacherMonth(t, m).classes).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+  const list = S.teachers.filter(t => showAll || t.active !== false || teacherMonth(t, m).classes).sort((a, b) => ((a.kind === 'staff') - (b.kind === 'staff')) || (a.name || '').localeCompare(b.name || ''));
   const rows = list.map(t => ({ t, tm: teacherMonth(t, m) }));
   const tot = rows.reduce((a, r) => ({ c: a.c + r.tm.classes, h: a.h + r.tm.hours, e: a.e + r.tm.earned, p: a.p + r.tm.paid, d: a.d + r.tm.due }), { c: 0, h: 0, e: 0, p: 0, d: 0 });
   const noTeacher = S.sessions.filter(s => !s.teacher_id && (s.class_date || '').startsWith(m)).length;
   mount('#/teachers', `
-  <div class="top"><div><h1>শিক্ষক ও বেতন</h1><p>ক্লাস আর ঘণ্টা থেকে মাসিক বেতনের হিসাব</p></div><div class="row"><input type="month" id="mon" value="${esc(m)}">${isAdmin() ? '<button class="btn" id="nt">+ নতুন শিক্ষক</button>' : ''}</div></div>
+  <div class="top"><div><h1>স্টাফ ও শিক্ষকের বেতন</h1><p>শিক্ষকের বেতন ক্লাস আর ঘণ্টা থেকে, অফিস স্টাফের মাসিক নির্দিষ্ট বেতন — কে কত পেলেন, কার কত বাকি</p></div><div class="row"><input type="month" id="mon" value="${esc(m)}">${isAdmin() ? '<button class="btn ghost" id="ns">+ নতুন স্টাফ</button><button class="btn" id="nt">+ নতুন শিক্ষক</button>' : ''}</div></div>
   <div class="grid g4" style="margin-bottom:16px">
     <div class="card stat"><div class="l">${monthLabel(m)}-এ ক্লাস</div><div class="v">${tot.c}</div><div class="s">${Math.round(tot.h * 10) / 10} ঘণ্টা</div></div>
     <div class="card stat"><div class="l">মোট বেতন (পাওনা)</div><div class="v">${tk(tot.e)}</div></div>
@@ -1870,11 +1889,11 @@ function viewTeachers(q) {
     <div class="card stat ${tot.d ? 'red' : ''}"><div class="l">বাকি</div><div class="v">${tk(tot.d)}</div></div>
   </div>
   ${noTeacher ? `<div class="alertbar" style="margin-bottom:14px"><b>${noTeacher}টি ক্লাসে শিক্ষক বেছে নেওয়া হয়নি</b><span>হাজিরার পাতায় ক্লাস খুলে "শিক্ষক" বেছে দিন, না হলে ঘণ্টার বেতন কম আসবে।</span></div>` : ''}
-  <div class="tw">${rows.length ? `<table class="stack"><tr><th>শিক্ষক</th><th>বেতনের ধরন</th><th class="num">ক্লাস · ঘণ্টা</th><th class="num">পাওনা</th><th class="num">দেওয়া</th><th class="num">বাকি</th><th></th></tr>${rows.map(({ t, tm }) => `<tr class="click" data-go="#/teacher/${t.id}?m=${m}"><td class="mt" data-l=""><span><b>${esc(t.name)}</b></span></td><td class="dm"><b>${esc(t.name)}</b>${t.active === false ? ' ' + badge('dropped', 'এখন নেই') : ''}<div class="small muted">${esc(t.levels || '')}</div></td><td data-l="বেতনের ধরন">${esc(PAY_TYPE[t.pay_type] || '')}<div class="small muted">${tk(t.rate)} ${PAY_UNIT[t.pay_type] || ''}</div></td><td class="num" data-l="ক্লাস · ঘণ্টা">${tm.classes} · ${tm.hours}</td><td class="num" data-l="পাওনা">${tk(tm.earned)}</td><td class="num" data-l="দেওয়া">${tk(tm.paid)}</td><td class="num" data-l="বাকি">${tm.due ? `<b style="color:var(--red)">${tk(tm.due)}</b>` : badge('paid', tm.earned ? 'পরিশোধিত' : '—')}</td><td class="num" data-l="">${isAdmin() && tm.due ? `<button class="btn sm gold" data-pay="${t.id}" data-stop>বেতন দিন</button>` : ''}</td></tr>`).join('')}</table>` : `<div class="empty">${S.teachers.length ? 'এই মাসে কোনো শিক্ষক নেই' : 'এখনো কোনো শিক্ষক যোগ করা হয়নি। "+ নতুন শিক্ষক" দিয়ে শুরু করুন।'}</div>`}</div>
+  <div class="tw">${rows.length ? `<table class="stack"><tr><th>নাম</th><th>বেতনের ধরন</th><th class="num">ক্লাস · ঘণ্টা</th><th class="num">পাওনা</th><th class="num">দেওয়া</th><th class="num">বাকি</th><th></th></tr>${rows.map(({ t, tm }) => `<tr class="click" data-go="#/teacher/${t.id}?m=${m}"><td class="mt" data-l=""><span><b>${esc(t.name)}</b></span></td><td class="dm"><b>${esc(t.name)}</b>${t.active === false ? ' ' + badge('dropped', 'এখন নেই') : ''}<div class="small muted">${t.kind === 'staff' ? '🏢 ' + esc(t.designation || 'অফিস স্টাফ') : '🧑‍🏫 ' + esc([t.designation, t.levels].filter(Boolean).join(' · ') || 'শিক্ষক')}</div></td><td data-l="বেতনের ধরন">${esc(PAY_TYPE[t.pay_type] || '')}<div class="small muted">${tk(t.rate)} ${PAY_UNIT[t.pay_type] || ''}</div></td><td class="num" data-l="ক্লাস · ঘণ্টা">${t.kind === 'staff' && !tm.classes ? '—' : `${tm.classes} · ${tm.hours}`}</td><td class="num" data-l="পাওনা">${tk(tm.earned)}</td><td class="num" data-l="দেওয়া">${tk(tm.paid)}</td><td class="num" data-l="বাকি">${tm.due ? `<b style="color:var(--red)">${tk(tm.due)}</b>` : badge('paid', tm.earned ? 'পরিশোধিত' : '—')}</td><td class="num" data-l="">${isAdmin() && tm.due ? `<button class="btn sm gold" data-pay="${t.id}" data-stop>বেতন দিন</button>` : ''}</td></tr>`).join('')}</table>` : `<div class="empty">${S.teachers.length ? 'এই মাসে কোনো শিক্ষক নেই' : 'এখনো কোনো শিক্ষক যোগ করা হয়নি। "+ নতুন শিক্ষক" দিয়ে শুরু করুন।'}</div>`}</div>
   <p class="small muted" style="margin-top:10px"><label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="tall" ${showAll ? 'checked' : ''}> যারা এখন নেই তাদেরও দেখান</label> · ঘণ্টা/ক্লাস হিসেবে বেতন হাজিরার পাতায় বেছে নেওয়া শিক্ষক থেকে হিসাব হয়।</p>`, () => {
     $('#mon').onchange = (e) => { location.hash = '#/teachers?m=' + e.target.value + (showAll ? '&all=1' : ''); };
     $('#tall').onchange = (e) => { location.hash = '#/teachers?m=' + m + (e.target.checked ? '&all=1' : ''); };
-    const nt = $('#nt'); if (nt) nt.onclick = () => teacherModal(null);
+    const nt = $('#nt'); if (nt) nt.onclick = () => teacherModal(null, 'teacher'); const ns = $('#ns'); if (ns) ns.onclick = () => teacherModal(null, 'staff');
     bindGo(); $$('[data-pay]').forEach(b => b.onclick = (e) => { e.stopPropagation(); salaryModal(byId(S.teachers, b.dataset.pay), m); });
   });
 }
@@ -1932,11 +1951,11 @@ function viewTeacher(id, q) {
   const m = q.get('m') || monthISO(); const tm = teacherMonth(t, m);
   const hist = lastMonths(12).map(x => ({ m: x, ...teacherMonth(t, x) })).filter(r => r.classes || r.earned || r.paid);
   const pays = S.expenses.filter(x => x.teacher_id === t.id).sort((a, b) => (b.spent_on || '').localeCompare(a.spent_on || ''));
-  const kv = [['মোবাইল', t.phone], ['ইমেইল', t.email], ['NID', t.nid], ['ঠিকানা', t.address], ['লেভেল', t.levels], ['যোগ্যতা', t.qualification], ['বেতন', `${PAY_TYPE[t.pay_type] || ''} · ${tk(t.rate)} ${PAY_UNIT[t.pay_type] || ''}`], ['যোগদান', fmtD(t.joined_on)], ['নোট', t.notes]];
+  const kv = [['মোবাইল', t.phone], ['ইমেইল', t.email], ['NID', t.nid], ['ঠিকানা', t.address], ...(t.kind === 'staff' ? [['পদবি', t.designation || 'অফিস স্টাফ']] : [['পদবি', t.designation], ['লেভেল', t.levels], ['যোগ্যতা', t.qualification]]), ['বেতন', `${PAY_TYPE[t.pay_type] || ''} · ${tk(t.rate)} ${PAY_UNIT[t.pay_type] || ''}`], ['যোগদান', fmtD(t.joined_on)], ['নোট', t.notes]];
   mount('#/teachers', `
-  <div class="top"><div><h1>${esc(t.name)}</h1><p>${esc(t.levels || '')}${t.active === false ? ' · এখন নেই' : ''}</p></div><div class="row">${t.phone ? waBtn(t.phone, `আসসালামু আলাইকুম ${t.name}। ${S.settings.institute_bn} থেকে বলছি। `, 'WhatsApp') : ''}${isAdmin() ? '<button class="btn ghost" id="te">সম্পাদনা</button>' : ''}<input type="month" id="mon" value="${esc(m)}">${isAdmin() && tm.due ? '<button class="btn gold" id="tp">বেতন দিন</button>' : ''}</div></div>
+  <div class="top"><div><h1>${esc(t.name)}</h1><p>${t.kind === 'staff' ? '🏢 ' + esc(t.designation || 'অফিস স্টাফ') : '🧑‍🏫 ' + esc([t.designation, t.levels].filter(Boolean).join(' · ') || 'শিক্ষক')}${t.active === false ? ' · এখন নেই' : ''}</p></div><div class="row">${t.phone ? waBtn(t.phone, `আসসালামু আলাইকুম ${t.name}। ${S.settings.institute_bn} থেকে বলছি। `, 'WhatsApp') : ''}${isAdmin() ? '<button class="btn ghost" id="te">সম্পাদনা</button>' : ''}<input type="month" id="mon" value="${esc(m)}">${isAdmin() ? '<button class="btn gold" id="tp">বেতন দিন</button>' : ''}</div></div>
   <div class="grid g4" style="margin-bottom:16px">
-    <div class="card stat"><div class="l">${monthLabel(m)}-এ ক্লাস</div><div class="v">${tm.classes}</div><div class="s">${tm.hours} ঘণ্টা</div></div>
+    ${t.kind === 'staff' ? `<div class="card stat"><div class="l">মাসিক বেতন</div><div class="v">${tk(t.rate)}</div><div class="s">${monthLabel(m)}${tm.bonus ? ' · বোনাস ' + tk(tm.bonus) : ''}${tm.deduction ? ' · কাটা ' + tk(tm.deduction) : ''}</div></div>` : `<div class="card stat"><div class="l">${monthLabel(m)}-এ ক্লাস</div><div class="v">${tm.classes}</div><div class="s">${tm.hours} ঘণ্টা${tm.bonus ? ' · বোনাস ' + tk(tm.bonus) : ''}${tm.deduction ? ' · কাটা ' + tk(tm.deduction) : ''}</div></div>`}
     <div class="card stat"><div class="l">পাওনা</div><div class="v">${tk(tm.earned)}</div></div>
     <div class="card stat green"><div class="l">দেওয়া হয়েছে</div><div class="v">${tk(tm.paid)}</div></div>
     <div class="card stat ${tm.due ? 'red' : ''}"><div class="l">বাকি</div><div class="v">${tk(tm.due)}</div></div>
@@ -1951,6 +1970,7 @@ function viewTeacher(id, q) {
   </div>`, () => {
     bindGo();
     $('#mon').onchange = (e) => { location.hash = `#/teacher/${t.id}?m=${e.target.value}`; };
+    if (t.kind === 'staff' && !tm.ss.length) { const c = [...$$('main .card h2')].find(h => /-এর ক্লাস$/.test(h.textContent)); if (c) c.closest('.card').hidden = true; }
     const te = $('#te'); if (te) te.onclick = () => teacherModal(t);
     const tp = $('#tp'); if (tp) tp.onclick = () => salaryModal(t, m);
     $$('[data-slip]').forEach(b => b.onclick = () => printSalarySlip(byId(S.expenses, b.dataset.slip)));
@@ -1962,12 +1982,44 @@ function printSalarySlip(x) {
   const m = x.period || (x.spent_on || '').slice(0, 7); const tm = t.id ? teacherMonth(t, m) : null;
   printWindow('Salary ' + (t.name || ''), `<div style="border:1.5px solid #A3843A">${headHtml()}
   <div style="padding:16px 20px"><div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px"><div><div style="font:700 11px 'Shippori Mincho B1';letter-spacing:3px;color:#A3843A">SALARY SLIP</div><div style="font:800 20px 'Noto Serif Bengali'">বেতনের রশিদ</div></div><div style="text-align:right;font-size:13px">তারিখ: <b>${fmtD(x.spent_on)}</b></div></div>
-  <table><tr><th>শিক্ষকের নাম</th><td>${esc(t.name || '')}</td></tr><tr><th>মাস</th><td>${monthLabel(m)}</td></tr>
-  ${tm ? `<tr><th>ক্লাস · ঘণ্টা</th><td>${tm.classes}টি ক্লাস · ${tm.hours} ঘণ্টা</td></tr><tr><th>বেতনের হার</th><td>${esc(PAY_TYPE[t.pay_type] || '')} · ${tk(t.rate)} ${PAY_UNIT[t.pay_type] || ''}</td></tr><tr><th>মোট পাওনা</th><td>${tk(tm.earned)}</td></tr>` : ''}
+  <table><tr><th>নাম</th><td>${esc(t.name || '')}${t.designation || t.kind ? `<br><span style="font-size:12px">${esc(t.designation || (t.kind === 'staff' ? 'অফিস স্টাফ' : 'শিক্ষক'))}</span>` : ''}</td></tr><tr><th>মাস</th><td>${monthLabel(m)}</td></tr>
+  ${tm ? `${t.pay_type === 'monthly' ? '' : `<tr><th>ক্লাস · ঘণ্টা</th><td>${tm.classes}টি ক্লাস · ${tm.hours} ঘণ্টা</td></tr>`}<tr><th>বেতনের হার</th><td>${esc(PAY_TYPE[t.pay_type] || '')} · ${tk(t.rate)} ${PAY_UNIT[t.pay_type] || ''}</td></tr>${tm.bonus ? `<tr><th>বোনাস</th><td>+ ${tk(tm.bonus)}</td></tr>` : ''}${tm.deduction ? `<tr><th>কাটা</th><td>− ${tk(tm.deduction)}</td></tr>` : ''}<tr><th>মোট পাওনা</th><td>${tk(tm.earned)}</td></tr>` : ''}
   <tr><th>এবার দেওয়া হলো</th><td><b style="font-size:17px;color:#C8372B">${tk(x.amount)}</b><br><span style="font-size:12px">In words: Taka ${words(x.amount)} only</span></td></tr>
   <tr><th>মাধ্যম</th><td>${esc(METHOD[x.method] || x.method)}</td></tr>
   ${tm ? `<tr><th>এই মাসে মোট দেওয়া · বাকি</th><td>${tk(tm.paid)} · <b>${tk(tm.due)}</b></td></tr>` : ''}${x.note ? `<tr><th>নোট</th><td>${esc(x.note)}</td></tr>` : ''}</table>
-  <div style="display:flex;justify-content:space-between;margin-top:40px;font-size:12.5px"><div style="border-top:1px dotted #8A7F6C;width:40%;padding-top:4px">গ্রহণকারীর স্বাক্ষর (শিক্ষক)</div><div style="border-top:1px dotted #8A7F6C;width:40%;padding-top:4px;text-align:right">প্রদানকারীর স্বাক্ষর ও সিল</div></div></div></div>`);
+  <div style="display:flex;justify-content:space-between;margin-top:40px;font-size:12.5px"><div style="border-top:1px dotted #8A7F6C;width:40%;padding-top:4px">গ্রহণকারীর স্বাক্ষর</div><div style="border-top:1px dotted #8A7F6C;width:40%;padding-top:4px;text-align:right">প্রদানকারীর স্বাক্ষর ও সিল</div></div></div></div>`);
+}
+
+// ------------------------------------------------------------------ আমার বেতন (v57) — each paid person sees only their own salary
+async function viewMyPay() {
+  if (isDirector()) return mount('#/mypay', '<div class="card"><div class="empty">পরিচালকরা বেতন নেন না। সবার বেতনের হিসাব "স্টাফ ও শিক্ষকের বেতন" পাতায়।</div></div>');
+  mount('#/mypay', '<div class="empty">লোড হচ্ছে…</div>');
+  let r;
+  try {
+    if (DEMO) { const em = String(S.profile.email || '').toLowerCase(); const t = S.teachers.find(x => em && String(x.email || '').toLowerCase() === em);
+      r = t ? { found: true, person: t, pays: S.expenses.filter(x => x.teacher_id === t.id && x.category === 'salary'), classes: {} } : { found: false }; }
+    else { const { data, error } = await sb.rpc('my_salary'); if (error) throw error; r = data || { found: false }; }
+  } catch (e) { return mount('#/mypay', `<div class="card"><div class="empty">${/my_salary|schema cache|does not exist/.test(errMsg(e)) ? 'এই অংশ চালু করতে ডাটাবেসে আপডেট (v57) লাগবে' : esc(errMsg(e))}</div></div>`); }
+  if (!r.found) return mount('#/mypay', `<div class="top"><div><h1>আমার বেতন</h1></div></div><div class="card"><div class="empty">আপনার বেতনের তথ্য এখনো পোর্টালে যোগ করা হয়নি, অথবা যে ইমেইলে লগইন করেন সেটা বেতনের তালিকার ইমেইলের সাথে মেলেনি। পরিচালককে জানান।</div></div>`);
+  const p = r.person; const pays = (r.pays || []).slice().sort((a, b) => (b.spent_on || '').localeCompare(a.spent_on || ''));
+  const months = [...new Set([monthISO(), ...pays.map(x => x.period).filter(Boolean)])].sort().reverse().slice(0, 12);
+  const monthRow = (m) => { const ps = pays.filter(x => x.period === m); const c = (r.classes || {})[m] || { classes: 0, hours: 0 };
+    const worked = (!p.joined_on || p.joined_on <= monthEnd(m));
+    const base = p.pay_type === 'hourly' ? Math.round(num(c.hours) * num(p.rate)) : p.pay_type === 'per_class' ? num(c.classes) * num(p.rate) : (worked ? num(p.rate) : 0);
+    const bonus = ps.reduce((a, x) => a + num(x.bonus), 0), ded = ps.reduce((a, x) => a + num(x.deduction), 0), paid = ps.reduce((a, x) => a + num(x.amount), 0);
+    const owe = Math.max(0, base + bonus - ded); return { m, c, base, bonus, ded, owe, paid, due: Math.max(0, owe - paid) }; };
+  const rows = months.map(monthRow).filter(x => x.owe || x.paid || x.m === monthISO());
+  const now = rows.find(x => x.m === monthISO()) || monthRow(monthISO());
+  const year = monthISO().slice(0, 4); const yearPaid = pays.filter(x => (x.period || x.spent_on || '').startsWith(year)).reduce((a, x) => a + num(x.amount), 0);
+  mount('#/mypay', `
+  <div class="top"><div><h1>আমার বেতন</h1><p>${esc(p.name)} · ${esc(p.designation || (p.kind === 'staff' ? 'অফিস স্টাফ' : 'শিক্ষক'))} · ${esc(PAY_TYPE[p.pay_type] || '')} ${tk(p.rate)} ${PAY_UNIT[p.pay_type] || ''}</p></div></div>
+  <div class="grid g3" style="margin-bottom:16px">
+    <div class="card stat"><div class="l">${monthLabel(monthISO())}-এর পাওনা</div><div class="v">${tk(now.owe)}</div><div class="s">${p.pay_type === 'monthly' ? 'মাসিক বেতন' : `${now.c.classes}টি ক্লাস · ${now.c.hours} ঘণ্টা`}${now.bonus ? ' · বোনাস ' + tk(now.bonus) : ''}${now.ded ? ' · কাটা ' + tk(now.ded) : ''}</div></div>
+    <div class="card stat green"><div class="l">এই মাসে পেয়েছেন</div><div class="v">${tk(now.paid)}</div><div class="s">${now.due ? 'বাকি ' + tk(now.due) : now.owe ? 'পুরো পেয়েছেন' : ''}</div></div>
+    <div class="card stat"><div class="l">${window.SK_LANG === 'en' ? `Received in ${year}` : `${year} সালে মোট পেয়েছেন`}</div><div class="v">${tk(yearPaid)}</div></div></div>
+  <div class="card"><h2>মাস অনুযায়ী</h2><div class="tw"><table class="stack"><tr><th>মাস</th><th class="num">পাওনা</th><th class="num">পেয়েছেন</th><th class="num">বাকি</th></tr>${rows.map(x => `<tr><td data-l="মাস">${monthLabel(x.m)}${x.bonus ? `<div class="small muted">বোনাস ${tk(x.bonus)}</div>` : ''}${x.ded ? `<div class="small muted">কাটা ${tk(x.ded)}</div>` : ''}</td><td class="num" data-l="পাওনা">${tk(x.owe)}</td><td class="num" data-l="পেয়েছেন">${tk(x.paid)}</td><td class="num" data-l="বাকি">${x.due ? `<b style="color:var(--red)">${tk(x.due)}</b>` : badge('paid', x.owe ? 'পরিশোধিত' : '—')}</td></tr>`).join('')}</table></div></div>
+  <div class="card" style="margin-top:16px"><h2>বেতন পাওয়ার রেকর্ড</h2>${pays.length ? `<div class="tw"><table class="stack"><tr><th>তারিখ</th><th>মাস</th><th>মাধ্যম</th><th class="num">টাকা</th></tr>${pays.map(x => `<tr><td data-l="তারিখ">${fmtD(x.spent_on)}</td><td data-l="মাস">${x.period ? monthLabel(x.period) : '—'}${x.note ? `<div class="small muted">${esc(x.note)}</div>` : ''}</td><td data-l="মাধ্যম">${esc(METHOD[x.method] || x.method || '')}</td><td class="num" data-l="টাকা"><b>${tk(x.amount)}</b></td></tr>`).join('')}</table></div>` : '<div class="empty">এখনো কোনো বেতন দেওয়ার রেকর্ড নেই।</div>'}
+  <p class="small muted" style="margin:10px 0 0">হিসাবে ভুল মনে হলে পরিচালককে জানান। এই পাতা শুধু আপনি দেখতে পান।</p></div>`);
 }
 
 // ------------------------------------------------------------------ activity log (admin only)
