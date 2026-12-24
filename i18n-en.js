@@ -453,3 +453,18 @@ Object.assign(window.SK_EN, {
   "লুকানো": "Hidden",
   "মেয়াদ শেষ হলে নোটিশ ছাত্রদের সাইট থেকে নিজে থেকেই সরে যায় আর এখানে জমা থাকে। \"↻ আবার চালু\" দিয়ে আবার দেখানো যায়।": "When a notice expires it leaves the student site by itself and is kept here. Use \"↻ Show again\" to bring it back."
 });
+Object.assign(window.SK_EN, {
+  "🎓 ছাত্রছাত্রীদের": "🎓 Students", "👥 স্টাফদের": "👥 Staff", "👤 ব্যক্তিগত": "👤 Personal",
+  "সব স্টাফ ও শিক্ষক": "All staff and teachers", "শুধু শিক্ষক": "Teachers only", "শুধু অফিস স্টাফ": "Office staff only",
+  "কাকে জানাবেন": "Who is it for", "কোন স্টাফরা দেখবে": "Which staff see it", "কাকে": "To whom",
+  "একজন ছাত্র": "One student", "একজন স্টাফ / শিক্ষক": "One staff member / teacher", "স্টাফ / শিক্ষক": "Staff / teacher",
+  "স্টাফরা দেখে": "Staff see it", "শুধু উনি দেখেন": "Only they see it",
+  "চালু রাখুন (টিক তুলে দিলে লুকানো থাকবে)": "Active (untick to hide it)",
+  "কোন ছাত্রকে জানাবেন, বেছে নিন": "Choose the student", "কোন স্টাফকে জানাবেন, বেছে নিন": "Choose the staff member",
+  "স্টাফ ও শিক্ষকদের জন্য নোটিশ — পোর্টালে ঢুকলেই ড্যাশবোর্ডের উপরে দেখায়। ছাত্ররা দেখে না।": "Notices for staff and teachers — shown at the top of their dashboard. Students don't see them.",
+  "একজন ছাত্র বা একজন স্টাফকে আলাদা করে জানানো — শুধু উনিই দেখেন।": "A notice to one student or one staff member — only they see it.",
+  "স্টাফদের জন্য এখন কোনো চালু নোটিশ নেই — যেমন মিটিং, অফিসের নিয়ম বা ডিউটির সময় বদল।": "No active staff notices — e.g. a meeting, an office rule or a duty-time change.",
+  "কোনো চালু ব্যক্তিগত নোটিশ নেই।": "No active personal notices.",
+  "সব দেখুন": "See all",
+  "মেয়াদ শেষ হলে নোটিশ নিজে থেকেই সরে যায় আর এখানে জমা থাকে। \"↻ আবার চালু\" দিয়ে আবার দেখানো যায়।": "When a notice expires it is removed by itself and kept here. Use \"↻ Show again\" to bring it back."
+});

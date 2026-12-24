@@ -875,6 +875,7 @@ function viewDashboard() {
   mount('#/', `
   <div class="top"><div>${heroTitle()}<p>আজ ${fmtD(today)} · ড্যাশবোর্ড</p></div>
     <div class="row no-print"><a class="btn" href="#/students/new">+ নতুন ছাত্র</a><button class="btn gold" id="qp">+ টাকা জমা</button><a class="btn ghost" href="#/attendance">আজকের হাজিরা</a>${isAdmin() ? '<a class="btn ghost" href="#/weekly">সাপ্তাহিক সারাংশ</a>' : ''}</div></div>
+  ${staffNoticeBar()}
   ${(() => { const al = computeAlerts(); const red = al.filter(a => a.level === 'red'); if (!al.length) return ''; return `<a class="alertbar ${red.length ? 'red' : ''}" href="#/alerts"><b>${red.length ? red.length + 'টি জরুরি সতর্কতা' : al.length + 'টি সতর্কতা'}</b><span>${esc(al.slice(0, 2).map(a => { const t = studentName(byId(S.students, a.sid)) + ': ' + a.what + ' — ' + a.issue; return t.length > 110 ? t.slice(0, 108) + '…' : t; }).join(' · '))}${al.length > 2 ? ` · আরও ${al.length - 2}টি` : ''}</span><span class="go">দেখুন →</span></a>`; })()}
   ${isAdmin() && (!S.settings.last_backup_at || daysBetween(S.settings.last_backup_at.slice(0, 10), today) >= 7) ? `<a class="alertbar" href="#/reports" style="margin-bottom:16px"><b>${S.settings.last_backup_at ? daysBetween(S.settings.last_backup_at.slice(0, 10), today) + ' দিন ব্যাকআপ নেওয়া হয়নি' : 'এখনো কোনো ব্যাকআপ নেওয়া হয়নি'}</b><span>রিপোর্ট পাতা থেকে "পুরো ব্যাকআপ নিন" চেপে ZIP ফাইলটা ল্যাপটপ বা Google Drive-এ রাখুন।</span><span class="go">ব্যাকআপ নিন →</span></a>` : ''}
   ${todayOff.off ? `<div class="alertbar" style="margin-bottom:16px"><b>আজ ক্লাস নেই</b><span>${esc(todayOff.why)}</span></div>` : ''}
@@ -3525,6 +3526,30 @@ async function hwCheckModal(h, x) {
 const NOTICE_LV = { all: 'সব লেভেল', N5: 'N5', N4: 'N4', N3: 'N3' };
 const NOTICE_BATCH = { all: 'সব ব্যাচ', morning: BATCH.morning, evening: BATCH.evening };
 const noticeLive = (n) => n.published !== false && (!n.ends_on || n.ends_on >= todayISO());
+// three kinds of notice: for students (all / level / batch), for staff (all / teachers / office), or for one person
+const NOTICE_AUD = { students: '🎓 ছাত্রছাত্রীদের', staff: '👥 স্টাফদের', person: '👤 ব্যক্তিগত' };
+const STAFF_GRP = { all: 'সব স্টাফ ও শিক্ষক', teachers: 'শুধু শিক্ষক', office: 'শুধু অফিস স্টাফ' };
+const audOf = (n) => n.audience || 'students';
+const isTeachRole = (r) => ['teacher', 'head_teacher'].includes(r);
+const canStaffNotice = () => isAdmin() || (S.profile && S.profile.role === 'manager');
+function noticeForMe(n) {   // a staff or personal notice meant for the signed-in staff member
+  const a = audOf(n), me = S.profile || {};
+  if (a === 'staff') return !n.staff_group || n.staff_group === 'all' || (n.staff_group === 'teachers') === isTeachRole(me.role);
+  return a === 'person' && !!n.target_profile && n.target_profile === me.id;
+}
+function noticeTo(n) {
+  const a = audOf(n);
+  if (a === 'staff') return '👥 ' + (STAFF_GRP[n.staff_group] || STAFF_GRP.all);
+  if (a === 'person') { if (n.target_student) return '👤 ছাত্র: ' + studentName(byId(S.students, n.target_student)); const p = (S.profiles || []).find(x => x.id === n.target_profile); return '👤 স্টাফ: ' + (p ? p.name || '—' : '—'); }
+  return '🎓 ' + (NOTICE_LV[n.level] || n.level) + ' · ' + (NOTICE_BATCH[n.batch] || n.batch);
+}
+function staffNoticeBar() {   // dashboard: staff notices and personal notices for me
+  if (!S.profile) return '';
+  const ns = (S.notices || []).filter(n => noticeLive(n) && noticeForMe(n) && n.created_by !== S.profile.id);
+  if (!ns.length) return '';
+  return `<div class="card" style="margin-bottom:16px;border-left:4px solid var(--gold)"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b>📢 আপনার জন্য নোটিশ (${ns.length})</b><a class="btn sm ghost" href="#/notices?a=${audOf(ns[0])}">সব দেখুন</a></div>
+    ${ns.slice(0, 4).map(n => `<div style="padding:8px 0;border-top:1px solid var(--line)"><b>${n.pinned ? '📌 ' : ''}${audOf(n) === 'person' ? '👤 ' : ''}${esc(n.title)}</b><div class="small muted">${fmtDT(n.created_at)}${n.author ? ' · ' + esc(n.author) : ''}</div>${n.body ? `<div style="white-space:pre-line;margin-top:4px;line-height:1.6">${esc(n.body)}</div>` : ''}</div>`).join('')}</div>`;
+}
 // ------------------------------------------------------------------ class board: the student site's kana and counting tools, big, for the projector/TV
 function viewBoard(q) {
   const t = q && q.get && q.get('t') === 'kana' ? 'kana' : 'cnt';
@@ -3744,54 +3769,75 @@ function viewLeave(q) {
   });
 }
 
-function viewNotices() {
-  const list = (S.notices || []).slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || String(b.created_at || '').localeCompare(String(a.created_at || '')));
+function viewNotices(q) {
+  const qa = q && q.get ? q.get('a') : ''; const tab = NOTICE_AUD[qa] ? qa : 'students';
+  const all = S.notices || [];
+  const cnt = (k) => all.filter(n => audOf(n) === k && noticeLive(n)).length;
+  const canEdit = (n) => audOf(n) === 'students' || n.target_student || canStaffNotice() || n.created_by === (S.profile || {}).id;
+  const list = all.filter(n => audOf(n) === tab).slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || String(b.created_at || '').localeCompare(String(a.created_at || '')));
   const live = list.filter(noticeLive);
   // expired notices are not deleted: they move to the history (newest first), hidden ones stay apart
   const expired = list.filter(n => n.published !== false && n.ends_on && n.ends_on < todayISO()).sort((x, y) => (y.ends_on || '').localeCompare(x.ends_on || ''));
   const hidden = list.filter(n => n.published === false);
   const left = (n) => { if (!n.ends_on) return 'মেয়াদ নেই — সবসময় দেখাবে'; const d = Math.round((new Date(n.ends_on) - new Date(todayISO())) / 864e5); return d === 0 ? 'আজ শেষ দিন' : `আর ${d} দিন দেখাবে (${fmtD(n.ends_on)} পর্যন্ত)`; };
   const byMonth = {}; expired.forEach(n => { const k = n.ends_on.slice(0, 7); (byMonth[k] = byMonth[k] || []).push(n); });
-  const card = (n) => `<div class="card click notice ${noticeLive(n) ? '' : 'off'}" data-nt="${n.id}"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px">
-      <div style="min-width:0"><b style="font-size:16px">${n.pinned ? '📌 ' : ''}${esc(n.title)}</b><div class="small muted" style="margin-top:2px">${esc(NOTICE_LV[n.level] || n.level)} · ${esc(NOTICE_BATCH[n.batch] || n.batch)} · ${fmtDT(n.created_at)}${n.author ? ' · ' + esc(n.author) : ''}</div>${noticeLive(n) ? `<div class="small" style="margin-top:4px;color:${n.ends_on && n.ends_on <= todayISO() ? 'var(--red)' : 'var(--muted)'}">⏳ ${left(n)}</div>` : n.ends_on && n.ends_on < todayISO() ? `<div class="small muted" style="margin-top:4px">🗂 মেয়াদ শেষ হয়েছে ${fmtD(n.ends_on)}</div>` : ''}</div>
-      <div class="row" style="gap:6px;flex:none">${n.published === false ? badge('dropped', 'লুকানো') : !noticeLive(n) ? badge('dropped', 'মেয়াদ শেষ') : badge('active', 'ছাত্ররা দেখে')}${!noticeLive(n) && n.published !== false ? `<button class="btn sm ghost" data-nre="${n.id}">↻ আবার চালু</button>` : ''}<button class="btn sm ghost" data-nwa="${n.id}" data-stop>WhatsApp</button></div></div>
+  const card = (n) => `<div class="card ${canEdit(n) ? 'click' : ''} notice ${noticeLive(n) ? '' : 'off'}" ${canEdit(n) ? `data-nt="${n.id}"` : ''}><div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px">
+      <div style="min-width:0"><b style="font-size:16px">${n.pinned ? '📌 ' : ''}${esc(n.title)}</b><div class="small muted" style="margin-top:2px">${esc(noticeTo(n))} · ${fmtDT(n.created_at)}${n.author ? ' · ' + esc(n.author) : ''}</div>${noticeLive(n) ? `<div class="small" style="margin-top:4px;color:${n.ends_on && n.ends_on <= todayISO() ? 'var(--red)' : 'var(--muted)'}">⏳ ${left(n)}</div>` : n.ends_on && n.ends_on < todayISO() ? `<div class="small muted" style="margin-top:4px">🗂 মেয়াদ শেষ হয়েছে ${fmtD(n.ends_on)}</div>` : ''}</div>
+      <div class="row" style="gap:6px;flex:none">${n.published === false ? badge('dropped', 'লুকানো') : !noticeLive(n) ? badge('dropped', 'মেয়াদ শেষ') : badge('active', tab === 'staff' ? 'স্টাফরা দেখে' : tab === 'person' ? 'শুধু উনি দেখেন' : 'ছাত্ররা দেখে')}${!noticeLive(n) && n.published !== false && canEdit(n) ? `<button class="btn sm ghost" data-nre="${n.id}">↻ আবার চালু</button>` : ''}<button class="btn sm ghost" data-nwa="${n.id}" data-stop>WhatsApp</button></div></div>
       ${n.body ? `<div style="white-space:pre-line;margin-top:8px;line-height:1.7">${esc(n.body)}</div>` : ''}</div>`;
   mount('#/notices', `
-  <div class="top"><div><h1>নোটিশ বোর্ড</h1><p>এখানে লেখা নোটিশ ছাত্রদের সাইটে উপরে দেখায় — সবাইকে, অথবা শুধু একটা লেভেল বা ব্যাচকে।</p></div>
+  <div class="top"><div><h1>নোটিশ বোর্ড</h1><p>${tab === 'staff' ? 'স্টাফ ও শিক্ষকদের জন্য নোটিশ — পোর্টালে ঢুকলেই ড্যাশবোর্ডের উপরে দেখায়। ছাত্ররা দেখে না।' : tab === 'person' ? 'একজন ছাত্র বা একজন স্টাফকে আলাদা করে জানানো — শুধু উনিই দেখেন।' : 'এখানে লেখা নোটিশ ছাত্রদের সাইটে উপরে দেখায় — সবাইকে, অথবা শুধু একটা লেভেল বা ব্যাচকে।'}</p></div>
     <div class="row"><button class="btn" id="nadd">+ নতুন নোটিশ</button></div></div>
-  ${live.length ? live.map(card).join('') : '<div class="card"><div class="empty">এখন কোনো চালু নোটিশ নেই। "+ নতুন নোটিশ" দিয়ে লিখুন — যেমন ছুটি, পরীক্ষার তারিখ বা ক্লাসের সময় বদল।</div></div>'}
+  <div class="tabs" role="tablist" style="margin-bottom:14px">${Object.entries(NOTICE_AUD).map(([k, l]) => `<button data-na="${k}" class="${tab === k ? 'on' : ''}">${l}${cnt(k) ? ` (${cnt(k)})` : ''}</button>`).join('')}</div>
+  ${live.length ? live.map(card).join('') : `<div class="card"><div class="empty">${tab === 'staff' ? 'স্টাফদের জন্য এখন কোনো চালু নোটিশ নেই — যেমন মিটিং, অফিসের নিয়ম বা ডিউটির সময় বদল।' : tab === 'person' ? 'কোনো চালু ব্যক্তিগত নোটিশ নেই।' : 'এখন কোনো চালু নোটিশ নেই। "+ নতুন নোটিশ" দিয়ে লিখুন — যেমন ছুটি, পরীক্ষার তারিখ বা ক্লাসের সময় বদল।'}</div></div>`}
   ${hidden.length ? `<h2 style="margin:22px 0 8px">লুকানো (${hidden.length})</h2>${hidden.map(card).join('')}` : ''}
-  ${expired.length ? `<details class="card" style="margin-top:22px"><summary style="cursor:pointer;font-weight:700;font-size:17px">🗂 নোটিশের ইতিহাস — মেয়াদ শেষ হওয়া ${expired.length}টি নোটিশ</summary><p class="small muted" style="margin:6px 0 12px">মেয়াদ শেষ হলে নোটিশ ছাত্রদের সাইট থেকে নিজে থেকেই সরে যায় আর এখানে জমা থাকে। "↻ আবার চালু" দিয়ে আবার দেখানো যায়।</p>${Object.entries(byMonth).map(([mo, ns]) => `<h3 style="margin:14px 0 8px;font-size:14px" class="muted">${monthLabel(mo)}</h3>${ns.map(card).join('')}`).join('')}</details>` : ''}`, () => {
-    $('#nadd').onclick = () => noticeModal(null);
+  ${expired.length ? `<details class="card" style="margin-top:22px"><summary style="cursor:pointer;font-weight:700;font-size:17px">🗂 নোটিশের ইতিহাস — মেয়াদ শেষ হওয়া ${expired.length}টি নোটিশ</summary><p class="small muted" style="margin:6px 0 12px">মেয়াদ শেষ হলে নোটিশ নিজে থেকেই সরে যায় আর এখানে জমা থাকে। "↻ আবার চালু" দিয়ে আবার দেখানো যায়।</p>${Object.entries(byMonth).map(([mo, ns]) => `<h3 style="margin:14px 0 8px;font-size:14px" class="muted">${monthLabel(mo)}</h3>${ns.map(card).join('')}`).join('')}</details>` : ''}`, () => {
+    $('#nadd').onclick = () => noticeModal(null, false, tab);
+    $$('[data-na]').forEach(b => b.onclick = () => { location.hash = '#/notices?a=' + b.dataset.na; });
     $$('[data-nre]').forEach(b => b.onclick = (e) => { e.stopPropagation(); noticeModal(byId(S.notices, b.dataset.nre), true); });
     $$('[data-nt]').forEach(c => c.onclick = () => noticeModal(byId(S.notices, c.dataset.nt)));
     $$('[data-nwa]').forEach(b => b.onclick = (e) => { e.stopPropagation(); const n = byId(S.notices, b.dataset.nwa);
-      const text = `📢 ${S.settings.institute_bn}\n*${n.title}*\n\n${n.body || ''}\n\nছাত্রদের সাইট: ${studentSiteUrl()}`;
-      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener'); });
+      const st = n.target_student && byId(S.students, n.target_student);
+      const text = `📢 ${S.settings.institute_bn}\n*${n.title}*\n\n${n.body || ''}${audOf(n) === 'staff' ? '' : `\n\nছাত্রদের সাইট: ${studentSiteUrl()}`}`;
+      window.open(`https://wa.me/${st && st.phone ? waNum(st.phone) : ''}?text=` + encodeURIComponent(text), '_blank', 'noopener'); });
   });
 }
-function noticeModal(n, renew) {
+function noticeModal(n, renew, tab) {
   const addDays = (k) => { const d = new Date(todayISO()); d.setDate(d.getDate() + k); return d.toISOString().slice(0, 10); };
-  const v = n ? (renew ? { ...n, ends_on: addDays(7), published: true } : n) : { level: 'all', batch: 'all', pinned: false, published: true, ends_on: addDays(7) };
+  const v = n ? (renew ? { ...n, ends_on: addDays(7), published: true } : n) : { audience: tab || 'students', staff_group: 'all', level: 'all', batch: 'all', pinned: false, published: true, ends_on: addDays(7) };
+  const aud0 = audOf(v), pk0 = v.target_profile ? 'staff' : 'student';
+  const staffOk = canStaffNotice() || !!(n && n.created_by === S.profile.id && !n.target_student);
+  const studs = S.students.filter(s => s.status !== 'dropped' || s.id === v.target_student).sort((x, y) => studentName(x).localeCompare(studentName(y)));
+  const people = (S.profiles || []).filter(p => p.id !== S.profile.id || p.id === v.target_profile);
   openModal(`<h2>${n ? 'নোটিশ বদলান' : 'নতুন নোটিশ'}</h2>
   <form id="nf" class="form">
     <label class="f full">শিরোনাম<input name="title" required maxlength="120" value="${esc(v.title || '')}" placeholder="যেমন: আগামী শুক্রবার ক্লাস বন্ধ"></label>
     <label class="f full">বিস্তারিত<textarea name="body" maxlength="2000" rows="5" placeholder="যা জানাতে চান…">${esc(v.body || '')}</textarea></label>
-    <label class="f">কারা দেখবে — লেভেল<select name="level">${Object.entries(NOTICE_LV).map(([k, l]) => `<option value="${k}" ${v.level === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
-    <label class="f">ব্যাচ<select name="batch">${Object.entries(NOTICE_BATCH).map(([k, l]) => `<option value="${k}" ${v.batch === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+    <div class="f full">কাকে জানাবেন<span class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">${Object.entries(NOTICE_AUD).filter(([k]) => k !== 'staff' || staffOk).map(([k, l]) => `<label class="btn sm ghost" style="cursor:pointer"><input type="radio" name="audience" value="${k}" ${aud0 === k ? 'checked' : ''} style="width:auto;margin-right:4px">${l}</label>`).join('')}</span></div>
+    <label class="f" data-aud="staff">কোন স্টাফরা দেখবে<select name="staff_group">${Object.entries(STAFF_GRP).map(([k, l]) => `<option value="${k}" ${v.staff_group === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+    <label class="f" data-aud="person">কাকে<select name="pkind"><option value="student" ${pk0 === 'student' ? 'selected' : ''}>একজন ছাত্র</option>${staffOk ? `<option value="staff" ${pk0 === 'staff' ? 'selected' : ''}>একজন স্টাফ / শিক্ষক</option>` : ''}</select></label>
+    <label class="f" data-aud="person" data-pk="student">ছাত্র<select name="target_student"><option value="">— বেছে নিন —</option>${studs.map(s => `<option value="${s.id}" ${v.target_student === s.id ? 'selected' : ''}>${esc(studentName(s))} (${esc(s.admission_no || '')})</option>`).join('')}</select></label>
+    <label class="f" data-aud="person" data-pk="staff">স্টাফ / শিক্ষক<select name="target_profile"><option value="">— বেছে নিন —</option>${people.map(p => `<option value="${p.id}" ${v.target_profile === p.id ? 'selected' : ''}>${esc(p.name || p.email || '—')}</option>`).join('')}</select></label>
+    <label class="f" data-aud="students">কারা দেখবে — লেভেল<select name="level">${Object.entries(NOTICE_LV).map(([k, l]) => `<option value="${k}" ${v.level === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+    <label class="f" data-aud="students">ব্যাচ<select name="batch">${Object.entries(NOTICE_BATCH).map(([k, l]) => `<option value="${k}" ${v.batch === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
     <label class="f full">মেয়াদ — কোন দিন পর্যন্ত দেখাবে<span class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">${[['আজই', 0], ['৩ দিন', 3], ['১ সপ্তাহ', 7], ['১৫ দিন', 15], ['১ মাস', 30], ['সবসময়', -1]].map(([l, k]) => `<button type="button" class="btn sm ghost" data-nexp="${k}">${l}</button>`).join('')}<input name="ends_on" type="date" value="${esc(v.ends_on || '')}" style="max-width:180px"></span><small class="muted" id="nexpl"></small></label>
     <label class="f" style="flex-direction:row;align-items:center;gap:8px;margin-top:22px"><input name="pinned" type="checkbox" ${v.pinned ? 'checked' : ''} style="width:auto"> 📌 সবার উপরে রাখুন</label>
-    <label class="f full" style="flex-direction:row;align-items:center;gap:8px"><input name="published" type="checkbox" ${v.published === false ? '' : 'checked'} style="width:auto"> ছাত্ররা দেখতে পাবে</label>
+    <label class="f full" style="flex-direction:row;align-items:center;gap:8px"><input name="published" type="checkbox" ${v.published === false ? '' : 'checked'} style="width:auto"> চালু রাখুন (টিক তুলে দিলে লুকানো থাকবে)</label>
     <div class="full row" style="justify-content:flex-end">${n ? '<button type="button" class="btn ghost" id="ndel" style="color:var(--red);margin-right:auto">মুছুন</button>' : ''}<button type="button" class="btn ghost" id="ncc">বাতিল</button><button class="btn" type="submit">${n ? 'সংরক্ষণ' : 'প্রকাশ করুন'}</button></div>
   </form>`);
   const f = $('#nf'); $('#ncc').onclick = closeModal;
-  const expl = () => { const e = f.ends_on.value; $('#nexpl').textContent = e ? `${fmtD(e)}-এর পর নোটিশটা ছাত্রদের সাইট থেকে নিজে থেকে সরে যাবে, আর "নোটিশের ইতিহাস"-এ জমা থাকবে।` : 'মেয়াদ নেই — নিজে না সরানো পর্যন্ত দেখাবে।'; };
+  const audSel = () => (f.querySelector('[name=audience]:checked') || {}).value || 'students';
+  const sync = () => { const a = audSel(), pk = f.pkind.value; $$('#nf [data-aud]').forEach(el => { el.style.display = el.dataset.aud === a && (!el.dataset.pk || el.dataset.pk === pk) ? '' : 'none'; }); };
+  $$('#nf [name=audience]').forEach(x => x.onchange = sync); f.pkind.onchange = sync; sync();
+  const expl = () => { const e = f.ends_on.value; $('#nexpl').textContent = e ? `${fmtD(e)}-এর পর নোটিশটা নিজে থেকে সরে যাবে, আর "নোটিশের ইতিহাস"-এ জমা থাকবে।` : 'মেয়াদ নেই — নিজে না সরানো পর্যন্ত দেখাবে।'; };
   $$('[data-nexp]').forEach(b => b.onclick = () => { const k = +b.dataset.nexp; f.ends_on.value = k < 0 ? '' : addDays(k); expl(); }); f.ends_on.onchange = expl; expl();
   f.onsubmit = async (e) => {
     e.preventDefault(); const btn = f.querySelector('button[type=submit]'); btn.disabled = true;
-    const d = { title: f.title.value.trim(), body: f.body.value.trim(), level: f.level.value, batch: f.batch.value, ends_on: f.ends_on.value || null, pinned: f.pinned.checked, published: f.published.checked, updated_at: new Date().toISOString() };
-    if (!n) d.author = S.profile.name || '';
-    try { const row = n ? await API.update('notices', n.id, d) : await API.insert('notices', d); putLocal('notices', row); closeModal(); toast(renew ? 'নোটিশ আবার চালু হয়েছে' : n ? 'সংরক্ষণ হয়েছে' : 'নোটিশ প্রকাশ হয়েছে'); render(); }
+    const a = audSel(), pk = f.pkind.value;
+    if (a === 'person' && !(pk === 'student' ? f.target_student.value : f.target_profile.value)) { btn.disabled = false; return toast(pk === 'student' ? 'কোন ছাত্রকে জানাবেন, বেছে নিন' : 'কোন স্টাফকে জানাবেন, বেছে নিন', true); }
+    const d = { title: f.title.value.trim(), body: f.body.value.trim(), audience: a, staff_group: a === 'staff' ? f.staff_group.value : 'all', target_student: a === 'person' && pk === 'student' ? f.target_student.value : null, target_profile: a === 'person' && pk === 'staff' ? f.target_profile.value : null, level: a === 'students' ? f.level.value : 'all', batch: a === 'students' ? f.batch.value : 'all', ends_on: f.ends_on.value || null, pinned: f.pinned.checked, published: f.published.checked, updated_at: new Date().toISOString() };
+    if (!n) { d.author = S.profile.name || ''; d.created_by = S.profile.id; }
+    try { const row = n ? await API.update('notices', n.id, d) : await API.insert('notices', d); putLocal('notices', row); closeModal(); toast(renew ? 'নোটিশ আবার চালু হয়েছে' : n ? 'সংরক্ষণ হয়েছে' : 'নোটিশ প্রকাশ হয়েছে'); if (location.hash !== '#/notices?a=' + a) location.hash = '#/notices?a=' + a; else render(); }
     catch (err) { btn.disabled = false; toast(errMsg(err), true); }
   };
   const del = $('#ndel'); if (del) del.onclick = async () => {
@@ -4184,6 +4230,7 @@ function viewTeacherHome() {
   mount('#/', `
   <div class="top"><div>${heroTitle()}<p>আজ ${fmtD(today)} · শিক্ষকের পাতা</p></div>
     <div class="row no-print"><a class="btn gold" href="#/students/new">+ নতুন ভর্তি</a><a class="btn" href="#/attendance">আজকের হাজিরা</a><a class="btn ghost" href="#/exams">পরীক্ষা ও নম্বর</a><a class="btn ghost" href="#/mocks">মক টেস্ট</a><a class="btn ghost" href="#/materials">পড়ার উপকরণ</a></div></div>
+  ${staffNoticeBar()}
   ${todayOff.off ? `<div class="alertbar" style="margin-bottom:16px"><b>আজ ক্লাস নেই</b><span>${esc(todayOff.why)}</span></div>` : ''}
   ${missAtt.length ? `<a class="alertbar" href="#/attendance?d=${missAtt[0].date}&l=${missAtt[0].level}&b=${missAtt[0].batch}" style="margin-bottom:16px"><b>${missAtt.length}টি ক্লাসের হাজিরা নেওয়া হয়নি</b><span>${missAtt.slice(0, 3).map(x => `${fmtD(x.date)} ${x.level} ${BATCH[x.batch]}`).join(' · ')}${missAtt.length > 3 ? ' …' : ''}</span></a>` : ''}
   <div class="grid g2 hero">${upNextCard()}${needsYouCard()}</div>

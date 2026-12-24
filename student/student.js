@@ -142,7 +142,7 @@ const Demo = {
   notices() {
     const uid = this.uid(); const s = uid && this.read('students').find(x => x.auth_user_id === uid); if (!s) return [];
     const lv = this.levels(s); const t = bdToday();
-    return this.read('notices').filter(n => n.published !== false && (!n.ends_on || n.ends_on >= t) && (n.level === 'all' || lv.includes(n.level)) && (n.batch === 'all' || n.batch === s.batch))
+    return this.read('notices').filter(n => n.published !== false && (!n.ends_on || n.ends_on >= t) && ((n.audience || 'students') === 'students' && (n.level === 'all' || lv.includes(n.level)) && (n.batch === 'all' || n.batch === s.batch) || (n.audience === 'person' && n.target_student === s.id)))
       .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || String(b.created_at).localeCompare(String(a.created_at)));
   },
   japan() {
@@ -971,7 +971,7 @@ const ntWhen = (iso) => { const d = new Date(iso); return `${BN_NUM(d.getDate())
 function noticeRow(d, n, seen) {
   const open = !!NT_OPEN[n.id]; const isNew = !seen.includes(String(n.id));
   return `<div class="nt ${open ? 'open' : ''}" data-nt="${esc(n.id)}" role="button" tabindex="0" aria-expanded="${open}">
-    <div class="row" style="justify-content:space-between;gap:8px;align-items:flex-start"><div style="min-width:0"><b>${n.pinned ? '📌 ' : ''}${esc(n.title)}</b>${isNew ? ' <span class="newtag">নতুন</span>' : ''}<div class="small muted">${ntWhen(n.created_at)}${n.author ? ' · ' + esc(n.author) : ''}</div></div><span class="chev">${open ? '▲' : '▼'}</span></div>
+    <div class="row" style="justify-content:space-between;gap:8px;align-items:flex-start"><div style="min-width:0"><b>${n.pinned ? '📌 ' : ''}${esc(n.title)}</b>${n.personal || n.audience === 'person' ? ' <span class="newtag" style="background:var(--navy)">👤 শুধু আপনার জন্য</span>' : ''}${isNew ? ' <span class="newtag">নতুন</span>' : ''}<div class="small muted">${ntWhen(n.created_at)}${n.author ? ' · ' + esc(n.author) : ''}</div></div><span class="chev">${open ? '▲' : '▼'}</span></div>
     ${open && n.body ? `<div class="ntb">${esc(n.body)}</div>` : ''}</div>`;
 }
 function noticesHtml(d) {
