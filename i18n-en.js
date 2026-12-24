@@ -441,3 +441,4 @@ Object.assign(window.SK_EN, {
   "এ মাসে কিছু নেই": "Nothing this month"
 });
 Object.assign(window.SK_EN, { "বেতন পাঠানোর নম্বর (বিকাশ / নগদ)": "Number to send salary to (bKash / Nagad)", "বেতন পাঠানোর নম্বর": "Salary number (bKash / Nagad)", "যেমন: 01XXXXXXXXX (বিকাশ)": "e.g. 01XXXXXXXXX (bKash)" });
+Object.assign(window.SK_EN, { "ব্যাংক অ্যাকাউন্ট": "Bank account", "যেমন: DBBL · 147.103.1031406": "e.g. DBBL · 147.103.1031406", "বিকাশ/নগদ": "bKash/Nagad", "ব্যাংক": "Bank" });
