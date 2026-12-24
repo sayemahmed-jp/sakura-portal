@@ -40,7 +40,7 @@ h1,h2,h3{text-wrap:balance}
   border-right:1px solid rgba(201,169,92,.25)}
 .side::after{content:"";position:absolute;inset:auto 0 0 0;height:180px;pointer-events:none;background:var(--seigaiha) 0 0/48px 24px;opacity:.7;-webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000)}
 .brand{display:flex;align-items:center;gap:12px;padding:20px 18px 18px;border-bottom:1px solid rgba(201,169,92,.28)}
-.brand b{display:block;font:700 16px/1.2 var(--f-head);color:#fff;letter-spacing:.01em}
+.brand b{display:block;font:700 14px/1.25 var(--f-head);color:#fff;letter-spacing:0}
 .brand small{display:block;color:var(--gold3);font:600 11px/1.5 var(--f-brand);letter-spacing:.22em;margin-top:2px}
 .kamon{flex:none;width:40px;height:40px;border-radius:50%;background:#FBF8F1;border:2px solid var(--gold2);display:grid;place-items:center;box-shadow:0 0 0 3px rgba(201,169,92,.15)}
 .nav{flex:1;overflow-y:auto;padding:8px 10px 16px;display:flex;flex-direction:column;gap:1px;position:relative;z-index:1;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}

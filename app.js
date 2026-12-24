@@ -1,4 +1,4 @@
-/* Sakura Institute · Student & accounts portal
+/* Sakura Japanese Language Institute · Student & accounts portal
    Plain JavaScript, no build step. Works in DEMO mode (browser storage)
    or with Supabase (see config.js and supabase-schema.sql). */
 (() => {
@@ -15,8 +15,8 @@ const BUCKET = 'documents';
 const LEVELS = ['N5', 'N4', 'N3'];
 const PACKAGES = ['N5', 'N4', 'N3', 'N5+N4', 'N5+N4+N3'];
 const DEFAULT_SETTINGS = { refund_policy: 'ভর্তির ৩ দিনের মধ্যে জানালে সম্পূর্ণ ফি ফেরত; এরপর ফি ফেরতযোগ্য নয়।', cash_limit: 50000,
-  institute_bn: 'সাকুরা ইনস্টিটিউট',
-  institute_en: 'Sakura Institute',
+  institute_bn: 'সাকুরা জাপানিজ ল্যাঙ্গুয়েজ ইনস্টিটিউট',
+  institute_en: 'Sakura Japanese Language Institute',
   institute_ja: 'さくら日本語学院',
   address: '',
   phone: '01642-173100, 01406-691621',
@@ -93,7 +93,7 @@ function verifyCardHtml(s) {
   <button class="btn">সংরক্ষণ</button></div></form></div>`;
 }
 function verifyProblemsText(s) { const c = verifyOf(s).checks || {}; const L = VERIFY_CHECKS.filter(([k]) => (c[k] || {}).s === 'bad').map(([k, l], i) => `${i + 1}. ${l}${c[k].n ? ' — ' + c[k].n : ''}`);
-  const v = verifyOf(s); return `আসসালামু আলাইকুম। ${S.settings.institute_bn || 'সাকুরা ইনস্টিটিউট'} থেকে বলছি। ${studentName(s)}-এর জাপানে আবেদনের কাগজ মিলিয়ে দেখতে গিয়ে নিচের বিষয়গুলো ঠিক করা দরকার:\n\n${L.join('\n')}${v.fix_by ? `\n\nঅনুগ্রহ করে ${fmtD(v.fix_by)}-এর মধ্যে ঠিক করে অফিসে কাগজ নিয়ে আসুন।` : '\n\nঠিক করে অফিসে কাগজ নিয়ে এলে আমরা আবার মিলিয়ে দেখব।'} ধন্যবাদ।`; }
+  const v = verifyOf(s); return `আসসালামু আলাইকুম। ${S.settings.institute_bn || 'সাকুরা জাপানিজ ল্যাঙ্গুয়েজ ইনস্টিটিউট'} থেকে বলছি। ${studentName(s)}-এর জাপানে আবেদনের কাগজ মিলিয়ে দেখতে গিয়ে নিচের বিষয়গুলো ঠিক করা দরকার:\n\n${L.join('\n')}${v.fix_by ? `\n\nঅনুগ্রহ করে ${fmtD(v.fix_by)}-এর মধ্যে ঠিক করে অফিসে কাগজ নিয়ে আসুন।` : '\n\nঠিক করে অফিসে কাগজ নিয়ে এলে আমরা আবার মিলিয়ে দেখব।'} ধন্যবাদ।`; }
 function printVerify(s) { const { v } = verifySummary(s); const c = v.checks || {};
   const w = window.open('', '_blank'); if (!w) return toast('পপ-আপ চালু করুন', true);
   w.document.write(`<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>প্রাথমিক যাচাই — ${esc(studentName(s))}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap"><style>body{font:13px/1.5 'Hind Siliguri',sans-serif;margin:24px;color:#1F2433}h1{font-size:20px;margin:0}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{border:1px solid #bbb;padding:6px;text-align:left;vertical-align:top}th{background:#1F2433;color:#fff}.bad{color:#B8262B;font-weight:700}.ok{color:#2E7D4F}.m{color:#555}</style></head><body>
@@ -676,7 +676,7 @@ function mxHead(active, al, red, name, svg) {
     const cnt = h === '#/alerts' ? al.length : h === '#/pending' && Array.isArray(S.office_questions) ? S.office_questions.filter(x => !x.told_at && (isAdmin() ? !x.answered_at : !!x.answered_at)).length : 0;
     return `<a href="${h}" class="mxtile ${active === h ? 'on' : ''}"><span class="ti" style="background:${bg};color:${fg}">${svg(n[2])}</span><span class="tl">${n[1]}</span>${cnt ? `<span class="tb ${h === '#/alerts' && !red ? 'amb' : ''}">${cnt}</span>` : ''}</a>`; }).join('');
   return `<div class="mx"><div class="mxh"><h2>মেনু</h2><button type="button" class="mxx" id="mxclose" aria-label="মেনু বন্ধ করুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <button type="button" class="mxme" id="mxme"><span class="me">${esc((name.trim()[0] || '?').toUpperCase())}</span><span class="mt"><b>${esc(name)}</b><small>${ROLE_NAME[S.profile.role] || 'স্টাফ'} · ${esc(S.settings.institute_bn || 'সাকুরা ইনস্টিটিউট')}</small></span><span class="kamon">${KAMON}</span></button>
+    <button type="button" class="mxme" id="mxme"><span class="me">${esc((name.trim()[0] || '?').toUpperCase())}</span><span class="mt"><b>${esc(name)}</b><small>${ROLE_NAME[S.profile.role] || 'স্টাফ'} · ${esc(S.settings.institute_bn || 'সাকুরা জাপানিজ ল্যাঙ্গুয়েজ ইনস্টিটিউট')}</small></span><span class="kamon">${KAMON}</span></button>
     ${tiles ? `<div class="mxl">আপনার শর্টকাট</div><div class="mxtiles">${tiles}</div>` : ''}<div class="mxl">সব মেনু</div></div>`;
 }
 // open / close a menu section with a smooth height animation instead of a jump
@@ -934,7 +934,7 @@ function addStaffWallet() {
   const tag = /ব্যবস্থাপনা|managing|\bMD\b/i.test(c.designation || '') ? 'MANAGING DIRECTOR' : (ROLE_EN[p.role] || 'STAFF');
   const el = document.createElement('div'); el.className = 'swal no-print';
   el.innerHTML = `<div class="wcard" id="wcard" role="button" tabindex="0" aria-label="আমার আইডি কার্ড — উল্টাতে চাপুন"><div class="wci">
-    <div class="wf wfront"><div class="wtop"><span class="kamon">${KAMON}</span><div class="wbrand"><b>${esc(st.institute_bn || 'সাকুরা ইনস্টিটিউট')}</b><small>さくら日本語学院 · STAFF ID</small></div></div>
+    <div class="wf wfront"><div class="wtop"><span class="kamon">${KAMON}</span><div class="wbrand"><b>${esc(st.institute_bn || 'সাকুরা জাপানিজ ল্যাঙ্গুয়েজ ইনস্টিটিউট')}</b><small>さくら日本語学院 · STAFF ID</small></div></div>
       <div class="wmid"><div class="wph" id="wph"><span>${esc(((p.name || '?').trim()[0] || '?').toUpperCase())}</span></div>
         <div class="wtx"><b>${esc(p.name || '')}</b><small>${esc(c.designation || ROLE_NAME[p.role] || '')}</small><div class="wtags"><i>${esc(tag)}</i>${c.blood_group ? `<i class="b">🩸 ${esc(c.blood_group)}</i>` : ''}</div></div></div>
       <div class="wbot"><span class="wno">${esc(c.staff_no || '')}</span><span class="whint">QR দেখতে চাপুন ↻</span></div></div>
@@ -2263,7 +2263,7 @@ async function printJpDoc(kind, s, a) {
   .jd .sec{margin-top:10px;font-weight:800;font-size:12.5px;border-left:4px solid #333;padding-left:6px}.jd .ph{width:30mm;height:40mm;border:1px solid #333;display:grid;place-items:center;font-size:10px;color:#666;text-align:center;overflow:hidden}.jd .ph img{width:100%;height:100%;object-fit:cover}
   .jd .sig{margin-top:18px;display:flex;justify-content:space-between;gap:20px}.jd .sig div{flex:1;border-bottom:1px solid #333;padding-bottom:20px}.jd .muted{color:#666;font-size:9.5px}</style>`;
   const eduTable = `<table><tr><th style="width:auto">学校名 / School<small>所在地 / Location</small></th><th style="width:auto">区分</th><th style="width:auto">入学年月<small>Entered</small></th><th style="width:auto">卒業年月<small>Graduated</small></th><th style="width:auto">年数</th></tr>${edu.map(e => `<tr><td>${esc(e.name || '')}<small>${esc(e.city || '')}</small></td><td>${lbl3(EDU_LVL, e.lvl, 1)}<small>${lbl3(EDU_LVL, e.lvl, 2)}</small></td><td>${jdate(e.from)}</td><td>${jdate(e.to)}</td><td>${monthsBetween(e.from, e.to) ? Math.round(monthsBetween(e.from, e.to) / 12 * 10) / 10 + '年' : ''}</td></tr>`).join('') || '<tr><td colspan="5">&nbsp;</td></tr>'}<tr><td colspan="4" style="text-align:right">修学年数合計 / Total years of education</td><td><b>${years || ''}年</b></td></tr></table>`;
-  const jpStudy = `<table><tr><th>日本語学習歴<small>Japanese study</small></th><td>${esc(st.institute_ja)}（運営：${esc(st.institute_en)}）<br>${att.first ? `${jdate(att.first)} 〜 ${jdate(att.last)} · 学習時間 ${att.hours}時間 · 出席率 ${att.pct}%` : ''}</td></tr>
+  const jpStudy = `<table><tr><th>日本語学習歴<small>Japanese study</small></th><td>${esc(st.institute_ja)}（${esc(st.institute_en)}）<br>${att.first ? `${jdate(att.first)} 〜 ${jdate(att.last)} · 学習時間 ${att.hours}時間 · 出席率 ${att.pct}%` : ''}</td></tr>
     <tr><th>日本語能力試験等<small>Japanese tests</small></th><td>${jl.map(x => `${{ jlpt: 'JLPT', nat: 'NAT-TEST', jtest: 'J.TEST', topj: 'TOP J' }[x.test] || ''} ${esc(x.level || '')} ${x.date ? '(' + jdate(x.date) + ')' : ''} ${esc(x.score || '')} ${{ pass: '合格', fail: '不合格', waiting: '結果待ち' }[x.result] || ''}`).join('<br>') || 'なし / None'}</td></tr></table>`;
   if (kind === 'gansho') printWindow('入学願書 ' + s.admission_no, `${css}<div class="jd">
     <div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="font-size:13px">${school ? esc(school) + ' 御中' : '　　　　　　　　　御中'}<br><span class="muted">To: ${esc(sc ? sc.name_en || school : '')}</span></div><div class="ph">${photo ? `<img src="${esc(photo)}" alt="">` : '写真<br>Photo<br>3cm × 4cm'}</div></div>
@@ -2290,7 +2290,7 @@ async function printJpDoc(kind, s, a) {
     <table><tr><td>${lbl3(PLAN, j.plan, 1)} / ${lbl3(PLAN, j.plan, 2)}${j.plan_detail ? '<br>' + esc(j.plan_detail) : ''}</td></tr></table>
     <p style="margin-top:12px">上記の記載事項は事実と相違ありません。 / I hereby certify that the above statements are true and correct.</p>
     <div class="sig"><div>日付 / Date</div><div>本人署名 / Signature of applicant</div></div>
-    <p class="muted" style="margin-top:10px">取次機関 / Agent: ${esc(st.institute_ja)}（運営：${esc(st.institute_en)}） · ${esc(st.phone)}</p></div>`);
+    <p class="muted" style="margin-top:10px">取次機関 / Agent: ${esc(st.institute_ja)}（${esc(st.institute_en)}） · ${esc(st.phone)}</p></div>`);
   if (kind === 'rireki') {
     const hist = [...edu.flatMap(e => [e.from && [e.from, `${esc(e.name || '')} ${lbl3(EDU_LVL, e.lvl, 1)} 入学`], e.to && [e.to, `${esc(e.name || '')} ${lbl3(EDU_LVL, e.lvl, 1)} 卒業`]]), ...(j.work || []).flatMap(w => [w.from && [w.from, `${esc(w.company || '')} 入社 (${esc(w.job || '')})`], w.to && [w.to, `${esc(w.company || '')} 退社`]]), att.first && [att.first.slice(0, 7), `${esc(st.institute_ja)} 入学 (日本語学習)`]].filter(Boolean).sort((x, y) => x[0].localeCompare(y[0]));
     printWindow('履歴書 ' + s.admission_no, `${css}<div class="jd">
@@ -2846,7 +2846,7 @@ function sheetFit(w) {
   try { w.matchMedia('print').addEventListener('change', (m) => (m.matches ? page() : fit())); } catch { /* old browsers: beforeprint is enough */ }
 }
 function headHtml(st = stFor(null)) {
-  return `<div class="hd"><span class="km">${KAMON}</span><div><div class="t1">${esc(st.institute_en)}</div><div style="font:700 14px 'Noto Serif Bengali'">${esc(st.institute_bn)}</div><div class="t2">${esc(st.institute_ja)}（運営：${esc(st.institute_en)}）</div></div>
+  return `<div class="hd"><span class="km">${KAMON}</span><div><div class="t1">${esc(st.institute_en)}</div><div style="font:700 14px 'Noto Serif Bengali'">${esc(st.institute_bn)}</div><div class="t2">${esc(st.institute_ja)}</div></div>
   <div class="ct">${esc(st.phone)} · WhatsApp ${esc(st.whatsapp)}<br>${esc(st.email)}<br>${esc(st.address || '')}</div></div>`;
 }
 function printReceipt(p) {
@@ -2993,11 +2993,11 @@ function meishiHtml(p, m) {
   const site = 'sakura.institute'; const qr = qrSvg('https://' + site);
   const other = st.branch_id && st.branch_id !== 'NG'; const addrBn = other ? (st.address || '') : (st.address || MEISHI_ADDR_BN); const addrJa = other ? (st.address_ja || '') : (st.address_ja || MEISHI_ADDR_JA);
   const jaFit = (t) => { const L = [...String(t || '')].length; return L <= 8 ? '' : L <= 11 ? 'font-size:13pt;letter-spacing:.6mm' : L <= 14 ? 'font-size:11pt;letter-spacing:.35mm' : 'font-size:9.5pt;letter-spacing:.2mm'; };   // a long name stays inside the card
-  const bn = `<div class="mc bn"><div class="km">${KAMON}</div><div class="org"><b>${esc(st.institute_bn || 'সাকুরা ইনস্টিটিউট')}</b><small>জাপানি ভাষা শিক্ষা · জাপানে উচ্চশিক্ষা</small></div>
+  const bn = `<div class="mc bn"><div class="km">${KAMON}</div><div class="org"><b>${esc(st.institute_bn || 'সাকুরা জাপানিজ ল্যাঙ্গুয়েজ ইনস্টিটিউট')}</b><small>জাপানি ভাষা শিক্ষা · জাপানে উচ্চশিক্ষা</small></div>
     <div class="who"><b>${esc(m.name_bn || p.name || '')}</b><span>${esc(m.title_bn)}</span></div>
     <div class="ct">${m.phone ? `<div><i>মোবাইল</i>${ph(m.phone)}</div>` : ''}<div><i>অফিস</i>${office.map(ph).join(', ')}</div><div><i>WhatsApp</i>${ph(st.whatsapp || '')} (জাপান)</div><div><i>ইমেইল</i>${esc(m.email)}</div>${addrBn ? `<div><i>ঠিকানা</i>${esc(addrBn)}</div>` : ''}</div>
     <div class="qr">${qr}<small>${site}</small></div><div class="gold"></div></div>`;
-  const ja = `<div class="mc ja"><div class="side"></div><div class="km">${KAMON}</div><div class="org"><b>${esc(st.institute_ja || 'さくら日本語学院')}</b><small>運営：${esc(st.institute_en || 'Sakura Institute')}</small></div>
+  const ja = `<div class="mc ja"><div class="side"></div><div class="km">${KAMON}</div><div class="org"><b>${esc(st.institute_ja || 'さくら日本語学院')}</b><small>${esc(st.institute_en || 'Sakura Japanese Language Institute')}</small></div>
     <div class="who"><div class="t">${esc(m.title_ja)}<small>${esc(m.title_en)}</small></div><b style="${jaFit(m.name_ja || m.name_en)}">${esc(m.name_ja || m.name_en)}</b><div class="r">${esc(m.name_en)}</div></div>
     <div class="ct">${addrJa ? `<div class="ad">${esc(addrJa)}</div>` : ''}${m.phone ? `<div><i>Mobile</i><span>${ph(intl(m.phone))}</span></div>` : ''}<div><i>TEL (BD)</i><span>${office.map(x => ph(intl(x))).join(' / ')}</span></div><div><i>WhatsApp (JP)</i><span>${ph(st.whatsapp || '')}</span></div><div><i>E-mail</i><span>${esc(m.email)}</span></div></div>
     <div class="qr">${qr}<small>${site}</small></div></div>`;
@@ -3090,8 +3090,8 @@ const ID_CSS = `@page{size:A4;margin:8mm}*{box-sizing:border-box}body{margin:0;f
   .card{width:85.6mm;height:54mm;border:.2mm dashed #9B907C;position:relative;overflow:hidden;background:#FBF8F1}
   .band{height:13mm;background:#1B2945;color:#fff;display:flex;align-items:center;gap:2mm;padding:0 2.5mm;border-bottom:.8mm solid #A3843A}
   .km{width:9mm;height:9mm;border-radius:50%;background:#FBF8F1;border:.4mm solid #C9A95C;display:grid;place-items:center;flex:none}
-  .nm{display:flex;flex-direction:column;line-height:1.15}.nm b{font:800 8.6pt 'Shippori Mincho B1',serif}.nm span{font:700 6.6pt 'Shippori Mincho B1';color:#E2C987;letter-spacing:.6mm}
-  .tag{margin-left:auto;background:#C8372B;font:700 5.8pt sans-serif;letter-spacing:.3mm;padding:.8mm 1.6mm;border-radius:.8mm}
+  .nm{display:flex;flex-direction:column;line-height:1.15;min-width:0}.nm b{font:800 7.4pt 'Shippori Mincho B1',serif;white-space:nowrap}.nm span{font:700 6.6pt 'Shippori Mincho B1';color:#E2C987;letter-spacing:.6mm}
+  .tag{margin-left:auto;flex-shrink:0;max-width:24mm;text-align:center;line-height:1.25;background:#C8372B;font:700 5.8pt sans-serif;letter-spacing:.3mm;padding:.8mm 1.6mm;border-radius:.8mm}
   .body{display:flex;gap:2.8mm;padding:2.6mm 3mm 0}
   .ph{width:20mm;height:25mm;border:.5mm solid #A3843A;background:#EFE6D3;display:grid;place-items:center;flex:none;overflow:hidden}
   .ph img{width:100%;height:100%;object-fit:cover}.ph span{font:800 18pt 'Shippori Mincho B1';color:#A3843A}
@@ -3663,7 +3663,7 @@ function printLeave(r) {
     const when = r.half_day ? `half a day on ${fmtD(r.from_date)}` : r.from_date === r.to_date ? `one day on ${fmtD(r.from_date)}` : `${lvDaysTxt(num(r.days) || lvDays(r))}, from ${fmtD(r.from_date)} to ${fmtD(r.to_date)}`;
     return printWindow('Leave application', `<div data-noi18n style="border:1.5px solid #A3843A">${headHtml(st)}<div style="padding:22px 28px;font-size:14.5px;line-height:1.75">
     <div style="display:flex;justify-content:space-between"><span>Date: ${r.created_at ? fmtDT(r.created_at).slice(0, 10) : fmtD(todayISO())}</span><span style="font:700 11px 'Shippori Mincho B1';letter-spacing:3px;color:#A3843A">LEAVE APPLICATION</span></div>
-    <p style="margin:16px 0 0">To<br>The Director<br>${esc(st.institute_en || 'Sakura Institute')}${st.branch_en ? ', ' + esc(st.branch_en) : ''}</p>
+    <p style="margin:16px 0 0">To<br>The Director<br>${esc(st.institute_en || 'Sakura Japanese Language Institute')}${st.branch_en ? ', ' + esc(st.branch_en) : ''}</p>
     <p><b>Subject: Application for ${esc((KEN[r.kind] || 'leave').toLowerCase())}</b></p>
     <p>Dear Sir / Madam,<br>I, ${esc(r.name || '')}, ${esc(REN[r.role] || '')} at your institute, request ${when}. Reason: ${esc(String(r.reason || '').trim())}${/[.!?]$/.test(String(r.reason || '').trim()) ? '' : '.'}${r.cover ? ` While I am away: ${esc(r.cover)}.` : ''}</p>
     <p>I would be grateful if you would kindly grant this leave.</p>
@@ -3673,7 +3673,7 @@ function printLeave(r) {
   }
   printWindow('Leave application', `<div style="border:1.5px solid #A3843A">${headHtml(st)}<div style="padding:22px 28px;font-size:14.5px;line-height:1.75">
     <div style="display:flex;justify-content:space-between"><span>তারিখ: ${r.created_at ? fmtDT(r.created_at).slice(0, 10) : fmtD(todayISO())}</span><span style="font:700 11px 'Shippori Mincho B1';letter-spacing:3px;color:#A3843A">LEAVE APPLICATION</span></div>
-    <p style="margin:16px 0 0">বরাবর,<br>পরিচালক<br>${esc(st.institute_bn || 'সাকুরা ইনস্টিটিউট')}${st.branch_bn ? ', ' + esc(st.branch_bn) : ''}</p>
+    <p style="margin:16px 0 0">বরাবর,<br>পরিচালক<br>${esc(st.institute_bn || 'সাকুরা জাপানিজ ল্যাঙ্গুয়েজ ইনস্টিটিউট')}${st.branch_bn ? ', ' + esc(st.branch_bn) : ''}</p>
     <p><b>বিষয়: ${esc(LV_KIND[r.kind] || 'ছুটি')}র জন্য আবেদন।</b></p>
     <p>জনাব,<br>বিনীত নিবেদন এই যে, আমি ${esc(r.name || '')}, ${esc(ROLE_NAME[r.role] || '')}, আপনার প্রতিষ্ঠানে কর্মরত আছি। ${esc(String(r.reason || '').trim().replace(/[।.!]+$/, ''))}। এজন্য আমার ${r.half_day ? `${fmtD(r.from_date)} তারিখে আধা দিনের` : r.from_date === r.to_date ? `${fmtD(r.from_date)} তারিখে এক দিনের` : `${fmtD(r.from_date)} থেকে ${fmtD(r.to_date)} পর্যন্ত মোট ${lvDaysTxt(num(r.days) || lvDays(r))}`} ছুটি প্রয়োজন।${r.cover ? ` আমার অনুপস্থিতিতে ${esc(r.cover)}।` : ''}</p>
     <p>অতএব, মহোদয়ের নিকট বিনীত প্রার্থনা, আমাকে উক্ত ছুটি মঞ্জুর করে বাধিত করবেন।</p>
