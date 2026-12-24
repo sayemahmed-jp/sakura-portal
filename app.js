@@ -623,8 +623,8 @@ function shell(active, inner) {
   const item = (h) => { const n = NAV.find(x => x[0] === h); if (!n || !navAllowed(h)) return ''; const [, l, i] = n; return `<a href="${h}" class="${active === h ? 'on' : ''}" ${active === h ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[i]}</svg><span>${l}</span>${h === '#/alerts' && al.length ? `<span class="nb ${red ? 'red' : ''}">${al.length}</span>` : ''}${h === '#/leave' && lvPending() ? `<span class="nb red">${lvPending()}</span>` : ''}</a>`; };
   const svg = (i) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[i]}</svg>`;
   const top = TOP_NAV.filter(navAllowed).map(h => { const n = NAV.find(x => x[0] === h); return `<a href="${h}" class="${active === h ? 'on' : ''}" ${active === h ? 'aria-current="page"' : ''}>${svg(n[2])}<span>${h === '#/scan' ? 'আইডি / QR' : n[1]}</span>${h === '#/alerts' && al.length ? `<span class="nb ${red ? 'red' : ''}">${al.length}</span>` : ''}</a>`; }).join('');
-  const open = navOpenGet();
-  const nav = NAV_GROUPS.map(([g, hs]) => { const rest = hs.filter(h => !TOP_NAV.includes(h)); const items = rest.map(item).join(''); if (!items) return ''; const here = rest.includes(active); const isOpen = here || open[g]; return `<details class="ng" data-g="${g}" ${isOpen ? 'open' : ''}><summary class="${here ? 'here' : ''}">${svg(SIDE_ICON[g] || 'log')}<span>${g}</span><span class="cnt">${rest.filter(navAllowed).length}</span><span class="chev" aria-hidden="true"></span></summary><div class="ngi">${items}</div></details>`; }).join('');
+  const open = navOpenGet(); const anyHere = NAV_GROUPS.some(([, hs]) => hs.filter(h => !TOP_NAV.includes(h)).includes(active));   // one section open at a time: the current page's, otherwise the last one opened
+  const nav = NAV_GROUPS.map(([g, hs]) => { const rest = hs.filter(h => !TOP_NAV.includes(h)); const items = rest.map(item).join(''); if (!items) return ''; const here = rest.includes(active); const isOpen = here || (!anyHere && open.last === g); return `<details class="ng" data-g="${g}" ${isOpen ? 'open' : ''}><summary class="${here ? 'here' : ''}">${svg(SIDE_ICON[g] || 'log')}<span>${g}</span><span class="cnt">${rest.filter(navAllowed).length}</span><span class="chev" aria-hidden="true"></span></summary><div class="ngi">${items}</div></details>`; }).join('');
   const grp = NAV_GROUPS.find(([, hs]) => hs.includes(active)); const page = NAV.find(x => x[0] === active);
   const d = new Date(); const name = S.profile.name || S.user.email || '';
   return `<div class="mtop"><button id="mnav" aria-label="মেনু খুলুন">☰</button><span class="kamon">${KAMON}</span><b>সাকুরা পোর্টাল</b><a href="#/scan" class="mscan" aria-label="আইডি / QR দিয়ে খুঁজুন" title="আইডি / QR">📷</a>${al.length ? `<a class="nb ${red ? 'red' : ''}" href="#/alerts" style="margin-left:auto">${al.length} সতর্কতা</a>` : ''}</div>
@@ -683,10 +683,10 @@ function mxHead(active, al, red, name, svg) {
 function ngAnimate(d) {
   const body = d.querySelector('.ngi'); if (!body || matchMedia('(prefers-reduced-motion: reduce)').matches) { d.open = !d.open; return; }
   if (d._anim) d._anim.cancel();
-  const opening = !d.open; if (opening) d.open = true;
+  const opening = !d.open; if (opening) { d.open = true; $$('.side details.ng[open]').forEach(o => { if (o !== d) ngAnimate(o); }); }
   const h = body.scrollHeight; d.classList.toggle('opening', opening);
   d._anim = body.animate(opening ? [{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }] : [{ height: h + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: opening ? 260 : 200, easing: 'cubic-bezier(.2,.8,.2,1)' });
-  d._anim.onfinish = () => { d._anim = null; d.classList.remove('opening'); if (!opening) d.open = false; const o = navOpenGet(); o[d.dataset.g] = d.open; navOpenSet(o); };
+  d._anim.onfinish = () => { d._anim = null; d.classList.remove('opening'); if (!opening) d.open = false; if (opening) navOpenSet({ last: d.dataset.g }); else if (navOpenGet().last === d.dataset.g) navOpenSet({}); };
 }
 function mxOpen(on) { const sd = $('#side'); if (!sd) return; sd.classList.toggle('open', on); document.documentElement.classList.toggle('mx-open', on); }
 function railToggle() { const r = !document.documentElement.classList.contains('rail'); document.documentElement.classList.toggle('rail', r); const sd = $('.side'); if (sd) sd.classList.remove('peek'); try { localStorage.setItem('sakura_rail', r ? '1' : ''); } catch (_) {} }
@@ -702,7 +702,7 @@ function mount(active, inner, after) {
   if (side && !side.dataset.peekBound) { side.dataset.peekBound = '1';
     side.addEventListener('click', (e) => { if (!document.documentElement.classList.contains('rail') || side.classList.contains('peek')) return;
       if (e.target.closest('#railb')) return; e.preventDefault(); e.stopPropagation(); side.classList.add('peek');
-      const sm = e.target.closest('.ng summary'); if (sm) sm.parentElement.open = true; }, true);
+      const sm = e.target.closest('.ng summary'); if (sm) { $$('.side details.ng[open]').forEach(o => { if (o !== sm.parentElement) o.open = false; }); sm.parentElement.open = true; navOpenSet({ last: sm.parentElement.dataset.g }); } }, true);
     }
   if (!window.__peekDoc) { window.__peekDoc = 1;
     document.addEventListener('click', (e) => { const sd = $('.side'); if (sd && sd.classList.contains('peek') && (!sd.contains(e.target) || e.target.closest('.nav a[href]'))) setTimeout(() => sd.classList.remove('peek'), 0); });
