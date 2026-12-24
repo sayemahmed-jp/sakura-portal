@@ -618,12 +618,12 @@ html[data-theme=dark] .topnav{position:sticky}
 @media (min-width:861px){
   html.rail .shell{grid-template-columns:96px minmax(0,1fr)}
   html.rail .side{width:84px;z-index:30;transition:width .28s cubic-bezier(.4,0,.2,1)}
-  html.rail .side:hover,html.rail .side:focus-within{width:260px}
-  html.rail .side:not(:hover):not(:focus-within) .brand>div,html.rail .side:not(:hover):not(:focus-within) .ng summary>span,html.rail .side:not(:hover):not(:focus-within) .whob .wt,html.rail .side:not(:hover):not(:focus-within) .whob .wchev{display:none}
-  html.rail .side:not(:hover):not(:focus-within) .ng .ngi{display:none}
-  html.rail .side:not(:hover):not(:focus-within) .ng summary{justify-content:center;padding:11px 0}
-  html.rail .side:not(:hover):not(:focus-within) .brand{flex-direction:column;padding:16px 0 12px}
-  html.rail .side:not(:hover):not(:focus-within) .whob{justify-content:center;padding:8px 0;background:none;border-color:transparent}
+  html.rail .side.peek{width:260px;box-shadow:0 18px 50px rgba(0,0,0,.28)}
+  html.rail .side:not(.peek) .brand>div,html.rail .side:not(.peek) .ng summary>span,html.rail .side:not(.peek) .whob .wt,html.rail .side:not(.peek) .whob .wchev{display:none}
+  html.rail .side:not(.peek) .ng .ngi{display:none}
+  html.rail .side:not(.peek) .ng summary{justify-content:center;padding:11px 0}
+  html.rail .side:not(.peek) .brand{flex-direction:column;padding:16px 0 12px}
+  html.rail .side:not(.peek) .whob{justify-content:center;padding:8px 0;background:none;border-color:transparent}
   html.rail .side .nav,html.rail .side .brand,html.rail .side .who{min-width:0}
   html.rail .side .ng summary,html.rail .side .nav a{white-space:nowrap}
 }

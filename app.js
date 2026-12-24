@@ -689,7 +689,7 @@ function ngAnimate(d) {
   d._anim.onfinish = () => { d._anim = null; d.classList.remove('opening'); if (!opening) d.open = false; const o = navOpenGet(); o[d.dataset.g] = d.open; navOpenSet(o); };
 }
 function mxOpen(on) { const sd = $('#side'); if (!sd) return; sd.classList.toggle('open', on); document.documentElement.classList.toggle('mx-open', on); }
-function railToggle() { const r = !document.documentElement.classList.contains('rail'); document.documentElement.classList.toggle('rail', r); try { localStorage.setItem('sakura_rail', r ? '1' : ''); } catch (_) {} }
+function railToggle() { const r = !document.documentElement.classList.contains('rail'); document.documentElement.classList.toggle('rail', r); const sd = $('.side'); if (sd) sd.classList.remove('peek'); try { localStorage.setItem('sakura_rail', r ? '1' : ''); } catch (_) {} }
 try { if (localStorage.getItem('sakura_rail')) document.documentElement.classList.add('rail'); } catch (_) {}
 function mount(active, inner, after) {
   $('#app').innerHTML = shell(active, inner);
@@ -697,6 +697,16 @@ function mount(active, inner, after) {
   if (page !== LAST_PAGE && main && !matchMedia('(prefers-reduced-motion: reduce)').matches) { main.classList.add('enter'); setTimeout(() => main.classList.remove('enter'), 1100); }
   LAST_PAGE = page; slidePill(active);
   const rb = $('#railb'); if (rb) rb.onclick = railToggle;
+  // folded side menu: opens on a click (not on mouse-over), closes on a click outside or after choosing a page
+  const side = $('.side');
+  if (side && !side.dataset.peekBound) { side.dataset.peekBound = '1';
+    side.addEventListener('click', (e) => { if (!document.documentElement.classList.contains('rail') || side.classList.contains('peek')) return;
+      if (e.target.closest('#railb')) return; e.preventDefault(); e.stopPropagation(); side.classList.add('peek');
+      const sm = e.target.closest('.ng summary'); if (sm) sm.parentElement.open = true; }, true);
+    }
+  if (!window.__peekDoc) { window.__peekDoc = 1;
+    document.addEventListener('click', (e) => { const sd = $('.side'); if (sd && sd.classList.contains('peek') && (!sd.contains(e.target) || e.target.closest('.nav a[href]'))) setTimeout(() => sd.classList.remove('peek'), 0); });
+    document.addEventListener('keydown', (e) => { const sd = $('.side'); if (e.key === 'Escape' && sd) sd.classList.remove('peek'); }); }
   if (active === '#/settings') groupForm($('#stf'));
   $('#logout').onclick = () => { INV = null; if (DEMO) { S.loaded = false; renderLogin(); } else sb.auth.signOut(); };
   document.documentElement.classList.remove('mx-open');
