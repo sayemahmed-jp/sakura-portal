@@ -2104,7 +2104,7 @@ function renderHome(d, user) {
   else if (NAVSEC === 'test') body = `<h1 class="sech">📝 মক টেস্ট</h1>${MK ? mistakesViewHtml(d) : progressHtml(d.history) + mistakesCardHtml(d) + mockListHtml(d.mocks || []) + historyHtml(d.history || [])}`;
   else if (NAVSEC === 'japan') body = `<h1 class="sech">🇯🇵 জাপান</h1><div class="mlist2">${row('ivgo', '🎤', 'ইন্টারভিউ প্র্যাকটিস', 'স্কুল ও ভিসা ইন্টারভিউর প্রশ্ন, নমুনা উত্তর, মক ইন্টারভিউ')}${window.SAKURA_JPGUIDE ? row('jggo', '🗾', 'জাপান লাইফ গাইড', 'যাওয়ার আগে ও পরে যা জানা দরকার') : ''}${docsRowHtml(d)}${d.preview ? '' : row('jpgo', '🇯🇵', 'আমার জাপান আবেদন', 'স্কুল, ধাপ আর আবেদনের অবস্থা')}</div>${countdownHtml(d)}`;
   else if (NAVSEC === 'me') { const bd = d.preview ? null : badgeList(d); const ib = inboxCount(d);
-    const fold = (k, ic, t, inner) => inner ? `<details class="mfold" data-mf="${k}" ${meOpen()[k] ? 'open' : ''}><summary><span class="ri">${ic}</span><b>${t}</b><span class="chev" aria-hidden="true"></span></summary><div class="mlist2">${inner}</div></details>` : '';
+    const fold = (k, ic, t, inner) => inner ? `<details class="mfold" data-mf="${k}" ${Object.keys(meOpen()).filter(x => meOpen()[x]).slice(-1)[0] === k ? 'open' : ''}><summary><span class="ri">${ic}</span><b>${t}</b><span class="chev" aria-hidden="true"></span></summary><div class="mlist2">${inner}</div></details>` : '';
     body = `<h1 class="sech">👤 আমি</h1>${meCardHtml(d, s)}${d.preview ? '' : meStatsHtml(d)}
       <div class="mlist2">${d.preview ? '' : row('ibgo', '🔔', 'নতুন খবর', 'নোটিশ, উত্তর, নম্বর, সার্টিফিকেট', ib ? BN_NUM(ib) : '') + row('idgo', '🪪', 'আমার ডিজিটাল আইডি', 'QR কোড — অফিসে দেখালে আপনার তথ্য খুলবে')}</div>
       ${d.preview ? '' : fold('money', '💳', 'ফি, হাজিরা ও কাগজপত্র', row('accgo', '💳', 'ফি ও হিসাব', 'বাকি টাকা, রশিদ, বিকাশে টাকা দেওয়া') + row('attgo', '📅', 'আমার হাজিরা', 'কোন দিন উপস্থিত ছিলেন') + row('docgo', '📄', 'সার্টিফিকেট', 'স্টাডি-আওয়ার, ফলাফল, আইডি কার্ড চাওয়া'))}
@@ -2127,7 +2127,8 @@ function renderHome(d, user) {
   const dcg = $('#dcgo'); if (dcg) dcg.onclick = () => { DU = null; renderDocs(d, user); };
   const lo = $('#lo'); if (lo) lo.onclick = async () => { await API.signOut(); renderAuth(); };
   if (NAVSEC === 'home') { bindWallet(d); bindSlider(); }
-  $$('.mfold').forEach(f => f.addEventListener('toggle', () => { const o = meOpen(); o[f.dataset.mf] = f.open; try { localStorage.setItem('sakura_me_open', JSON.stringify(o)); } catch (_) {} }));
+  // one section open at a time, like the staff menu: opening one closes the others
+  $$('.mfold').forEach(f => f.addEventListener('toggle', () => { if (f.open) $$('.mfold[open]').forEach(o => { if (o !== f) o.open = false; }); const o = {}; if (f.open) o[f.dataset.mf] = true; else { $$('.mfold[open]').forEach(x => { o[x.dataset.mf] = true; }); } try { localStorage.setItem('sakura_me_open', JSON.stringify(o)); } catch (_) {} }));
   if (NAVSEC === 'me' && $('#statt')) fillAttStat(d);
   $$('[data-ht]').forEach(b => b.onclick = () => { HOME_TAB = b.dataset.ht; renderHome(d, user); const t = $('.authtabs'); if (t && t.getBoundingClientRect().top < 0) t.scrollIntoView({ block: 'start' }); });
   $$('[data-mc]').forEach(b => b.onclick = () => { MOCK_CAT_TAB = b.dataset.mc; renderHome(d, user); });
