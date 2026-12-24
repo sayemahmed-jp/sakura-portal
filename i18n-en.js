@@ -412,3 +412,8 @@ Object.assign(window.SK_EN, {
   "হিসাবে ভুল মনে হলে পরিচালককে জানান। এই পাতা শুধু আপনি দেখতে পান।": "If something looks wrong, tell a director. Only you can see this page.",
   "এর ক্লাস বা বেতনের রেকর্ড আছে, তাই মোছা যাবে না। অবস্থা \"এখন নেই\" করে দিন।": "There are classes or salary records for this person, so it cannot be deleted. Set the status to \"Not here now\" instead."
 });
+Object.assign(window.SK_EN, {
+  "🔒 সবার বেতনের হিসাব শুধু পরিচালকরা দেখেন। নিজের বেতন দেখতে মেনু থেকে \"আমার বেতন\" খুলুন।": "🔒 Only the directors see everyone's salaries. To see your own, open \"My salary\" in the menu.",
+  "🔒 বেতনের খরচ এখানে ধরা নেই — বেতনের হিসাব শুধু পরিচালকরা দেখেন": "🔒 Salaries are not included here — only the directors see salaries",
+  "🔒 ক্যাশে দেওয়া বেতন এই হিসাবে ধরা নেই — সেটা পরিচালকরা দেখেন।": "🔒 Salaries paid in cash are not included here — the directors see those."
+});

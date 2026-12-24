@@ -190,6 +190,7 @@ const TEACHER_ROUTES = ['', 'board', 'leave', 'mypay', 'scan', 'students', 'stud
 const HEAD_TEACHER_ROUTES = TEACHER_ROUTES.concat(['feedback']);   // the head teacher also reads the students' class feedback
 const teacherRoutes = () => isHeadTeacher() ? HEAD_TEACHER_ROUTES : TEACHER_ROUTES;
 const TEACHER_ONLY_MSG = '<div class="empty">🔒 এই অংশটি অফিস আর পরিচালকের জন্য।</div>';
+const SALARY_ONLY_MSG = '<div class="card"><div class="empty">🔒 সবার বেতনের হিসাব শুধু পরিচালকরা দেখেন। নিজের বেতন দেখতে মেনু থেকে "আমার বেতন" খুলুন।</div></div>';
 const ADMIN_ROUTES = ['people', 'weekly', 'expenses', 'teachers', 'teacher', 'audit', 'settings'];
 const ADMIN_ONLY_MSG = '<div class="empty">🔒 এই অংশটি শুধু পরিচালক দেখতে পারেন।</div>';
 
@@ -372,7 +373,7 @@ async function softRefresh() {
 document.addEventListener('visibilitychange', softRefresh); addEventListener('focus', softRefresh); setInterval(softRefresh, 180000);
 async function loadAll() {
   _loadedAt = Date.now();
-  const [settings, profiles, ...rest] = await Promise.all([API.getSettings(), API.profiles(), ...TABLES.map(t => staffSkip(t) ? Promise.resolve([]) : API.fetchAll(DEMO ? t : t === 'teachers' && !isAdmin() ? 'teacher_list' : t === 'students' && isTeacher() ? 'student_class' : t).catch(e => { if (OPTIONAL_TABLES.includes(t)) { console.warn('Table not ready: ' + t, e); return []; } throw e; }))]);
+  const [settings, profiles, ...rest] = await Promise.all([API.getSettings(), API.profiles(), ...TABLES.map(t => staffSkip(t) ? Promise.resolve([]) : API.fetchAll(DEMO ? t : t === 'teachers' && !isDirector() ? 'teacher_list' : t === 'students' && isTeacher() ? 'student_class' : t).catch(e => { if (OPTIONAL_TABLES.includes(t)) { console.warn('Table not ready: ' + t, e); return []; } throw e; }))]);
   S.settings = { ...DEFAULT_SETTINGS, ...settings, fees: { ...DEFAULT_SETTINGS.fees, ...(settings.fees || {}) }, textbooks: { ...DEFAULT_SETTINGS.textbooks, ...(settings.textbooks || {}) } };
   for (const k of ['wa_due', 'wa_absent', 'wa_lead', 'wa_result', 'wa_japan', 'wa_doc', 'wa_parent']) if (!S.settings[k]) S.settings[k] = DEFAULT_SETTINGS[k];
   S.profiles = profiles;
@@ -605,7 +606,7 @@ const TOP_NAV = ['#/', '#/attendance', '#/students', '#/payments', '#/alerts', '
 const SIDE_ICON = { 'প্রতিদিনের কাজ': 'cal', 'ছাত্র ও ভর্তি': 'users', 'পড়াশোনা': 'book', 'টাকা-পয়সা': 'money', 'প্রশাসন': 'gear' };
 const navOpenGet = () => { try { return JSON.parse(localStorage.getItem('sakura_nav_open') || '{}'); } catch (_) { return {}; } };
 const navOpenSet = (o) => { try { localStorage.setItem('sakura_nav_open', JSON.stringify(o)); } catch (_) {} };
-const navAllowed = (h) => isTeacher() ? teacherRoutes().includes(h.slice(2)) : h === '#/mypay' ? !isDirector() : (h === '#/people' || h === '#/invest') ? isDirector() : (h === '#/settings' || h === '#/audit') ? isTop() : (isAdmin() || !ADMIN_ROUTES.includes(h.slice(2)));
+const navAllowed = (h) => isTeacher() ? teacherRoutes().includes(h.slice(2)) : h === '#/mypay' ? !isDirector() : (h === '#/people' || h === '#/invest' || h === '#/teachers') ? isDirector() : (h === '#/settings' || h === '#/audit') ? isTop() : (isAdmin() || !ADMIN_ROUTES.includes(h.slice(2)));
 const WDAY_LONG = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
 function shell(active, inner) {
   const al = isTeacher() ? [] : computeAlerts(); const red = al.filter(a => a.level === 'red').length;
@@ -733,8 +734,8 @@ function render() {
   if (p[0] === 'calendar') return viewCalendar(q);
   if (p[0] === 'audit') return viewAudit(q);
   if (p[0] === 'alerts') return viewAlerts(q);
-  if (p[0] === 'teachers') return viewTeachers(q);
-  if (p[0] === 'teacher') return viewTeacher(p[1], q);
+  if (p[0] === 'teachers') return isDirector() ? viewTeachers(q) : mount('#/', SALARY_ONLY_MSG);
+  if (p[0] === 'teacher') return isDirector() ? viewTeacher(p[1], q) : mount('#/', SALARY_ONLY_MSG);
   if (p[0] === 'tnotes') return viewTnotes(p[1], p[2]);
   if (p[0] === 'japan') return viewJapan(q);
   if (p[0] === 'school') return viewSchool(p[1]);
@@ -1278,7 +1279,7 @@ function expenseModal(ed) {
   openModal(`<h2>${ed ? 'খরচ সম্পাদনা' : 'খরচ যোগ করুন'}</h2><form class="form" id="ef">
     <label class="f">তারিখ<input name="spent_on" type="date" required value="${esc(v.spent_on || todayISO())}"></label>
     <label class="f">টাকার পরিমাণ (৳)<input name="amount" type="number" min="1" step="1" required value="${ed ? esc(v.amount) : ''}"></label>
-    <label class="f">খাত<select name="category">${opt(EXP_CAT, v.category)}</select></label>
+    <label class="f">খাত<select name="category">${opt(isDirector() ? EXP_CAT : Object.fromEntries(Object.entries(EXP_CAT).filter(([k]) => k !== 'salary')), v.category)}</select></label>
     <label class="f">মাধ্যম<select name="method">${opt(METHOD, v.method)}</select></label>
     <label class="f full">কাকে দেওয়া হলো<input name="paid_to" value="${esc(v.paid_to || '')}" placeholder="যেমন: বাড়িওয়ালা, শিক্ষকের নাম, দোকানের নাম"></label>
     <label class="f full">বিবরণ<input name="note" value="${esc(v.note || '')}" placeholder="যেমন: নভেম্বরের ভাড়া"></label>
@@ -1332,7 +1333,7 @@ function viewExpenses(q) {
   const byCat = {}; list.forEach(x => { byCat[x.category] = (byCat[x.category] || 0) + num(x.amount); });
   const cats = Object.entries(byCat).sort((a, b) => b[1] - a[1]); const maxCat = Math.max(1, ...cats.map(c => c[1]));
   mount('#/expenses', `
-  <div class="top"><div><h1>খরচ ও লাভ</h1><p>মাস অনুযায়ী আয়, খরচ আর লাভ-ক্ষতি</p></div><div class="row"><input type="month" id="mon" value="${esc(m)}"><button class="btn ghost" id="csv">CSV ডাউনলোড</button><button class="btn" id="ne">+ খরচ যোগ</button></div></div>
+  <div class="top"><div><h1>খরচ ও লাভ</h1><p>মাস অনুযায়ী আয়, খরচ আর লাভ-ক্ষতি${isDirector() ? '' : ' · 🔒 বেতনের খরচ এখানে ধরা নেই — বেতনের হিসাব শুধু পরিচালকরা দেখেন'}</p></div><div class="row"><input type="month" id="mon" value="${esc(m)}"><button class="btn ghost" id="csv">CSV ডাউনলোড</button><button class="btn" id="ne">+ খরচ যোগ</button></div></div>
   <div class="grid g3" style="margin-bottom:16px">
     <div class="card stat green"><div class="l">আয়</div><div class="v">${tk(income)}</div><div class="s">কোর্স ফি ${tk(feeInc)}${procInc ? ` · প্রসেসিং ${tk(procInc)}` : ''}${cInc ? ` · কমিশন ${tk(cInc)}` : ''}</div></div>
     <div class="card stat red"><div class="l">খরচ</div><div class="v">${tk(spent)}</div><div class="s">${list.length}টি খরচ</div></div>
@@ -2588,7 +2589,7 @@ function viewReports() {
   <div class="card" style="margin-top:16px"><div class="row" style="margin-bottom:10px"><h2 style="margin:0">মাসিক লাভ-ক্ষতি</h2><span class="spacer"></span><button class="btn ghost sm" id="r5">CSV ডাউনলোড</button></div>
   <div class="tw"><table class="stack"><tr><th>মাস</th><th class="num">আয়</th><th class="num">খরচ</th><th class="num">লাভ / ক্ষতি</th></tr>${pl.map(r => `<tr class="click" data-go="#/expenses?m=${r.m}"><td data-l="মাস"><b>${r.m.slice(5)}/${r.m.slice(0, 4)}</b></td><td class="num" data-l="আয়">${tk(r.inc)}</td><td class="num" data-l="খরচ">${tk(r.exp)}</td><td class="num" data-l="লাভ / ক্ষতি"><b style="color:${r.pr < 0 ? 'var(--red)' : r.pr > 0 ? 'var(--green)' : 'inherit'}">${r.pr < 0 ? '−' : ''}${tk(Math.abs(r.pr))}</b></td></tr>`).join('')}</table></div></div>`;
   mount('#/reports', `
-  <div class="top"><div><h1>রিপোর্ট</h1><p>হিসাব, বকেয়া আর হাজিরার সারসংক্ষেপ</p></div></div>
+  <div class="top"><div><h1>রিপোর্ট</h1><p>হিসাব, বকেয়া আর হাজিরার সারসংক্ষেপ${isDirector() ? '' : ' · 🔒 বেতনের খরচ এখানে ধরা নেই — বেতনের হিসাব শুধু পরিচালকরা দেখেন'}</p></div></div>
   ${isAdmin() ? reportMoney : ''}
   <div class="grid g2" style="margin-top:16px">
     <div class="card"><h2>বকেয়ার তালিকা</h2><p class="muted small">যাদের কাছে টাকা বাকি, অভিভাবকের ফোন নম্বরসহ।</p><button class="btn ghost" id="r1">CSV ডাউনলোড</button></div>
@@ -4511,7 +4512,7 @@ async function fullBackup() {
 }
 
 // certs.js (loaded right after this file) builds on these
-Object.assign(window, { downloadStaffCard, downloadMeishi, meishiModal, meishiOf, nextAdmissionNo, setViewBranch, stFor, S, API, Local, DEMO, sb, uuid, todayISO, num, esc, fmtD, attOf, sessionMap, studentResults, pctOf, passed, attemptRow, LEVELS, headHtml, printWindow, loadQR, qrSvg, openModal, closeModal, toast, errMsg, badge, isAdmin, isTeacher, byId, studentName, $, $$, mount, render, fmtDT, tk, formData, putLocal, waNum, confirmBox });
+Object.assign(window, { downloadStaffCard, downloadMeishi, meishiModal, meishiOf, nextAdmissionNo, setViewBranch, stFor, S, API, Local, DEMO, sb, uuid, todayISO, num, esc, fmtD, attOf, sessionMap, studentResults, pctOf, passed, attemptRow, LEVELS, headHtml, printWindow, loadQR, qrSvg, openModal, closeModal, toast, errMsg, badge, isAdmin, isDirector, isTeacher, byId, studentName, $, $$, mount, render, fmtDT, tk, formData, putLocal, waNum, confirmBox });
 
 boot().catch(e => { $('#app').innerHTML = `<div class="boot">${esc(errMsg(e))}</div>`; });
 })();
