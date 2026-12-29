@@ -147,8 +147,8 @@ const isHeadTeacher = () => S.profile && S.profile.role === 'head_teacher';
 // ------------------------------------------------------------------ branches (শাখা)
 // a person with a branch on their profile works in that branch only (the database walls it off, migration v50);
 // the directors have no branch and switch between "all branches" and one branch at the top of every page
-const BRANCH_ONE = ['students', 'sessions', 'expenses', 'cash_deposits', 'inquiries'];   // always in exactly one branch
-const BRANCH_ANY = ['notices', 'holidays', 'homework', 'exams', 'class_plans', 'teachers'];   // one branch, or empty = every branch
+const BRANCH_ONE = ['students', 'sessions', 'expenses', 'cash_deposits', 'inquiries', 'teachers', 'director_investments'];   // always in exactly one branch
+const BRANCH_ANY = ['notices', 'holidays', 'homework', 'exams', 'class_plans'];   // one branch, or empty = every branch
 const DEMO_BRANCHES = [{ id: 'NG', name_bn: 'নারায়ণগঞ্জ', name_en: 'Narayanganj', name_ja: 'ナラヤンガンジ', kind: 'own', active: true, sort: 1 }, { id: 'MG', name_bn: 'মুন্সীগঞ্জ', name_en: 'Munshiganj', name_ja: 'ムンシガンジ', kind: 'partner', active: true, sort: 2 }];
 const myBranch = () => (S.profile && S.profile.branch_id) || null;
 const isTop = () => isAdmin() && !myBranch();   // the institute's own directors: settings, the activity log, every branch
@@ -2667,7 +2667,7 @@ function branchCompareHtml() {
 // ------------------------------------------------------------------ branches in the settings: the director opens a new one with a name and a code
 const BRANCH_KIND = { own: 'নিজের শাখা', partner: 'যৌথ অংশীদারিত্ব', franchise: 'ফ্র্যাঞ্চাইজি' };
 function branchCardHtml() {
-  if (!isDirector()) return '';
+  if (!isTop()) return '';
   const all = (S.branches || []).slice().sort((x, y) => (x.sort || 0) - (y.sort || 0)); const raw = (S._raw && S._raw.students) || S.students;
   return `<div class="card" style="margin-top:16px" id="brcard"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">শাখা</h2><span class="spacer"></span><button type="button" class="btn sm" id="bradd">+ নতুন শাখা</button></div>
     <div class="tw"><table class="stack"><tr><th>শাখা</th><th>কোড</th><th>ধরন</th><th>ফোন</th><th>ছাত্র</th><th></th></tr>
@@ -3569,7 +3569,7 @@ const INV_METHOD = { cash: 'ক্যাশ', bank: 'ব্যাংক', bkash:
 let INV = null;   // { rows, log, error } — loaded on demand, never kept in the shared data
 async function loadInvest(withLog) {
   try {
-    const rows = await API.fetchAll('director_investments');
+    const vb = viewBranch(); const rows = (await API.fetchAll('director_investments')).filter(x => vb === 'all' || !x.branch_id || x.branch_id === vb);
     let log = INV && INV.log;
     if (withLog && !DEMO) { const { data, error } = await sb.from('director_investments_log').select('*').order('at', { ascending: false }).limit(200); if (error) throw error; log = data; }
     INV = { rows, log: log || [], error: null, showLog: !!(INV && INV.showLog) };
@@ -4273,10 +4273,10 @@ async function viewPeople() {
     <div class="card stat"><div class="l">শিক্ষক</div><div class="v">${count('teacher') + count('head_teacher')}</div>${count('head_teacher') ? `<div class="s">প্রধান শিক্ষক ${count('head_teacher')} জন</div>` : ''}</div>
     <div class="card stat"><div class="l">আমন্ত্রণ বাকি</div><div class="v">${open.length}</div><div class="s">এখনো অ্যাকাউন্ট খোলেননি</div></div>
   </div>
-  <div class="card"><h2>যাদের লগইন আছে</h2><div class="tw"><table class="stack"><tr><th>নাম</th><th>আইডি</th><th>ইমেইল</th><th>ভূমিকা</th>${multiBranch() ? '<th>শাখা</th>' : ''}<th>শেষ লগইন</th><th></th></tr>
+  <div class="card"><h2>যাদের লগইন আছে</h2><div class="tw"><table class="stack"><tr><th>নাম</th><th>আইডি</th><th>ইমেইল</th><th>ভূমিকা</th>${multiBranch() && !myBranch() ? '<th>শাখা</th>' : ''}<th>শেষ লগইন</th><th></th></tr>
     ${people.map(p => `<tr><td data-l="নাম"><b>${esc(p.name || '—')}</b>${p.id === me ? ' <span class="small muted">(আপনি)</span>' : ''}</td><td data-l="আইডি"><button class="btn sm ghost" data-card="${esc(p.id)}">🪪 ${esc((cardOf(p) || {}).staff_no || 'কার্ড')}</button></td><td data-l="ইমেইল" style="overflow-wrap:anywhere">${esc(p.email || '—')}</td>
       <td data-l="ভূমিকা"><select data-role="${esc(p.id)}" ${p.id === me ? 'disabled title="নিজের ভূমিকা বদলানো যায় না"' : ''}>${Object.entries(ROLE_NAME).map(([k, v]) => `<option value="${k}" ${p.role === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
-      ${multiBranch() ? `<td data-l="শাখা"><select data-br="${esc(p.id)}" ${p.id === me ? 'disabled title="নিজের শাখা বদলানো যায় না"' : ''}><option value="">সব শাখা</option>${branches().map(b => `<option value="${esc(b.id)}" ${p.branch_id === b.id ? 'selected' : ''}>${esc(b.name_bn)}</option>`).join('')}</select></td>` : ''}
+      ${multiBranch() && !myBranch() ? `<td data-l="শাখা"><select data-br="${esc(p.id)}" ${p.id === me ? 'disabled title="নিজের শাখা বদলানো যায় না"' : ''}><option value="">সব শাখা</option>${branches().map(b => `<option value="${esc(b.id)}" ${p.branch_id === b.id ? 'selected' : ''}>${esc(b.name_bn)}</option>`).join('')}</select></td>` : ''}
       <td data-l="শেষ লগইন">${p.last_sign_in_at ? fmtDT(p.last_sign_in_at) : '—'}</td>
       <td>${p.id === me ? '' : `<button class="btn sm ghost" data-rm="${esc(p.id)}" style="color:var(--red)">লগইন বন্ধ করুন</button>`}</td></tr>`).join('')}</table></div>
     <p class="small muted" style="margin:10px 0 0">লগইন বন্ধ করলে সে আর পোর্টালে ঢুকতে পারবে না; তার আগের কাজের রেকর্ড (হাজিরা, নম্বর, টাকা জমা) থেকে যাবে। ভূমিকা বদলালে পরের বার পাতা খুললেই নতুন ভূমিকা কাজ করবে।</p></div>
@@ -4300,7 +4300,7 @@ async function viewPeople() {
     });
     $$('[data-role]').forEach(sel => sel.onchange = async () => {
       const p = people.find(x => x.id === sel.dataset.role); const role = sel.value;
-      if (role === 'admin' && !(await confirmBox(`${p.name}-কে পরিচালক করলে সে সব কিছু দেখতে ও বদলাতে পারবে — টাকা, বেতন, ব্যাকআপ, অন্যদের লগইন।`, 'হ্যাঁ, পরিচালক করুন'))) { sel.value = p.role; return; }
+      if (role === 'admin' && !(await confirmBox(p.branch_id ? `${p.name}-কে পরিচালক করলে সে ${branchName(p.branch_id)} শাখার সব কিছু দেখতে ও বদলাতে পারবে — টাকা, বেতন, স্টাফের লগইন। অন্য শাখার কিছু দেখবে না।` : `${p.name}-কে পরিচালক করলে সে সব কিছু দেখতে ও বদলাতে পারবে — টাকা, বেতন, ব্যাকআপ, অন্যদের লগইন।`, 'হ্যাঁ, পরিচালক করুন'))) { sel.value = p.role; return; }
       try { const row = await API.update('profiles', p.id, { role }); S.profiles = S.profiles.map(x => x.id === row.id ? row : x); toast(`${p.name} এখন ${ROLE_NAME[role]}`); viewPeople(); } catch (e) { sel.value = p.role; toast(errMsg(e), true); }
     });
     $$('[data-rm]').forEach(b => b.onclick = async () => {
@@ -4321,13 +4321,14 @@ function inviteModal() {
     <label class="f full">নাম<input name="name" required maxlength="60" placeholder="যেমন: রহিমা আক্তার"></label>
     <label class="f full">ইমেইল (যেটা দিয়ে লগইন করবে)<input name="email" type="email" required maxlength="120" autocomplete="off"></label>
     <label class="f full">ভূমিকা<select name="role"><option value="teacher">শিক্ষক — হাজিরা, পরীক্ষা, উপকরণ, মক টেস্ট</option><option value="head_teacher">প্রধান শিক্ষক — শিক্ষকের সব কাজ, সাথে ছাত্রদের ক্লাসের মতামত দেখা</option><option value="manager">ম্যানেজার — অফিস স্টাফের সব কাজ</option><option value="staff">অফিস স্টাফ — ভর্তি, টাকা জমা, কাগজ, জাপান আবেদনও</option><option value="partner">শাখা পার্টনার — নিজের শাখার সব কিছু, টাকার হিসাবসহ</option><option value="deputy">উপ-পরিচালক — সব তথ্য ও কাজ, শুধু স্টাফ যোগ / ভূমিকা বদলানো বাদে</option><option value="admin">পরিচালক — সব কিছু</option></select></label>
-    ${multiBranch() ? `<label class="f full">শাখা<select name="branch_id"><option value="">সব শাখা (শুধু পরিচালকদের জন্য)</option>${branches().map(b => `<option value="${esc(b.id)}" ${workBranch() === b.id ? 'selected' : ''}>${esc(b.name_bn)}</option>`).join('')}</select></label>` : ''}
+    ${multiBranch() && !myBranch() ? `<label class="f full">শাখা<select name="branch_id"><option value="">সব শাখা (শুধু পরিচালকদের জন্য)</option>${branches().map(b => `<option value="${esc(b.id)}" ${workBranch() === b.id ? 'selected' : ''}>${esc(b.name_bn)}</option>`).join('')}</select></label>` : ''}
     <div class="full row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="ivc">বাতিল</button><button class="btn" type="submit">কোড তৈরি করুন</button></div>
   </form>`);
   const f = $('#ivf'); $('#ivc').onclick = closeModal;
   f.onsubmit = async (e) => {
     e.preventDefault(); const btn = f.querySelector('button[type=submit]'); btn.disabled = true;
     const d = { name: f.name.value.trim(), email: f.email.value.trim().toLowerCase(), role: f.role.value, code: newInviteCode(), expires_at: new Date(Date.now() + 14 * 864e5).toISOString() };
+    if (myBranch()) d.branch_id = myBranch();
     if (f.branch_id) { d.branch_id = f.branch_id.value || null; if (!d.branch_id && d.role !== 'admin' && d.role !== 'deputy' && !(await confirmBox('শাখা বাছাই করা হয়নি — সে সব শাখার তথ্য দেখতে পাবে। ঠিক আছে?', 'হ্যাঁ'))) { btn.disabled = false; return; } } else if (myBranch()) d.branch_id = myBranch();
     try {
       const row = await API.insert('staff_invites', d); putLocal('staff_invites', row);
