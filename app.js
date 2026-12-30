@@ -167,7 +167,8 @@ function stFor(x) {
   const id = typeof x === 'string' ? x : (x && x.branch_id) || null; const b = branchOf(id || myBranch() || (viewBranch() !== 'all' ? viewBranch() : null));
   if (!b) return S.settings;
   return { ...S.settings, phone: b.phone || '',   // a branch shows only its own number, never another branch's
-     email: b.email || S.settings.email, address: b.address_bn || '', address_en: b.address_en || '',   // a branch shows only its own address
+     email: b.email || '', whatsapp: b.whatsapp || '', pay_bkash: b.pay_bkash || '', pay_nagad: b.pay_nagad || '', pay_bank: b.pay_bank || '',
+     fees: { ...DEFAULT_SETTINGS.fees, ...(b.fees || S.settings.fees || {}) }, address: b.address_bn || '', address_en: b.address_en || '',   // a branch shows only its own address
      address_ja: b.address_ja || '', branch_id: b.id, branch_bn: b.name_bn, branch_en: b.name_en, branch_ja: b.name_ja };
 }
 function withBranch(t, row) {
@@ -438,6 +439,7 @@ function waNum(ph) {
   return d.length >= 10 ? d : '';
 }
 const fillTpl = (t, vars) => String(t || '').replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m));
+const feesOf = (bid) => stFor(bid || workBranch()).fees || S.settings.fees;   // each branch has its own course fees
 const tplBase = (x) => ({ institute: S.settings.institute_bn, phone: stFor(x).phone });   // the phone of the student's (or lead's) own branch
 const WA_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .3-3.4-.7-2.9-1.2-4.7-4.1-4.8-4.3-.1-.2-1.2-1.5-1.2-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.4z"/></svg>';
 function waBtn(ph, text, label = 'WhatsApp') {
@@ -996,8 +998,8 @@ function viewStudentForm(id, leadId) {
   const s = id ? byId(S.students, id) : null;
   const lead = leadId ? byId(S.inquiries, leadId) : null;
   if (id && !s) return mount('#/students', '<div class="empty">ছাত্র পাওয়া যায়নি</div>');
-  const v = s || { admission_no: nextAdmissionNo(), admission_date: todayISO(), package: 'N5', current_level: 'N5', batch: 'morning', status: 'trial', total_fee: S.settings.fees.N5, discount: 0, japan_stage: 'none' };
-  if (!s && lead) { v.name_bn = lead.name; v.phone = lead.phone; if (LEVELS.includes(lead.interest)) { v.package = lead.interest; v.current_level = lead.interest; v.total_fee = S.settings.fees[lead.interest]; } v.notes = lead.notes ? 'আগ্রহী তালিকা থেকে: ' + lead.notes : ''; }
+  const v = s || { admission_no: nextAdmissionNo(), admission_date: todayISO(), package: 'N5', current_level: 'N5', batch: 'morning', status: 'trial', total_fee: feesOf(s && s.branch_id).N5, discount: 0, japan_stage: 'none' };
+  if (!s && lead) { v.name_bn = lead.name; v.phone = lead.phone; if (LEVELS.includes(lead.interest)) { v.package = lead.interest; v.current_level = lead.interest; v.total_fee = feesOf(lead.branch_id)[lead.interest]; } v.notes = lead.notes ? 'আগ্রহী তালিকা থেকে: ' + lead.notes : ''; }
   const inp = (name, label, type = 'text', extra = '') => `<label class="f ${extra.includes('full') ? 'full' : ''}">${label}<input name="${name}" type="${type}" value="${esc(v[name] ?? '')}" ${extra.replace('full', '')}></label>`;
   const admv = (v.japan_info || {}).adm || {};
   const admInp = (k, label, full = '') => `<label class="f ${full}">${label}<input name="adm_${k}" type="text" value="${esc(admv[k] ?? '')}"></label>`;
@@ -1023,7 +1025,7 @@ function viewStudentForm(id, leadId) {
     ${admInp('prior', 'আগে জাপানি শিখেছেন? কোন লেভেল')}<label class="f">জাপানে পড়তে যাওয়ার পরিকল্পনা<select name="adm_plan">${[['', '—'], ['yes', 'হ্যাঁ'], ['no', 'না']].map(([k, l]) => `<option value="${k}" ${(admv.plan || '') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     ${admInp('trials', 'ফ্রি ট্রায়াল ক্লাসের তারিখ (৩টি)', 'full')}
     <h3>কোর্স ও ফি</h3>
-    ${sel('package', 'প্যাকেজ (ফি অনুযায়ী)', Object.fromEntries(PACKAGES.map(p => [p, p + ' — ' + tk(S.settings.fees[p])])))}
+    ${sel('package', 'প্যাকেজ (ফি অনুযায়ী)', Object.fromEntries(PACKAGES.map(p => [p, p + ' — ' + tk(feesOf(v.branch_id)[p])])))}
     ${sel('current_level', 'এখন কোন লেভেলের ক্লাসে', Object.fromEntries(LEVELS.map(l => [l, l])))}
     ${sel('batch', 'ব্যাচ', BATCH)}${inp('start_date', 'ক্লাস শুরুর তারিখ', 'date')}
     ${inp('total_fee', 'মোট ফি (৳)', 'number', 'min="0" step="1" required')}${inp('discount', 'ছাড় (৳)' + (canDiscount() ? '' : ' 🔒'), 'number', 'min="0" step="1"' + (canDiscount() ? '' : ' readonly title="ছাড় দিতে পারেন শুধু পরিচালক"'))}${staffCanDiscount() ? `<label class="f full">ছাড়ের কারণ (ছাড় দিলে লিখুন — পরিচালক দেখবেন)<input name="disc_reason" maxlength="200" value="${esc(((v.japan_info || {}).disc || {}).reason || '')}" placeholder="যেমন: দুই ভাই একসাথে ভর্তি / প্রথম ব্যাচ পূরণ করতে"></label><p class="small full" style="margin:-4px 0 0;color:var(--red)">ছাড়ের কথা ছাত্রকে গোপন রাখতে বলুন। পরিচালক সঙ্গে সঙ্গে জানতে পারবেন।</p>` : ''}${inp('processing_fee', 'জাপান প্রসেসিং ফি (৳, না থাকলে খালি)' + (isAdmin() ? '' : ' 🔒'), 'number', 'min="0" step="1"' + (isAdmin() ? '' : ' readonly title="প্রসেসিং ফি ঠিক করেন শুধু পরিচালক"'))}${isAdmin() ? '' : '<p class="small muted full" style="margin:-4px 0 0">🔒 ' + (staffCanDiscount() ? '' : 'ছাড়, ') + 'প্রসেসিং ফি আর প্যাকেজের দামের চেয়ে কম ফি — এগুলো শুধু পরিচালক ঠিক করতে পারেন।</p>'}
@@ -1033,14 +1035,14 @@ function viewStudentForm(id, leadId) {
   </form>`, () => {
     const f = $('#sf');
     if (f.branch_id && !s) f.branch_id.onchange = () => { f.admission_no.value = nextAdmissionNo(f.branch_id.value); };
-    f.package.onchange = () => { f.total_fee.value = S.settings.fees[f.package.value] || 0; const first = f.package.value.split('+')[0]; if (LEVELS.includes(first) && !s) f.current_level.value = first; };
+    f.package.onchange = () => { f.total_fee.value = feesOf((f.branch_id && f.branch_id.value) || v.branch_id)[f.package.value] || 0; const first = f.package.value.split('+')[0]; if (LEVELS.includes(first) && !s) f.current_level.value = first; };
     f.onsubmit = async (e) => {
       e.preventDefault(); const d = formData(f); d.total_fee = d.total_fee || 0; d.discount = d.discount || 0; d.processing_fee = d.processing_fee || 0;
       const dReason = String(d.disc_reason || '').trim(); delete d.disc_reason;
       const admNew = {}; for (const k of ['prior', 'plan', 'gjob', 'emergency', 'trials']) { admNew[k] = String(d['adm_' + k] || '').trim(); delete d['adm_' + k]; }
       if (JSON.stringify(admNew) !== JSON.stringify({ prior: '', plan: '', gjob: '', emergency: '', trials: '', ...admv })) d.japan_info = { ...(v.japan_info || {}), adm: admNew };
       if (staffCanDiscount()) { if (num(d.discount) !== num(v.discount)) { if (num(d.discount) > 0 && !dReason) return toast('ছাড়ের কারণ লিখুন', true); d.japan_info = { ...(d.japan_info || v.japan_info || {}), disc: { amt: num(d.discount), reason: dReason, by: (S.profile && S.profile.name) || '', at: new Date().toISOString(), seen: false } }; } else if (dReason && v.japan_info && v.japan_info.disc) d.japan_info = { ...(d.japan_info || v.japan_info), disc: { ...v.japan_info.disc, reason: dReason } }; }
-      if (!isAdmin()) { if (!staffCanDiscount()) d.discount = num(v.discount); d.processing_fee = num(v.processing_fee); const lp = num(S.settings.fees[d.package]); if ((!s || d.total_fee !== num(s.total_fee)) && lp && d.total_fee < lp) return toast(`মোট ফি প্যাকেজের দাম (${tk(lp)})-এর চেয়ে কম রাখতে পারেন শুধু পরিচালক`, true); }
+      if (!isAdmin()) { if (!staffCanDiscount()) d.discount = num(v.discount); d.processing_fee = num(v.processing_fee); const lp = num(feesOf(d.branch_id || v.branch_id)[d.package]); if ((!s || d.total_fee !== num(s.total_fee)) && lp && d.total_fee < lp) return toast(`মোট ফি প্যাকেজের দাম (${tk(lp)})-এর চেয়ে কম রাখতে পারেন শুধু পরিচালক`, true); }
       const btn = f.querySelector('button[type=submit]'); btn.disabled = true;
       try {
         const row = s ? await API.update('students', s.id, d) : await API.insert('students', d);
@@ -2689,7 +2691,9 @@ function branchModal(b) {
     ${b ? `<label class="f">কোড<input value="${esc(b.id)}" disabled></label>` : inp('id', 'কোড (২–৪টা ইংরেজি বড় হাতের অক্ষর)', 'required maxlength="4" pattern="[A-Za-z]{2,4}" placeholder="যেমন: DH" style="text-transform:uppercase"')}
     ${inp('name_ja', 'নাম (জাপানি)', 'maxlength="40" lang="ja" placeholder="ムンシガンジ"')}
     <label class="f">ধরন<select name="kind">${Object.entries(BRANCH_KIND).map(([k, l]) => `<option value="${k}" ${v.kind === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-    ${inp('phone', 'ফোন (কমা দিয়ে একাধিক)', 'maxlength="60"')}${inp('email', 'ইমেইল', 'type="email" maxlength="80"')}
+    ${inp('phone', 'ফোন (কমা দিয়ে একাধিক)', 'maxlength="60"')}${inp('email', 'ইমেইল', 'type="email" maxlength="80"')}${inp('whatsapp', 'WhatsApp', 'maxlength="40"')}
+    <h3 class="full" style="margin:8px 0 0">ছাত্ররা কোথায় টাকা পাঠাবে</h3>${inp('pay_bkash', 'বিকাশ নম্বর', 'maxlength="40"')}${inp('pay_nagad', 'নগদ নম্বর', 'maxlength="40"')}${inp('pay_bank', 'ব্যাংক (নাম, হিসাব নম্বর, শাখা)', 'full maxlength="200"')}
+    <h3 class="full" style="margin:8px 0 0">কোর্স ফি (এই শাখার)</h3>${PACKAGES.map(pk => `<label class="f">${pk}<input name="fee_${pk}" type="number" min="0" step="100" value="${esc(((v.fees || S.settings.fees || {})[pk]) ?? '')}"></label>`).join('')}
     ${inp('address_bn', 'ঠিকানা (বাংলা) — রশিদ ও কার্ডে যাবে', 'full maxlength="200"')}${inp('address_en', 'ঠিকানা (ইংরেজি) — সার্টিফিকেটে যাবে', 'full maxlength="200"')}
     ${inp('address_ja', 'ঠিকানা (জাপানি) — ভিজিটিং কার্ডে যাবে', 'full maxlength="200" lang="ja"')}${inp('map_url', 'Google Maps লিংক', 'full maxlength="300" type="url"')}
     <label class="f"><span>চালু আছে</span><select name="active"><option value="1" ${v.active !== false ? 'selected' : ''}>হ্যাঁ</option><option value="0" ${v.active === false ? 'selected' : ''}>না, বন্ধ</option></select></label>
@@ -2698,7 +2702,8 @@ function branchModal(b) {
   $('#brc').onclick = closeModal;
   $('#brf').onsubmit = async (e) => {
     e.preventDefault(); const d = formData(e.target); d.active = String(d.active) !== '0';
-    ['name_bn', 'name_en', 'name_ja', 'phone', 'email', 'address_bn', 'address_en', 'address_ja', 'map_url'].forEach(k => { d[k] = String(d[k] || '').trim(); });
+    ['name_bn', 'name_en', 'name_ja', 'phone', 'email', 'whatsapp', 'pay_bkash', 'pay_nagad', 'pay_bank', 'address_bn', 'address_en', 'address_ja', 'map_url'].forEach(k => { d[k] = String(d[k] || '').trim(); });
+    d.fees = {}; PACKAGES.forEach(pk => { const x = num(d['fee_' + pk]); delete d['fee_' + pk]; if (x > 0) d.fees[pk] = x; }); if (!Object.keys(d.fees).length) d.fees = null;
     if (!b) { d.id = String(d.id || '').trim().toUpperCase(); if (!/^[A-Z]{2,4}$/.test(d.id)) return toast('কোড হবে ২–৪টা ইংরেজি অক্ষর, যেমন DH', true); if (branchOf(d.id)) return toast('এই কোডের শাখা আগে থেকেই আছে', true); d.sort = v.sort; }
     try {
       let row;
@@ -2714,7 +2719,7 @@ function viewSettings() {
   mount('#/settings', `
   <div class="top"><div><h1>সেটিংস</h1><p>${isAdmin() ? 'রশিদ আর সার্টিফিকেটে এই তথ্য ব্যবহার হবে' : 'শুধু অ্যাডমিন বদলাতে পারবেন'}</p></div></div>
   <form class="card form" id="stf">
-    <h3>প্রতিষ্ঠান</h3>
+    <h3>প্রতিষ্ঠান</h3>${multiBranch() ? '<p class="full small" style="margin:-4px 0 6px;padding:8px 12px;background:#FFF7E6;border-radius:8px">শাখাগুলোর মধ্যে মিল শুধু নাম। প্রতিটা শাখার ঠিকানা, ফোন, ইমেইল, WhatsApp, টাকা পাঠানোর নম্বর আর কোর্স ফি নিচের <b>শাখা</b> অংশে আলাদা করে বসান — রশিদ, কার্ড, ছাত্রদের সাইট আর ওয়েবসাইটে সেগুলোই যায়। এখানকার ঘরগুলো শুধু "সব শাখা" দেখার সময়ের জন্য।</p>' : ''}
     <label class="f full">ঠিকানা (রশিদ ও সার্টিফিকেটে যাবে)<input name="address" value="${esc(st.address)}" ${ro}></label>
     <label class="f">ফোন<input name="phone" value="${esc(st.phone)}" ${ro}></label><label class="f">WhatsApp<input name="whatsapp" value="${esc(st.whatsapp)}" ${ro}></label>
     <label class="f">ইমেইল<input name="email" value="${esc(st.email)}" ${ro}></label><label class="f">প্রতি ক্লাসের ঘণ্টা<input name="hours_per_class" type="number" step="0.5" min="0.5" value="${esc(st.hours_per_class)}" ${ro}></label>
@@ -3326,7 +3331,7 @@ function viewProofs(q) {
   const all = (S.pay_proofs || []).slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
   const open = all.filter(x => x.status === 'pending'), done = all.filter(x => x.status !== 'pending');
   const list = tab === 'open' ? open.slice().reverse() : done;
-  const st = S.settings;
+  const st = stFor(null);
   mount('#/proofs', `
   <div class="top"><div><h1>অনলাইন পেমেন্ট যাচাই</h1><p>ছাত্ররা বিকাশ/নগদ/ব্যাংকে টাকা পাঠিয়ে ছাত্রদের সাইট থেকে TrxID আর স্ক্রিনশট দেয়। নিজের বিকাশ/নগদ স্টেটমেন্টে মিলিয়ে তারপর রশিদ করুন — রশিদ না করা পর্যন্ত ছাত্রের বকেয়া কমে না।</p></div></div>
   ${!st.pay_bkash && !st.pay_nagad && !st.pay_bank ? `<div class="card" style="border-left:4px solid var(--red);margin-bottom:12px">ছাত্ররা কোন নম্বরে টাকা পাঠাবে, সেটা এখনো দেওয়া নেই। <a href="#/settings">সেটিংসে</a> বিকাশ/নগদ নম্বর বসান।</div>` : ''}
