@@ -167,7 +167,8 @@ function stFor(x) {
   const id = typeof x === 'string' ? x : (x && x.branch_id) || null; const b = branchOf(id || myBranch() || (viewBranch() !== 'all' ? viewBranch() : null));
   if (!b) return S.settings;
   return { ...S.settings, phone: b.phone || '',   // a branch shows only its own number, never another branch's
-     email: b.email || S.settings.email, address: b.address_bn || S.settings.address, address_en: b.address_en || S.settings.address_en || '', address_ja: b.address_ja || '', branch_id: b.id, branch_bn: b.name_bn, branch_en: b.name_en, branch_ja: b.name_ja };
+     email: b.email || S.settings.email, address: b.address_bn || '', address_en: b.address_en || '',   // a branch shows only its own address
+     address_ja: b.address_ja || '', branch_id: b.id, branch_bn: b.name_bn, branch_en: b.name_en, branch_ja: b.name_ja };
 }
 function withBranch(t, row) {
   if (!row || typeof row !== 'object' || row.branch_id !== undefined) return row;
@@ -437,20 +438,20 @@ function waNum(ph) {
   return d.length >= 10 ? d : '';
 }
 const fillTpl = (t, vars) => String(t || '').replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m));
-const tplBase = () => ({ institute: S.settings.institute_bn, phone: S.settings.phone });
+const tplBase = (x) => ({ institute: S.settings.institute_bn, phone: stFor(x).phone });   // the phone of the student's (or lead's) own branch
 const WA_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .3-3.4-.7-2.9-1.2-4.7-4.1-4.8-4.3-.1-.2-1.2-1.5-1.2-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.4z"/></svg>';
 function waBtn(ph, text, label = 'WhatsApp') {
   const n = waNum(ph); if (!n) return '';
   return `<a class="btn sm wa" href="https://wa.me/${n}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener" data-stop title="WhatsApp-এ মেসেজ পাঠান">${WA_SVG}${label ? ' ' + esc(label) : ''}</a>`;
 }
 const guardianPhone = (s) => s.guardian_phone || s.phone;
-function dueMsg(s) { return fillTpl(S.settings.wa_due, { ...tplBase(), name: s.name_bn || s.name_en, due: tk(dueOf(s)), date: s.next_due_date ? ` (পরিশোধের তারিখ ${fmtD(s.next_due_date)})` : '' }); }
-function absentMsg(s, date, a) { return fillTpl(S.settings.wa_absent, { ...tplBase(), name: s.name_bn || s.name_en, date: fmtD(date), pct: a && a.pct != null ? a.pct + '%' : '—' }); }
-function leadMsg(l) { return fillTpl(S.settings.wa_lead, { ...tplBase(), name: l.name || '' }); }
+function dueMsg(s) { return fillTpl(S.settings.wa_due, { ...tplBase(s), name: s.name_bn || s.name_en, due: tk(dueOf(s)), date: s.next_due_date ? ` (পরিশোধের তারিখ ${fmtD(s.next_due_date)})` : '' }); }
+function absentMsg(s, date, a) { return fillTpl(S.settings.wa_absent, { ...tplBase(s), name: s.name_bn || s.name_en, date: fmtD(date), pct: a && a.pct != null ? a.pct + '%' : '—' }); }
+function leadMsg(l) { return fillTpl(S.settings.wa_lead, { ...tplBase(l), name: l.name || '' }); }
 const passMark = (ex) => ex.pass_marks != null && ex.pass_marks !== '' ? num(ex.pass_marks) : Math.ceil(num(ex.max_marks) * 0.6);
 const pctOf = (r, ex) => (r && !r.absent && r.marks != null && num(ex.max_marks)) ? Math.round(num(r.marks) * 100 / num(ex.max_marks)) : null;
 const passed = (r, ex) => r && !r.absent && r.marks != null && num(r.marks) >= passMark(ex);
-function resultMsg(s, ex, r) { const p = pctOf(r, ex); return fillTpl(S.settings.wa_result, { ...tplBase(), name: s.name_bn || s.name_en, exam: ex.title, marks: r.absent ? 'অনুপস্থিত' : `${num(r.marks)}/${num(ex.max_marks)}`, pct: p == null ? '—' : p + '%', result: r.absent ? 'পরীক্ষা দেয়নি' : passed(r, ex) ? 'পাস' : 'পাস করেনি' }); }
+function resultMsg(s, ex, r) { const p = pctOf(r, ex); return fillTpl(S.settings.wa_result, { ...tplBase(s), name: s.name_bn || s.name_en, exam: ex.title, marks: r.absent ? 'অনুপস্থিত' : `${num(r.marks)}/${num(ex.max_marks)}`, pct: p == null ? '—' : p + '%', result: r.absent ? 'পরীক্ষা দেয়নি' : passed(r, ex) ? 'পাস' : 'পাস করেনি' }); }
 function studentResults(sid) { const em = new Map(S.exams.map(e => [e.id, e])); return S.exam_results.filter(r => r.student_id === sid && em.has(r.exam_id)).map(r => ({ r, ex: em.get(r.exam_id) })).sort((a, b) => (a.ex.exam_date || '').localeCompare(b.ex.exam_date || '')); }
 function monthSum(arr, field, m, amt = 'amount') { return arr.filter(x => (x[field] || '').startsWith(m)).reduce((a, x) => a + num(x[amt]), 0); }
 const badge = (cls, label) => `<span class="b ${esc(cls)}">${esc(label)}</span>`;
@@ -1575,7 +1576,7 @@ function nextCell(a) {
   return `<span class="cell">${late ? badge('due', fmtD(n[0])) : soon ? badge('trial', fmtD(n[0])) : fmtD(n[0])}<div class="small muted">${n[1]}${late ? ' পার হয়েছে' : ''}</div></span>`;
 }
 const isoPlus = (days) => { const x = new Date(); x.setDate(x.getDate() + days); return `${x.getFullYear()}-${pad(x.getMonth() + 1, 2)}-${pad(x.getDate(), 2)}`; };
-function japanMsg(s, a) { const sc = byId(S.jp_schools, a.school_id); return fillTpl(S.settings.wa_japan, { ...tplBase(), name: s.name_bn || s.name_en, school: schoolName(sc), intake: intakeLabel(a.intake), status: APP_ST[a.status] || a.status }); }
+function japanMsg(s, a) { const sc = byId(S.jp_schools, a.school_id); return fillTpl(S.settings.wa_japan, { ...tplBase(s), name: s.name_bn || s.name_en, school: schoolName(sc), intake: intakeLabel(a.intake), status: APP_ST[a.status] || a.status }); }
 
 async function syncStudentStage(sid) { // move the student's Japan stage forward to match their best application
   const s = byId(S.students, sid); if (!s) return;
@@ -1806,7 +1807,7 @@ function computeAlerts() {
   _alertsCache = out; _alertsKey = key; return out;
 }
 const isoAdd = (iso, days) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10); };
-function docMsg(s, a) { return fillTpl(S.settings.wa_doc, { ...tplBase(), name: s.name_bn || s.name_en, doc: a.what, issue: a.issue }); }
+function docMsg(s, a) { return fillTpl(S.settings.wa_doc, { ...tplBase(s), name: s.name_bn || s.name_en, doc: a.what, issue: a.issue }); }
 
 function alertRows(list) {
   return `<table class="stack"><tr><th></th><th>ছাত্র</th><th>কী</th><th>সমস্যা</th><th></th></tr>${list.map(a => { const s = byId(S.students, a.sid); return `<tr class="click" data-go="${a.go}"><td class="mt" data-l=""><span>${a.level === 'red' ? badge('due', 'জরুরি') : badge('trial', 'শিগগির')} <b>${esc(studentName(s))}</b></span></td><td class="dm">${a.level === 'red' ? badge('due', 'জরুরি') : badge('trial', 'শিগগির')}</td><td class="dm" style="min-width:150px"><b>${esc(studentName(s))}</b><div class="small muted">${esc(s.admission_no)}</div></td><td data-l="কী" style="min-width:150px">${esc(a.what)}</td><td data-l="সমস্যা"><span class="cell">${esc(a.issue)}</span></td><td class="num" data-l="">${waBtn(guardianPhone(s), docMsg(s, a), '')}</td></tr>`; }).join('')}</table>`;
@@ -3156,7 +3157,7 @@ async function printIdCards(list) {
 // ------------------------------------------------------------------ parent page (secret link, no login)
 const newParentToken = () => { const b = new Uint8Array(24); crypto.getRandomValues(b); return btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const parentLink = (tok) => `${location.origin}${location.pathname}#/p/${tok}`;
-function parentMsg(s, link) { return fillTpl(S.settings.wa_parent, { ...tplBase(), name: s.name_bn || s.name_en, link }); }
+function parentMsg(s, link) { return fillTpl(S.settings.wa_parent, { ...tplBase(s), name: s.name_bn || s.name_en, link }); }
 
 
 
