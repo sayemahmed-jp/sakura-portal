@@ -199,7 +199,7 @@ function branchSwitchHtml() {
 }
 const ROLE_NAME = { admin: 'পরিচালক', deputy: 'উপ-পরিচালক', partner: 'শাখা পার্টনার', manager: 'ম্যানেজার', staff: 'অফিস স্টাফ', head_teacher: 'প্রধান শিক্ষক', teacher: 'শিক্ষক' };
 // teachers see class work only — the database (migration v16) gives them nothing else
-const TEACHER_ROUTES = ['', 'board', 'leave', 'mypay', 'scan', 'students', 'student', 'attendance', 'calendar', 'exams', 'exam', 'tnotes', 'materials', 'mocks', 'mock', 'notices', 'homework', 'questions'];
+const TEACHER_ROUTES = ['', 'board', 'leave', 'mypay', 'scan', 'students', 'student', 'attendance', 'calendar', 'exams', 'exam', 'tnotes', 'materials', 'mocks', 'mock', 'notices', 'homework', 'questions', 'kaiwa'];
 const HEAD_TEACHER_ROUTES = TEACHER_ROUTES.concat(['feedback']);   // the head teacher also reads the students' class feedback
 const teacherRoutes = () => isHeadTeacher() ? HEAD_TEACHER_ROUTES : TEACHER_ROUTES;
 const TEACHER_ONLY_MSG = '<div class="empty">🔒 এই অংশটি অফিস আর পরিচালকের জন্য।</div>';
@@ -612,9 +612,9 @@ const ICON = {
   pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'
 };
-const NAV = [['#/scan', 'আইডি / QR দিয়ে খুঁজুন', 'key'], ['#/leave', 'ছুটির আবেদন', 'cal'], ['#/tnotes', 'শিক্ষকের নোট', 'book'], ['#/docinbox', 'ছাত্রদের পাঠানো কাগজ', 'log'], ['#/feedback', 'ছাত্রদের মতামত', 'chart'], ['#/proofs', 'অনলাইন পেমেন্ট যাচাই', 'money'], ['#/requests', 'সার্টিফিকেটের আবেদন', 'log'], ['#/questions', 'ছাত্রদের প্রশ্ন', 'chat'], ['#/homework', 'বাড়ির কাজ', 'pen'], ['#/notices', 'নোটিশ বোর্ড', 'mega'], ['#/', 'ড্যাশবোর্ড', 'home'], ['#/weekly', 'সাপ্তাহিক সারাংশ', 'trend'], ['#/alerts', 'সতর্কতা', 'bell'], ['#/students', 'ছাত্র-ছাত্রী', 'users'], ['#/leads', 'আগ্রহী ছাত্র', 'chat'], ['#/pending', 'উত্তর বাকি প্রশ্ন', 'chat'], ['#/examregs', 'পরীক্ষার রেজিস্ট্রেশন', 'pen'], ['#/cash', 'নগদ ও ব্যাংকে জমা', 'wallet'], ['#/payments', 'ফি ও হিসাব', 'money'], ['#/expenses', 'খরচ ও লাভ', 'wallet'], ['#/invest', 'পরিচালকদের বিনিয়োগ', 'trend'], ['#/attendance', 'হাজিরা', 'check'], ['#/calendar', 'ক্যালেন্ডার ও রুটিন', 'cal'], ['#/teachers', 'স্টাফ ও শিক্ষকের বেতন', 'teacher'], ['#/mypay', 'আমার বেতন', 'money'], ['#/exams', 'পরীক্ষা ও রেজাল্ট', 'pen'], ['#/materials', 'পড়ার উপকরণ', 'book'], ['#/board', 'ক্লাসে দেখানোর বোর্ড', 'teacher'], ['#/mocks', 'মক টেস্ট', 'quiz'], ['#/japan', 'জাপান আবেদন', 'plane'], ['#/reports', 'রিপোর্ট', 'chart'], ['#/audit', 'কাজের রেকর্ড', 'log'], ['#/people', 'স্টাফ ও শিক্ষক', 'key'], ['#/settings', 'সেটিংস', 'gear']];
+const NAV = [['#/scan', 'আইডি / QR দিয়ে খুঁজুন', 'key'], ['#/leave', 'ছুটির আবেদন', 'cal'], ['#/tnotes', 'শিক্ষকের নোট', 'book'], ['#/docinbox', 'ছাত্রদের পাঠানো কাগজ', 'log'], ['#/feedback', 'ছাত্রদের মতামত', 'chart'], ['#/proofs', 'অনলাইন পেমেন্ট যাচাই', 'money'], ['#/requests', 'সার্টিফিকেটের আবেদন', 'log'], ['#/questions', 'ছাত্রদের প্রশ্ন', 'chat'], ['#/homework', 'বাড়ির কাজ', 'pen'], ['#/notices', 'নোটিশ বোর্ড', 'mega'], ['#/', 'ড্যাশবোর্ড', 'home'], ['#/weekly', 'সাপ্তাহিক সারাংশ', 'trend'], ['#/alerts', 'সতর্কতা', 'bell'], ['#/students', 'ছাত্র-ছাত্রী', 'users'], ['#/leads', 'আগ্রহী ছাত্র', 'chat'], ['#/pending', 'উত্তর বাকি প্রশ্ন', 'chat'], ['#/examregs', 'পরীক্ষার রেজিস্ট্রেশন', 'pen'], ['#/cash', 'নগদ ও ব্যাংকে জমা', 'wallet'], ['#/payments', 'ফি ও হিসাব', 'money'], ['#/expenses', 'খরচ ও লাভ', 'wallet'], ['#/invest', 'পরিচালকদের বিনিয়োগ', 'trend'], ['#/attendance', 'হাজিরা', 'check'], ['#/calendar', 'ক্যালেন্ডার ও রুটিন', 'cal'], ['#/teachers', 'স্টাফ ও শিক্ষকের বেতন', 'teacher'], ['#/mypay', 'আমার বেতন', 'money'], ['#/exams', 'পরীক্ষা ও রেজাল্ট', 'pen'], ['#/materials', 'পড়ার উপকরণ', 'book'], ['#/board', 'ক্লাসে দেখানোর বোর্ড', 'teacher'], ['#/kaiwa', 'বইয়ের কথোপকথন শোনান (会話)', 'mega'], ['#/mocks', 'মক টেস্ট', 'quiz'], ['#/japan', 'জাপান আবেদন', 'plane'], ['#/reports', 'রিপোর্ট', 'chart'], ['#/audit', 'কাজের রেকর্ড', 'log'], ['#/people', 'স্টাফ ও শিক্ষক', 'key'], ['#/settings', 'সেটিংস', 'gear']];
 // menu sections — each page sits in one, and the page header shows "section › page"
-const NAV_GROUPS = [['প্রতিদিনের কাজ', ['#/scan', '#/', '#/alerts', '#/attendance', '#/calendar', '#/leave', '#/weekly']], ['ছাত্র ও ভর্তি', ['#/students', '#/docinbox', '#/requests', '#/leads', '#/pending', '#/japan']], ['পড়াশোনা', ['#/board', '#/tnotes', '#/exams', '#/examregs', '#/homework', '#/questions', '#/feedback', '#/materials', '#/mocks', '#/notices']], ['টাকা-পয়সা', ['#/payments', '#/proofs', '#/cash', '#/expenses', '#/invest', '#/teachers', '#/mypay', '#/reports']], ['প্রশাসন', ['#/people', '#/audit', '#/settings']]];
+const NAV_GROUPS = [['প্রতিদিনের কাজ', ['#/scan', '#/', '#/alerts', '#/attendance', '#/calendar', '#/leave', '#/weekly']], ['ছাত্র ও ভর্তি', ['#/students', '#/docinbox', '#/requests', '#/leads', '#/pending', '#/japan']], ['পড়াশোনা', ['#/kaiwa', '#/board', '#/tnotes', '#/exams', '#/examregs', '#/homework', '#/questions', '#/feedback', '#/materials', '#/mocks', '#/notices']], ['টাকা-পয়সা', ['#/payments', '#/proofs', '#/cash', '#/expenses', '#/invest', '#/teachers', '#/mypay', '#/reports']], ['প্রশাসন', ['#/people', '#/audit', '#/settings']]];
 // the most-used pages sit in a bar across the top; everything else is in the side menu, folded by topic
 const TOP_NAV = ['#/', '#/attendance', '#/students', '#/payments', '#/alerts', '#/scan'];
 const SIDE_ICON = { 'প্রতিদিনের কাজ': 'cal', 'ছাত্র ও ভর্তি': 'users', 'পড়াশোনা': 'book', 'টাকা-পয়সা': 'money', 'প্রশাসন': 'gear' };
@@ -765,6 +765,7 @@ function render() {
   if (p[0] === 'school') return viewSchool(p[1]);
   if (p[0] === 'reports') return viewReports();
   if (p[0] === 'board') return viewBoard(q);
+  if (p[0] === 'kaiwa') return viewKaiwa(p[1], p[2]);
   if (p[0] === 'leave') return viewLeave(q);
   if (p[0] === 'mypay') return viewMyPay();
   if (p[0] === 'invest') return isDirector() ? viewInvest(q) : mount('#/', ADMIN_ONLY_MSG);
@@ -3569,6 +3570,62 @@ function viewBoard(q) {
     $('#bdfull').onclick = () => { const f = $('#bdfr'); (f.requestFullscreen || f.webkitRequestFullscreen || (() => {})).call(f); };
   });
 }
+
+// ------------------------------------------------------------------ book dialogs (会話) — the teacher plays each lesson's conversation from the portal
+let KW_LOADING = null; const KW = { run: 0, audio: null, slow: false, hide: false, rep: false };
+function loadKaiwa() { if (window.KAIWA) return Promise.resolve(window.KAIWA); if (!KW_LOADING) KW_LOADING = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'kaiwa-data.js?v=1'; sc.onload = () => ok(window.KAIWA); sc.onerror = () => { KW_LOADING = null; no(new Error('কথোপকথন লোড করা যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন')); }; document.head.appendChild(sc); }); return KW_LOADING; }
+const kwRb = (s) => esc(s).replace(/\{([^|{}]+)\|([^{}]+)\}/g, '<ruby>$1<rt>$2</rt></ruby>');
+const kwBn = (n) => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+function kwStop() { KW.run++; try { if (KW.audio) KW.audio.pause(); } catch (e) {} KW.audio = null; $$('.kwl.on').forEach(x => x.classList.remove('on')); const b = $('#kwall'); if (b) b.innerHTML = '▶ পুরোটা বাজান'; }
+function kwPlayLine(src, run) { return new Promise(ok => { if (run !== KW.run) return ok(false); const a = new Audio(src); KW.audio = a; a.playbackRate = KW.slow ? 0.8 : 1; a.onended = () => ok(true); a.onerror = () => ok(true); a.play().catch(() => ok(true)); }); }
+async function kwPlay(lines, from, only) {
+  kwStop(); const run = ++KW.run; const b = $('#kwall'); if (b && !only) b.innerHTML = '■ থামান';
+  do {
+    for (let i = from; i < lines.length; i++) {
+      if (run !== KW.run) return;
+      $$('.kwl').forEach((x, k) => x.classList.toggle('on', k === i)); const el = $$('.kwl')[i]; if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      await kwPlayLine(lines[i][3], run); if (run !== KW.run) return;
+      if (only) break; await new Promise(r => setTimeout(r, KW.slow ? 1100 : 750));
+    }
+    from = 0;
+  } while (!only && KW.rep && run === KW.run);
+  if (run === KW.run) kwStop();
+}
+function viewKaiwa(lv, id) {
+  lv = lv === 'N4' ? 'N4' : 'N5';
+  if (!window.KAIWA) { mount('#/kaiwa', `<div class="top"><div><h1>বইয়ের কথোপকথন (会話)</h1></div></div><div class="card"><div class="empty">লোড হচ্ছে…</div></div>`); loadKaiwa().then(() => { if (location.hash.startsWith('#/kaiwa')) viewKaiwa(lv, id); }).catch(e => toast(e.message, true)); return; }
+  kwStop();
+  const L = window.KAIWA[lv]; const u = L.find(x => x.id === id) || L[0];
+  const tabs = ['N5', 'N4'].map(k => `<a class="btn ${k === lv ? '' : 'ghost'}" href="#/kaiwa/${k}">さくら日本語 ${k}</a>`).join('');
+  const chips = L.map(x => `<a class="kwc ${x.id === u.id ? 'on' : ''}" href="#/kaiwa/${lv}/${x.id}" title="${esc(x.tb)}">第${x.no}課</a>`).join('');
+  const lines = u.l.map((l, i) => `<div class="kwl" data-i="${i}"><button type="button" class="kwp" data-i="${i}" aria-label="এই লাইনটা বাজান">▶</button><div class="kwt"><div class="kww">${kwRb(l[0])}</div><div class="kwj">${kwRb(l[1])}</div><div class="kwb">${esc(l[2])}</div></div></div>`).join('');
+  mount('#/kaiwa', `<style>
+  .kwchips{display:flex;flex-wrap:wrap;gap:6px}.kwc{padding:6px 11px;border:1px solid var(--line,#ddd);border-radius:999px;font-weight:700;font-size:14px;text-decoration:none;color:inherit;background:#fff}.kwc.on{background:#1B2945;color:#fff;border-color:#1B2945}
+  .kwhead h2{margin:0;font-size:26px;font-family:'Noto Sans JP',sans-serif}.kwhead p{margin:4px 0 0}
+  .kwbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.kwbar .btn.big{font-size:18px;padding:12px 22px}
+  .kwl{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start;padding:10px 12px;border-radius:12px;border:1px solid transparent}
+  .kwl.on{background:#FFF6DD;border-color:#E8C873}.kwp{width:40px;height:40px;border-radius:50%;border:0;background:#1B2945;color:#fff;font-size:15px;cursor:pointer}
+  .kww{font-size:13px;font-weight:700;color:#8a7a55}.kww rt{display:none}.kwj{font-family:'Noto Sans JP',sans-serif;font-size:24px;line-height:2}.kwb{font-size:15px;color:#666}
+  .kwhide .kwj,.kwhide .kwb{filter:blur(7px)}.kwhide .kwl.on .kwj,.kwhide .kwl.on .kwb{filter:blur(7px)}
+  </style>
+  <div class="top"><div><h1>বইয়ের কথোপকথন (会話)</h1><p>ক্লাসে ছাত্ররা বইয়ে কথোপকথন দেখবে, আপনি এখান থেকে সেই পাঠের অডিও বাজাবেন। স্পিকারে লাগিয়ে বাজান।</p></div><div class="row">${tabs}</div></div>
+  <div class="card"><div class="kwchips">${chips}</div></div>
+  <div class="card kwhead"><h2>第${u.no}課 · ${kwRb(u.t)}</h2><p class="muted">${esc(u.tb)}${u.sc ? ' — ' + esc(u.sc) : ''}</p></div>
+  <div class="card kwbar"><button class="btn big" id="kwall">▶ পুরোটা বাজান</button>
+    <label class="row" style="gap:6px"><input type="checkbox" id="kwslow" ${KW.slow ? 'checked' : ''}> ধীরে</label>
+    <label class="row" style="gap:6px"><input type="checkbox" id="kwrep" ${KW.rep ? 'checked' : ''}> বারবার বাজবে</label>
+    <label class="row" style="gap:6px"><input type="checkbox" id="kwhide" ${KW.hide ? 'checked' : ''}> লেখা ঝাপসা করুন (শুধু শুনে বোঝা)</label>
+    ${(() => { const i = L.indexOf(u); return `<span style="flex:1"></span>${i > 0 ? `<a class="btn ghost" href="#/kaiwa/${lv}/${L[i - 1].id}">‹ আগের পাঠ</a>` : ''}${i < L.length - 1 ? `<a class="btn ghost" href="#/kaiwa/${lv}/${L[i + 1].id}">পরের পাঠ ›</a>` : ''}`; })()}</div>
+  <div class="card ${KW.hide ? 'kwhide' : ''}" id="kwlist">${lines}</div>
+  <p class="small muted" style="text-align:center">🔊 音声：VOICEVOX · একটা লাইনে চাপ দিলে শুধু সেই লাইন বাজবে</p>`, () => {
+    $('#kwall').onclick = () => { if ($('#kwall').textContent.includes('থামান')) kwStop(); else kwPlay(u.l, 0, false); };
+    $$('.kwp').forEach(b => b.onclick = () => kwPlay(u.l, +b.dataset.i, true));
+    $('#kwslow').onchange = (e) => { KW.slow = e.target.checked; if (KW.audio) KW.audio.playbackRate = KW.slow ? 0.8 : 1; };
+    $('#kwrep').onchange = (e) => { KW.rep = e.target.checked; };
+    $('#kwhide').onchange = (e) => { KW.hide = e.target.checked; $('#kwlist').classList.toggle('kwhide', KW.hide); };
+  });
+}
+window.addEventListener('hashchange', () => { if (!location.hash.startsWith('#/kaiwa')) kwStop(); });
 
 // ------------------------------------------------------------------ directors' investments (v53) — role 'admin' only, by the database too
 const INV_KIND = { investment: 'বিনিয়োগ (টাকা দিলেন)', withdrawal: 'ফেরত নিলেন' };
