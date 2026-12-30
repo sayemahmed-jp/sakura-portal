@@ -39,7 +39,7 @@ const DEFAULT_SETTINGS = { refund_policy: 'ভর্তির ৩ দিনে�
   wa_japan: 'আসসালামু আলাইকুম। {institute} থেকে বলছি। {name}-এর জাপানের আবেদনের খবর: {school} ({intake} সেশন) — {status}। কিছু জানার থাকলে যোগাযোগ করবেন: {phone}',
   wa_lead: 'আসসালামু আলাইকুম {name}, {institute} থেকে বলছি। জাপানি ভাষা কোর্স (N5–N3) ও জাপানে পড়াশোনা নিয়ে আগ্রহ দেখানোর জন্য ধন্যবাদ। প্রথম ৩টি ক্লাস ফ্রি, আর সব বই কোর্স ফি-র মধ্যেই। কবে একবার অফিসে আসতে পারবেন জানাবেন? যোগাযোগ: {phone}'
 };
-const BATCH = { morning: 'সকাল ১০–১২টা', evening: 'সন্ধ্যা ৬–৮টা' };
+const BATCH = { morning: 'সকাল ১০–১২টা', evening: 'বিকেল ২–৪টা' };
 const STATUS = { trial: 'ট্রায়াল', active: 'চলমান', completed: 'কোর্স শেষ', dropped: 'বাদ দিয়েছে', japan: 'জাপানে' };
 const METHOD = { cash: 'ক্যাশ', bkash: 'বিকাশ', nagad: 'নগদ', bank: 'ব্যাংক' };
 const PURPOSE = { course_fee: 'কোর্স ফি', installment: 'কিস্তি', admission: 'ভর্তি ফি', processing: 'জাপান প্রসেসিং ফি', other: 'অন্যান্য' };
@@ -2759,7 +2759,7 @@ function viewSettings() {
     <label class="f full">ব্যাংক অ্যাকাউন্ট (ঐচ্ছিক)<input name="pay_bank" placeholder="ব্যাংক, শাখা, অ্যাকাউন্টের নাম ও নম্বর" value="${esc(st.pay_bank || '')}" ${ro}></label>
     <h3>ক্লাসের সময় ও অনলাইন ক্লাস (ছাত্রদের সাইটে রুটিন)</h3>
     <label class="f">সকালের ব্যাচের সময়<input name="time_morning" placeholder="যেমন ১০:০০ – ১২:০০" value="${esc(st.time_morning || '')}" ${ro}></label>
-    <label class="f">বিকেলের ব্যাচের সময়<input name="time_evening" placeholder="যেমন ৪:০০ – ৬:০০" value="${esc(st.time_evening || '')}" ${ro}></label>
+    <label class="f">বিকেলের ব্যাচের সময়<input name="time_evening" placeholder="যেমন ২:০০ – ৪:০০" value="${esc(st.time_evening || '')}" ${ro}></label>
     <label class="f full">অনলাইন ক্লাসের লিংক (Zoom / Google Meet, ঐচ্ছিক)<input name="online_link" type="url" placeholder="https://meet.google.com/..." value="${esc(st.online_link || '')}" ${ro}></label>
     <p class="full small muted" style="margin:0">কোনো একদিনের জন্য আলাদা বিষয় বা লিংক দিতে চাইলে ক্যালেন্ডারে সেই দিনে ক্লিক করে "ক্লাসের পরিকল্পনা" যোগ করুন।</p>
     <h3>সার্টিফিকেটে বইয়ের নাম</h3>
@@ -3140,7 +3140,7 @@ async function printIdCards(list) {
     <div class="card front"><div class="band"><span class="km">${KAMON}</span><div class="nm"><b>${esc(st.institute_en)}</b><span>${esc(st.institute_ja)}</span></div><span class="tag">STUDENT ID</span></div>
       <div class="body"><div class="ph">${photos[s.id] ? `<img src="${esc(photos[s.id])}" alt="">` : `<span>${esc(initials(s))}</span>`}</div>
       <div class="info"><div class="en">${esc(s.name_en || s.name_bn)}</div><div class="bn">${esc(s.name_bn || '')}</div>
-      <dl><dt>ID No.</dt><dd><b>${esc(s.admission_no)}</b></dd><dt>Course</dt><dd>JLPT ${esc(s.package)} · ${esc(s.current_level)}</dd><dt>Batch</dt><dd>${s.batch === 'evening' ? 'Evening 6–8 PM' : 'Morning 10–12 AM'}</dd><dt>Valid till</dt><dd>${fmtD(cardValidTill(s))}</dd></dl></div></div>
+      <dl><dt>ID No.</dt><dd><b>${esc(s.admission_no)}</b></dd><dt>Course</dt><dd>JLPT ${esc(s.package)} · ${esc(s.current_level)}</dd><dt>Batch</dt><dd>${s.batch === 'evening' ? 'Afternoon 2–4 PM' : 'Morning 10–12 AM'}</dd><dt>Valid till</dt><dd>${fmtD(cardValidTill(s))}</dd></dl></div></div>
       <div class="strip"></div></div>
     <div class="card back"><div class="bbody"><div class="qr">${qrSvg(profileLink(s))}<small>${esc(s.admission_no)}</small></div>
       <div class="btxt"><b style="font-family:'Noto Serif Bengali'">${esc(st.institute_bn)}</b>

@@ -21,7 +21,7 @@ const certKey = (kind, extra) => (kind === 'mock' || kind === 'complete') && ext
 const certLive = (sid, key) => (S.certificates || []).find(c => c.student_id === sid && c.key === key && !c.revoked_at);
 const stable = (v) => v && typeof v === 'object' ? (Array.isArray(v) ? '[' + v.map(stable).join(',') + ']' : '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}') : JSON.stringify(v ?? null);
 const jdate = (iso) => iso ? `${iso.slice(0, 4)}年${num(iso.slice(5, 7))}月${num(iso.slice(8, 10))}日` : '';
-const BATCH_EN = { morning: '10:00–12:00', evening: '18:00–20:00' };
+const BATCH_EN = { morning: '10:00–12:00', evening: '14:00–16:00' };
 const TYPE_JA = { quiz: '小テスト', test: '定期試験', mock: '模擬試験', jlpt: '日本語能力試験 (JLPT)', nat: 'NAT-TEST', speaking: '会話・面接', other: 'その他' };
 const MOCK_CAT = { full: '総合模擬試験 / Full mock test', kanji: '漢字 / Kanji', grammar: '文法 / Grammar', listening: '聴解 / Listening' };
 
