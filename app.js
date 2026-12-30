@@ -166,7 +166,8 @@ const workBranch = () => { const v = viewBranch(); if (v !== 'all') return v; co
 function stFor(x) {
   const id = typeof x === 'string' ? x : (x && x.branch_id) || null; const b = branchOf(id || myBranch() || (viewBranch() !== 'all' ? viewBranch() : null));
   if (!b) return S.settings;
-  return { ...S.settings, phone: b.phone || S.settings.phone, email: b.email || S.settings.email, address: b.address_bn || S.settings.address, address_en: b.address_en || S.settings.address_en || '', address_ja: b.address_ja || '', branch_id: b.id, branch_bn: b.name_bn, branch_en: b.name_en, branch_ja: b.name_ja };
+  return { ...S.settings, phone: b.phone || '',   // a branch shows only its own number, never another branch's
+     email: b.email || S.settings.email, address: b.address_bn || S.settings.address, address_en: b.address_en || S.settings.address_en || '', address_ja: b.address_ja || '', branch_id: b.id, branch_bn: b.name_bn, branch_en: b.name_en, branch_ja: b.name_ja };
 }
 function withBranch(t, row) {
   if (!row || typeof row !== 'object' || row.branch_id !== undefined) return row;
