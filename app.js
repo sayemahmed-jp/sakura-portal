@@ -161,7 +161,7 @@ function viewBranch() {
   let v = null; try { v = localStorage.getItem('sakura_branch'); } catch { v = null; }
   return v && branches().some(b => b.id === v) ? v : 'all';
 }
-const workBranch = () => { const v = viewBranch(); return v === 'all' ? (branches()[0] || { id: 'NG' }).id : v; };   // where something new goes
+const workBranch = () => { const v = viewBranch(); if (v !== 'all') return v; const st = (S._raw && S._raw.students) || S.students || []; const b = branches().find(x => st.some(s => s.branch_id === x.id)) || branches()[0]; return (b || { id: 'NG' }).id; };   // where something new goes: the first branch (in order) that already has students   // where something new goes
 // the institute's details as one branch shows them: its own address, phone and email on receipts, cards and certificates
 function stFor(x) {
   const id = typeof x === 'string' ? x : (x && x.branch_id) || null; const b = branchOf(id || myBranch() || (viewBranch() !== 'all' ? viewBranch() : null));
@@ -2665,7 +2665,7 @@ function branchCompareHtml() {
     ${rows.map(r => `<tr><td data-l="শাখা"><b>${esc(r.b.name_bn)}</b> <span class="small muted">${esc(BRANCH_KIND[r.b.kind] || '')}</span></td><td data-l="ছাত্র">${r.n}</td><td data-l="এ মাসে জমা">${tk(r.inc)}</td><td data-l="বাকি">${tk(r.due)}</td><td><button type="button" class="btn sm ghost" data-brgo="${esc(r.b.id)}">দেখুন</button></td></tr>`).join('')}</table></div></div>`;
 }
 // ------------------------------------------------------------------ branches in the settings: the director opens a new one with a name and a code
-const BRANCH_KIND = { own: 'নিজের শাখা', partner: 'যৌথ অংশীদারিত্ব', franchise: 'ফ্র্যাঞ্চাইজি' };
+const BRANCH_KIND = { main: 'প্রধান শাখা', own: 'নিজের শাখা', partner: 'যৌথ অংশীদারিত্ব', franchise: 'ফ্র্যাঞ্চাইজি' };
 function branchCardHtml() {
   if (!isTop()) return '';
   const all = (S.branches || []).slice().sort((x, y) => (x.sort || 0) - (y.sort || 0)); const raw = (S._raw && S._raw.students) || S.students;
