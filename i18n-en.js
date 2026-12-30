@@ -468,3 +468,9 @@ Object.assign(window.SK_EN, {
   "সব দেখুন": "See all",
   "মেয়াদ শেষ হলে নোটিশ নিজে থেকেই সরে যায় আর এখানে জমা থাকে। \"↻ আবার চালু\" দিয়ে আবার দেখানো যায়।": "When a notice expires it is removed by itself and kept here. Use \"↻ Show again\" to bring it back."
 });
+Object.assign(window.SK_EN, {
+  "উত্তরা (ঢাকা)": "Uttara (Dhaka)", "উত্তরা": "Uttara", "নারায়ণগঞ্জ": "Narayanganj", "ঢাকা": "Dhaka",
+  "প্রধান শাখা": "Main branch", "নিজের শাখা": "Own branch", "যৌথ অংশীদারিত্ব": "Joint partnership", "ফ্র্যাঞ্চাইজি": "Franchise",
+  "ছাত্ররা কোথায় টাকা পাঠাবে": "Where students send money", "কোর্স ফি (এই শাখার)": "Course fees (this branch)",
+  "বিকাশ নম্বর": "bKash number", "নগদ নম্বর": "Nagad number", "ব্যাংক (নাম, হিসাব নম্বর, শাখা)": "Bank (name, account no., branch)"
+});
