@@ -2027,7 +2027,7 @@ function viewTeacher(id, q) {
 function printSalarySlip(x) {
   if (!x) return; const t = byId(S.teachers, x.teacher_id) || { name: x.paid_to };
   const m = x.period || (x.spent_on || '').slice(0, 7); const tm = t.id ? teacherMonth(t, m) : null;
-  printWindow('Salary ' + (t.name || ''), `<div style="border:1.5px solid #A3843A">${headHtml()}
+  printWindow('Salary ' + (t.name || ''), `<div style="border:1.5px solid #A3843A">${headHtml(stFor(t))}
   <div style="padding:16px 20px"><div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px"><div><div style="font:700 11px 'Shippori Mincho B1';letter-spacing:3px;color:#A3843A">SALARY SLIP</div><div style="font:800 20px 'Noto Serif Bengali'">বেতনের রশিদ</div></div><div style="text-align:right;font-size:13px">তারিখ: <b>${fmtD(x.spent_on)}</b></div></div>
   <table><tr><th>নাম</th><td>${esc(t.name || '')}${t.designation || t.kind ? `<br><span style="font-size:12px">${esc(t.designation || (t.kind === 'staff' ? 'অফিস স্টাফ' : 'শিক্ষক'))}</span>` : ''}</td></tr><tr><th>মাস</th><td>${monthLabel(m)}</td></tr>
   ${tm ? `${t.pay_type === 'monthly' ? '' : `<tr><th>ক্লাস · ঘণ্টা</th><td>${tm.classes}টি ক্লাস · ${tm.hours} ঘণ্টা</td></tr>`}<tr><th>বেতনের হার</th><td>${esc(PAY_TYPE[t.pay_type] || '')} · ${tk(t.rate)} ${PAY_UNIT[t.pay_type] || ''}</td></tr>${tm.bonus ? `<tr><th>বোনাস</th><td>+ ${tk(tm.bonus)}</td></tr>` : ''}${tm.deduction ? `<tr><th>কাটা</th><td>− ${tk(tm.deduction)}</td></tr>` : ''}<tr><th>মোট পাওনা</th><td>${tk(tm.earned)}</td></tr>` : ''}
