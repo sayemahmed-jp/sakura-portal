@@ -351,7 +351,7 @@ function tourData() {
     { id: 'tl24', locked: true, title: "第21課 あとで電話します", level: 'N5', kind: 'book', chapter: '📖 さくら日本語 N5 — ২৬০ পাতা · ২২টি পাঠ · ১০৪টি কাঞ্জি · ৯৪২টি শব্দ', published: true, description: "পরে ফোন করব" },
     { id: 'tl25', locked: true, title: "第22課 テスト、どうだった？", level: 'N5', kind: 'book', chapter: '📖 さくら日本語 N5 — ২৬০ পাতা · ২২টি পাঠ · ১০৪টি কাঞ্জি · ৯৪২টি শব্দ', published: true, description: "পরীক্ষা কেমন হলো?" },
     { id: 'tl26', locked: true, title: "付録 まとめ", level: 'N5', kind: 'book', chapter: '📖 さくら日本語 N5 — ২৬০ পাতা · ২২টি পাঠ · ১০৪টি কাঞ্জি · ৯৪২টি শব্দ', published: true, description: "সারসংক্ষেপ ও পুনরাবৃত্তি" },
-    { id: 'tl-n4', locked: true, title: 'さくら日本語 N4 — পুরো বই', level: 'N4', kind: 'book', chapter: '📖 さくら日本語 N4 — ২৬৪ পাতা · ২৪টি পাঠ · ১৪৪টি কাঞ্জি · ৯০৯টি শব্দ', published: true, description: 'N5 শেষ হলে পরের ধাপ' }];
+    { id: 'tl-n4', locked: true, title: 'さくら日本語 N4 — পুরো বই', level: 'N4', kind: 'book', chapter: '📖 さくら日本語 N4 — ২৫৬ পাতা · ২৪টি পাঠ · ১৪৪টি কাঞ্জি · ৯০৯টি শব্দ', published: true, description: 'N5 শেষ হলে পরের ধাপ' }];
   const test = { ...TOUR_TEST, questions: TOUR_TEST.qs.length, attempts: 0, best: null, last_attempt: null, hidden: false }; delete test.qs;
   PREVIEW = { attempts: {}, n: 0, guest: true };
   return { linked: true, preview: true, guest: true, institute: I, levels: ['N5', 'N4'], counts: { N5: 27, N4: 1 }, materials, mocks: [test], history: [], fee: {},
