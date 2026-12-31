@@ -3573,13 +3573,13 @@ function viewBoard(q) {
 
 // ------------------------------------------------------------------ book dialogs (会話) — the teacher plays each lesson's conversation from the portal
 let KW_LOADING = null; const KW = { run: 0, audio: null, slow: false, hide: false, rep: false };
-function loadKaiwa() { if (window.KAIWA) return Promise.resolve(window.KAIWA); if (!KW_LOADING) KW_LOADING = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'kaiwa-data.js?v=1'; sc.onload = () => ok(window.KAIWA); sc.onerror = () => { KW_LOADING = null; no(new Error('কথোপকথন লোড করা যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন')); }; document.head.appendChild(sc); }); return KW_LOADING; }
+function loadKaiwa() { if (window.KAIWA) return Promise.resolve(window.KAIWA); if (!KW_LOADING) KW_LOADING = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'kaiwa-data.js?v=2'; sc.onload = () => ok(window.KAIWA); sc.onerror = () => { KW_LOADING = null; no(new Error('কথোপকথন লোড করা যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন')); }; document.head.appendChild(sc); }); return KW_LOADING; }
 const kwRb = (s) => esc(s).replace(/\{([^|{}]+)\|([^{}]+)\}/g, '<ruby>$1<rt>$2</rt></ruby>');
 const kwBn = (n) => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
-function kwStop() { KW.run++; try { if (KW.audio) KW.audio.pause(); } catch (e) {} KW.audio = null; $$('.kwl.on').forEach(x => x.classList.remove('on')); const b = $('#kwall'); if (b) b.innerHTML = '▶ পুরোটা বাজান'; }
+function kwStop() { KW.run++; try { if (KW.audio) KW.audio.pause(); } catch (e) {} KW.audio = null; $$('.kwl.on').forEach(x => x.classList.remove('on')); const b = $('#kwall'); if (b) { b.innerHTML = '▶ পুরোটা বাজান'; b.dataset.on = ''; } }
 function kwPlayLine(src, run) { return new Promise(ok => { if (run !== KW.run) return ok(false); const a = new Audio(src); KW.audio = a; a.playbackRate = KW.slow ? 0.8 : 1; a.onended = () => ok(true); a.onerror = () => ok(true); a.play().catch(() => ok(true)); }); }
 async function kwPlay(lines, from, only) {
-  kwStop(); const run = ++KW.run; const b = $('#kwall'); if (b && !only) b.innerHTML = '■ থামান';
+  kwStop(); const run = ++KW.run; const b = $('#kwall'); if (b && !only) { b.innerHTML = '■ থামান'; b.dataset.on = '1'; }
   do {
     for (let i = from; i < lines.length; i++) {
       if (run !== KW.run) return;
@@ -3597,7 +3597,7 @@ function viewKaiwa(lv, id) {
   kwStop();
   const L = window.KAIWA[lv]; const u = L.find(x => x.id === id) || L[0];
   const tabs = ['N5', 'N4'].map(k => `<a class="btn ${k === lv ? '' : 'ghost'}" href="#/kaiwa/${k}">さくら日本語 ${k}</a>`).join('');
-  const chips = L.map(x => `<a class="kwc ${x.id === u.id ? 'on' : ''}" href="#/kaiwa/${lv}/${x.id}" title="${esc(x.tb)}">第${x.no}課</a>`).join('');
+  const chips = L.map(x => `<a class="kwc ${x.id === u.id ? 'on' : ''}" href="#/kaiwa/${lv}/${x.id}" title="${esc(window.SK_LANG === 'en' && x.te ? x.te : x.tb)}">第${x.no}課</a>`).join('');
   const lines = u.l.map((l, i) => `<div class="kwl" data-i="${i}"><button type="button" class="kwp" data-i="${i}" aria-label="এই লাইনটা বাজান">▶</button><div class="kwt"><div class="kww">${kwRb(l[0])}</div><div class="kwj">${kwRb(l[1])}</div><div class="kwb">${esc(l[2])}</div></div></div>`).join('');
   mount('#/kaiwa', `<style>
   .kwchips{display:flex;flex-wrap:wrap;gap:6px}.kwc{padding:6px 11px;border:1px solid var(--line,#ddd);border-radius:999px;font-weight:700;font-size:14px;text-decoration:none;color:inherit;background:#fff}.kwc.on{background:#1B2945;color:#fff;border-color:#1B2945}
@@ -3610,7 +3610,7 @@ function viewKaiwa(lv, id) {
   </style>
   <div class="top"><div><h1>বইয়ের কথোপকথন (会話)</h1><p>ক্লাসে ছাত্ররা বইয়ে কথোপকথন দেখবে, আপনি এখান থেকে সেই পাঠের অডিও বাজাবেন। স্পিকারে লাগিয়ে বাজান।</p></div><div class="row">${tabs}</div></div>
   <div class="card"><div class="kwchips">${chips}</div></div>
-  <div class="card kwhead"><h2>第${u.no}課 · ${kwRb(u.t)}</h2><p class="muted">${esc(u.tb)}${u.sc ? ' — ' + esc(u.sc) : ''}</p></div>
+  <div class="card kwhead"><h2>第${u.no}課 · ${kwRb(u.t)}</h2><p class="muted">${esc(window.SK_LANG === 'en' && u.te ? u.te : u.tb)}${u.sc && window.SK_LANG !== 'en' ? ' — ' + esc(u.sc) : ''}</p></div>
   <div class="card kwbar"><button class="btn big" id="kwall">▶ পুরোটা বাজান</button>
     <label class="row" style="gap:6px"><input type="checkbox" id="kwslow" ${KW.slow ? 'checked' : ''}> ধীরে</label>
     <label class="row" style="gap:6px"><input type="checkbox" id="kwrep" ${KW.rep ? 'checked' : ''}> বারবার বাজবে</label>
@@ -3618,7 +3618,7 @@ function viewKaiwa(lv, id) {
     ${(() => { const i = L.indexOf(u); return `<span style="flex:1"></span>${i > 0 ? `<a class="btn ghost" href="#/kaiwa/${lv}/${L[i - 1].id}">‹ আগের পাঠ</a>` : ''}${i < L.length - 1 ? `<a class="btn ghost" href="#/kaiwa/${lv}/${L[i + 1].id}">পরের পাঠ ›</a>` : ''}`; })()}</div>
   <div class="card ${KW.hide ? 'kwhide' : ''}" id="kwlist">${lines}</div>
   <p class="small muted" style="text-align:center">🔊 音声：VOICEVOX · একটা লাইনে চাপ দিলে শুধু সেই লাইন বাজবে</p>`, () => {
-    $('#kwall').onclick = () => { if ($('#kwall').textContent.includes('থামান')) kwStop(); else kwPlay(u.l, 0, false); };
+    $('#kwall').onclick = () => { if ($('#kwall').dataset.on === '1') kwStop(); else kwPlay(u.l, 0, false); };
     $$('.kwp').forEach(b => b.onclick = () => kwPlay(u.l, +b.dataset.i, true));
     $('#kwslow').onchange = (e) => { KW.slow = e.target.checked; if (KW.audio) KW.audio.playbackRate = KW.slow ? 0.8 : 1; };
     $('#kwrep').onchange = (e) => { KW.rep = e.target.checked; };
